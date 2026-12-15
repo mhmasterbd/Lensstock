@@ -1,0 +1,12 @@
+
+{
+  "name": "ROJA OPTICS",
+  "short_name": "ROJA",
+  "description": "ROJA OPTICS Application",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#111111"
+}

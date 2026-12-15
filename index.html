@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#111111">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lens Stock" />
+  <link id="pwaManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
+  <title>Stock • Sale • Low Stock • Settings</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --radius-lg: 12px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.3;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: 72px;
+    }
+
+    /* Top Auto-Scrolling Summary Bar */
+    .top-summary-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-med);
+      padding: 6px 4px;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+      max-width: 100vw;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-x;
+      padding: 1px 2px;
+    }
+
+    .marquee-track::-webkit-scrollbar { display: none; }
+    .marquee-track.dragging { cursor: grabbing; }
+
+    .stat-card {
+      flex: 0 0 auto;
+      min-width: 124px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .stat-card .cat-name {
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .stat-card .cat-pairs {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-card .cat-val {
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 2px;
+      opacity: 0.92;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .card-white { background: #000000; color: #ffffff; border-color: #1e293b; }
+    .card-bluecut { background: #1d4ed8; color: #ffffff; border-color: #1e40af; }
+    .card-greencut { background: #15803d; color: #ffffff; border-color: #166534; }
+    .card-photosun { background: #fbcfe8; color: #831843; border-color: #f472b6; }
+    .card-bluecut_photosun { background: #dc2626; color: #ffffff; border-color: #b91c1c; }
+    .card-greencut_photosun { background: #06b6d4; color: #083344; border-color: #0891b2; }
+    .card-total { background: #facc15; color: #0f172a; border-color: #eab308; }
+
+    /* Matrix Column Header & Cell Color Propagation */
+    .lens-matrix thead th.mth-white { background: #0f172a; color: #ffffff; border-right-color: #1e293b; }
+    .lens-matrix thead th.mth-bluecut { background: #1d4ed8; color: #ffffff; border-right-color: #1e40af; }
+    .lens-matrix thead th.mth-greencut { background: #047857; color: #ffffff; border-right-color: #065f46; }
+    .lens-matrix thead th.mth-photosun { background: #f9a8d4; color: #831843; border-right-color: #f472b6; }
+    .lens-matrix thead th.mth-bluecut_photosun { background: #fee2e2; color: #dc2626; border-right-color: #fca5a5; }
+    .lens-matrix thead th.mth-greencut_photosun { background: #0f766e; color: #ffffff; border-right-color: #115e59; }
+
+    .lens-matrix tbody td.mcell-white { background: rgba(15, 23, 42, 0.09); color: #0f172a; }
+    .lens-matrix tbody td.mcell-bluecut { background: rgba(29, 78, 216, 0.11); color: #1d4ed8; }
+    .lens-matrix tbody td.mcell-greencut { background: rgba(4, 120, 87, 0.11); color: #047857; }
+    .lens-matrix tbody td.mcell-photosun { background: rgba(249, 168, 212, 0.35); color: #831843; }
+    .lens-matrix tbody td.mcell-bluecut_photosun { background: #fee2e2; color: #dc2626; }
+    .lens-matrix tbody td.mcell-greencut_photosun { background: rgba(15, 118, 110, 0.11); color: #0f766e; }
+
+    .lens-matrix tbody tr.group-header-row td.mcell-white { background: rgba(15, 23, 42, 0.18); color: #0f172a; }
+    .lens-matrix tbody tr.group-header-row td.mcell-bluecut { background: rgba(29, 78, 216, 0.2); color: #1d4ed8; }
+    .lens-matrix tbody tr.group-header-row td.mcell-greencut { background: rgba(4, 120, 87, 0.2); color: #047857; }
+    .lens-matrix tbody tr.group-header-row td.mcell-photosun { background: #f9a8d4; color: #831843; }
+    .lens-matrix tbody tr.group-header-row td.mcell-bluecut_photosun { background: #fecaca; color: #dc2626; }
+    .lens-matrix tbody tr.group-header-row td.mcell-greencut_photosun { background: rgba(15, 118, 110, 0.2); color: #0f766e; }
+
+    .main-wrap {
+      width: 100%;
+      max-width: 100vw;
+      margin: 0;
+      padding: 6px 4px 10px;
+      overflow-x: hidden;
+    }
+
+    /* Shop Brand + Role + Sync/Backup Strip */
+    .shop-backup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 7px 8px;
+      margin-bottom: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shop-identity {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .shop-logo-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border-light);
+    }
+
+    .shop-logo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .shop-title-text {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .role-pill {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .role-pill.manager {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .sync-pill.live {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sync-pill.err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .backup-right-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .backup-due-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.05;
+    }
+
+    .backup-due-hint.due { color: #dc2626; }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 8px 5px;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin-bottom: 8px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding: 0 3px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .profit-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .profit-pill {
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      min-width: 96px;
+    }
+
+    .profit-pill.monthly {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .profit-pill.lifetime {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .profit-pill-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .profit-pill-val {
+      font-size: 14.5px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .ctrl {
+      width: 100%;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #0f172a; color: #ffffff; }
+    .btn-success { background: #059669; color: #ffffff; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-whatsapp { background: #16a34a; color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--text-main); border: 1px solid var(--border-med); }
+    .btn-sm { height: 32px; padding: 0 8px; font-size: 12.5px; }
+
+    .matrix-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .jump-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .pill-btn {
+      flex: 1 1 auto;
+      min-width: 54px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-med);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .pill-sub-tag {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .pill-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .search-box {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      font-size: 15px;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    .quick-qty-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .qty-chip-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-chip-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .matrix-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      max-height: 60vh;
+      overflow-y: auto;
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.lens-matrix {
+      width: 100%;
+      max-width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lens-matrix thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 8px 1px;
+      text-align: center;
+      border-right: 1px solid #334155;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: clip;
+      white-space: nowrap;
+    }
+
+    .lens-matrix thead th:first-child {
+      width: 19%;
+      background: #020617;
+      text-align: center;
+      padding: 8px 1px;
+      font-size: 13.5px;
+    }
+
+    .lens-matrix thead th:not(:first-child) { width: 13.5%; }
+
+    .lens-matrix tbody td {
+      padding: 10px 1px;
+      min-height: 46px;
+      height: 46px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+      vertical-align: middle;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .lens-matrix tbody td:first-child {
+      width: 19%;
+      background: #f8fafc;
+      color: #0f172a;
+      text-align: center;
+      padding: 8px 1px;
+      font-weight: 900;
+      font-size: 13.5px;
+      line-height: 1.12;
+      border-right: 1px solid var(--border-med);
+      cursor: default;
+      white-space: normal;
+    }
+
+    .lens-matrix tbody td:not(:first-child) { width: 13.5%; }
+
+    .stacked-power {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 36px;
+      padding: 1px 0;
+      gap: 2px;
+    }
+
+    .stacked-power-top,
+    .stacked-power-bot {
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.08;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    .stacked-power-divider {
+      width: 84%;
+      max-width: 48px;
+      height: 1.5px;
+      background: #475569;
+      border-radius: 999px;
+      margin: 1px 0;
+    }
+
+    .lens-matrix tbody tr.power-row:hover td:not(:first-child) { filter: brightness(0.96); }
+
+    .lens-matrix tbody tr.group-header-row td {
+      background: #e2e8f0;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 7px 1px;
+      border-top: 2px solid #94a3b8;
+      border-bottom: 1.5px solid #94a3b8;
+      cursor: default;
+    }
+
+    .lens-matrix tbody tr.group-header-row td:first-child {
+      background: #cbd5e1;
+      color: #0f172a;
+      font-size: 12.5px;
+    }
+
+    .lens-matrix tbody tr.expand-group-row td {
+      background: #f8fafc;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 2px;
+      border-bottom: 2px solid #94a3b8;
+      cursor: default;
+    }
+
+    .expand-power-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px dashed #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
+    .zero-dot { opacity: 0.5; font-weight: 700; }
+
+    /* Low Stock List Items */
+    .sale-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: #f8fafc;
+      transition: opacity 0.16s ease, background 0.16s ease;
+    }
+
+    .low-stock-row { cursor: pointer; }
+    .low-stock-row.vanished {
+      opacity: 0.36;
+      background: #f1f5f9;
+      border-style: dashed;
+    }
+    .low-stock-row.vanished .low-stock-text {
+      text-decoration: line-through;
+      color: #94a3b8 !important;
+    }
+
+    .vanish-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .low-stock-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .low-stock-plus-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .low-stock-restock-drawer {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .preset-pair-chip {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .preset-pair-chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .sale-meta { font-size: 17px; font-weight: 900; }
+    .sale-sub { font-size: 14.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    /* Settings View Cards */
+    .settings-box {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+
+    .settings-box-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .field-group label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .perm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .perm-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-med);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .perm-check input {
+      width: 18px;
+      height: 18px;
+      accent-color: #0f172a;
+    }
+
+    .company-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .company-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-med);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .company-name-label {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rate-variant-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-med);
+      display: flex;
+      height: 62px;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-btn {
+      flex: 1 1 0;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+      padding: 4px 2px;
+      text-align: center;
+    }
+
+    .nav-btn.hidden-tab {
+      display: none !important;
+    }
+
+    .nav-btn.active { color: #0f172a; font-weight: 900; }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: #0f172a;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 26px);
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: var(--shadow-md);
+      font-size: 15px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 9px;
+      margin-bottom: 11px;
+    }
+
+    .modal-title { margin: 0; font-size: 17px; font-weight: 900; }
+
+    .close-x {
+      border: none;
+      background: #f1f5f9;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      body { background: #ffffff !important; padding-bottom: 0 !important; }
+      .top-summary-bar, .bottom-nav, .modal-backdrop, .toast, .shop-backup-bar,
+      #view-stock, #view-sale, #view-settings, .no-print { display: none !important; }
+      #view-low { display: block !important; }
+      .main-wrap { padding: 0 !important; max-width: 100% !important; }
+      .panel-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .low-stock-row.vanished { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Auto-Scrolling Summary Strip -->
+  <header class="top-summary-bar no-print">
+    <div class="marquee-track" id="summaryMarquee"></div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- Shop Logo + Shop Name + Role + Sync/Backup Bar -->
+    <div class="shop-backup-bar no-print">
+      <div class="shop-identity">
+        <div class="shop-logo-thumb" id="topShopLogo"></div>
+        <div style="min-width:0;flex:1;">
+          <h1 class="shop-title-text" id="topShopName">Optical Lens</h1>
+          <div class="role-badge-row">
+            <button type="button" class="role-pill" id="roleSwitchBtn" title="Tap to switch Owner / Manager">Owner</button>
+            <span class="sync-pill" id="cloudSyncPill">Local</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="backup-right-box">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" class="btn btn-primary btn-sm" id="topBackupBtn">Backup</button>
+          <select class="ctrl" id="topBackupInterval" aria-label="Backup cycle" style="width:auto;height:32px;font-size:12px;padding:0 5px;">
+            <option value="24">24 hour</option>
+            <option value="12">12 hour</option>
+            <option value="168">7 day</option>
+          </select>
+        </div>
+        <span class="backup-due-hint" id="backupDueLabel">Auto check: 24 hour</span>
+      </div>
+    </div>
+
+    <!-- 1. Stock -->
+    <section class="view-panel active" id="view-stock">
+      <div class="panel-card" id="stockContentBox">
+        <div class="panel-header">
+          <h2 class="panel-title">Stock</h2>
+        </div>
+
+        <div class="matrix-toolbar">
+          <div class="jump-pills" id="entryJumpPills"></div>
+          <input type="text" class="search-box" id="entrySearch" placeholder="Filter power..." />
+        </div>
+
+        <div class="matrix-scroll" id="entryMatrixScroll">
+          <table class="lens-matrix" id="entryMatrixTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Sale -->
+    <section class="view-panel" id="view-sale">
+      <div class="panel-card" id="saleContentBox">
+        <div class="panel-header">
+          <h2 class="panel-title">Sale</h2>
+          <div class="profit-strip" aria-label="Profit summary">
+            <div class="profit-pill monthly">
+              <span class="profit-pill-lbl">Monthly Profit</span>
+              <span class="profit-pill-val" id="monthlyProfitVal">৳0</span>
+            </div>
+            <div class="profit-pill lifetime">
+              <span class="profit-pill-lbl">Lifetime Profit</span>
+              <span class="profit-pill-val" id="lifetimeProfitVal">৳0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="matrix-toolbar">
+          <div class="jump-pills" id="saleJumpPills"></div>
+          <input type="text" class="search-box" id="saleSearch" placeholder="Filter power..." />
+        </div>
+
+        <div class="matrix-scroll" id="saleMatrixScroll">
+          <table class="lens-matrix" id="saleMatrixTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Low Stock -->
+    <section class="view-panel" id="view-low">
+      <div class="panel-card" id="lowContentBox">
+        <div class="panel-header">
+          <h2 class="panel-title">Low Stock (&lt; 3 Pairs)</h2>
+          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;cursor:pointer;">
+              <input type="checkbox" id="includeZeroToggle" />
+              <span>0-pair</span>
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
+            <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
+            <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
+          </div>
+        </div>
+        <div id="lowStockList"></div>
+      </div>
+    </section>
+
+    <!-- 4. Settings -->
+    <section class="view-panel" id="view-settings">
+      <div class="panel-card" id="settingsContentBox">
+        <div class="panel-header">
+          <h2 class="panel-title">Settings</h2>
+        </div>
+
+        <!-- Lens Companies Manager (Add / Edit / Remove) -->
+        <div class="settings-box">
+          <h3 class="settings-box-title">Lens Companies (Add / Edit / Remove)</h3>
+          <div class="company-chip-list" id="companyManageList"></div>
+          <div style="display:flex;gap:6px;">
+            <input class="ctrl" type="text" id="newCompanyNameInput" placeholder="New company name..." />
+            <button type="button" class="btn btn-primary" id="addCompanyBtn" style="flex-shrink:0;">+ Add</button>
+          </div>
+        </div>
+
+        <!-- Manager Access Permissions (Owner Controls) -->
+        <div class="settings-box">
+          <h3 class="settings-box-title">Manager Access Control (ম্যানেজার পারমিশন)</h3>
+          <form id="managerAccessForm">
+            <div class="field-group">
+              <label for="ownerPinInput">Owner PIN (মালিকের পিন)</label>
+              <input class="ctrl" type="password" id="ownerPinInput" placeholder="e.g. 1234" maxlength="12" />
+            </div>
+
+            <div class="perm-grid">
+              <label class="perm-check">
+                <input type="checkbox" id="permStock" checked />
+                <span>Stock</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" id="permSale" checked />
+                <span>Sale</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" id="permLow" checked />
+                <span>Low Stock</span>
+              </label>
+              <label class="perm-check">
+                <input type="checkbox" id="permSettings" />
+                <span>Settings</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save Manager Access &amp; PIN</button>
+          </form>
+        </div>
+
+        <!-- Live Cloud Sync (2 Phones Realtime Sync) -->
+        <div class="settings-box">
+          <h3 class="settings-box-title">Live Cloud Sync (দুই ফোনে রিয়েল-টাইম সিংক)</h3>
+          <form id="cloudSyncForm">
+            <div class="field-group">
+              <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
+              <input class="ctrl" type="url" id="cloudDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            </div>
+            <div class="field-group">
+              <label for="cloudRoomCodeInput">Shop Sync Code (দুই ফোনে একই কোড লিখুন)</label>
+              <input class="ctrl" type="text" id="cloudRoomCodeInput" placeholder="e.g. shop_dhaka_01" />
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="submit" class="btn btn-success" style="flex:1;">Connect &amp; Sync Now</button>
+              <button type="button" class="btn btn-outline" id="pullCloudNowBtn">Pull</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Shop Profile & WhatsApp Link -->
+        <div class="settings-box">
+          <h3 class="settings-box-title">Shop Profile &amp; WhatsApp Link</h3>
+          <form id="shopProfileForm">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div class="shop-logo-thumb" id="settingsLogoPreview" style="width:46px;height:46px;"></div>
+              <div style="flex:1;min-width:0;">
+                <label for="profLogoInput" style="display:block;font-size:13px;font-weight:800;margin-bottom:3px;">Shop Logo</label>
+                <input type="file" id="profLogoInput" accept="image/*" style="font-size:12.5px;max-width:100%;" />
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="removeLogoBtn">Clear</button>
+            </div>
+
+            <div class="field-group">
+              <label for="profShopName">Shop Name</label>
+              <input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" />
+            </div>
+
+            <div class="field-group">
+              <label for="profAddress">Shop Address</label>
+              <input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" />
+            </div>
+
+            <div class="field-group">
+              <label for="profOwnerName">Shop Owner Name</label>
+              <input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" />
+            </div>
+
+            <div class="field-group">
+              <label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label>
+              <input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save Shop Info &amp; WhatsApp</button>
+          </form>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="settings-box">
+          <h3 class="settings-box-title">Backup &amp; Restore</h3>
+          <div style="font-size:13.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">Last backup: None</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <select class="ctrl" id="settingsBackupInterval" style="width:auto;height:38px;font-size:14px;">
+              <option value="24">Every 24 hour</option>
+              <option value="12">Every 12 hour</option>
+              <option value="168">Every 7 day</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="settingsBackupBtn">Backup Now</button>
+            <label class="btn btn-outline" style="cursor:pointer;margin:0;">
+              <span>Restore Backup</span>
+              <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Lens Price Settings: Buy & Sell Rates (৳ / Pair) -->
+        <div class="settings-box">
+          <h3 class="settings-box-title">Lens Price Settings — Buy &amp; Sell (৳ / Pair)</h3>
+          <form id="rateSettingsForm">
+            <div id="rateSettingsFields"></div>
+            <button type="submit" class="btn btn-success" style="width:100%;margin-top:6px;">Save Rates</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation: Stock, Sale, Low Stock, Settings -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button type="button" class="nav-btn active" data-view="stock">
+      <span>Stock</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="sale">
+      <span>Sale</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="low">
+      <span class="nav-badge" id="lowStockNavBadge">0</span>
+      <span>Low Stock</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="settings">
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- Quick Action / Role Switch Modal -->
+  <div class="modal-backdrop" id="actionModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="actionModalTitle">Quick Action</h3>
+        <button type="button" class="close-x" id="closeActionModal">&times;</button>
+      </div>
+      <div id="actionModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'optical_lens_directory_v8_profit_rates';
+      const ROLE_KEY = 'optical_lens_active_role_v1';
+      const BACKUP_META_KEY = 'optical_lens_backup_meta_v1';
+      const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
+      let memoryStore = null;
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {
+          if (memoryStore) return JSON.parse(memoryStore);
+        }
+        return null;
+      }
+
+      function loadActiveRole() {
+        try {
+          return window.localStorage.getItem(ROLE_KEY) || 'owner';
+        } catch (err) {
+          return 'owner';
+        }
+      }
+
+      function saveActiveRole(role) {
+        try {
+          window.localStorage.setItem(ROLE_KEY, role);
+        } catch (err) {}
+      }
+
+      let activeRole = loadActiveRole();
+
+      function loadBackupMeta() {
+        try {
+          const raw = window.localStorage.getItem(BACKUP_META_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {}
+        return { lastBackupAt: 0, intervalHours: 24 };
+      }
+
+      function saveBackupMeta(meta) {
+        try {
+          window.localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
+        } catch (err) {}
+      }
+
+      let backupMeta = loadBackupMeta();
+
+      const DEFAULT_LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"></circle><circle cx="18" cy="15" r="4"></circle><path d="M10 15h4"></path></svg>`;
+
+      const CATEGORIES = [
+        { id: 'white', label: 'White', short: 'WT', color: '#0f172a', cardClass: 'card-white', rates: { baseBuy: 80, baseSell: 120, moonBuy: 150, moonSell: 220, progBuy: 240, progSell: 340 } },
+        { id: 'bluecut', label: 'Bluecut', short: 'BL', color: '#1d4ed8', cardClass: 'card-bluecut', rates: { baseBuy: 170, baseSell: 250, moonBuy: 270, moonSell: 380, progBuy: 380, progSell: 520 } },
+        { id: 'greencut', label: 'Greencut', short: 'GC', color: '#047857', cardClass: 'card-greencut', rates: { baseBuy: 190, baseSell: 280, moonBuy: 290, moonSell: 410, progBuy: 410, progSell: 560 } },
+        { id: 'photosun', label: 'Photosun', short: 'PG', color: '#be185d', cardClass: 'card-photosun', rates: { baseBuy: 210, baseSell: 300, moonBuy: 320, moonSell: 450, progBuy: 460, progSell: 620 } },
+        { id: 'bluecut_photosun', label: 'Bluecut Photosun', short: 'BLPG', color: '#dc2626', cardClass: 'card-bluecut_photosun', rates: { baseBuy: 320, baseSell: 450, moonBuy: 450, moonSell: 620, progBuy: 590, progSell: 800 } },
+        { id: 'greencut_photosun', label: 'Greencut Photosun', short: 'GCPG', color: '#0f766e', cardClass: 'card-greencut_photosun', rates: { baseBuy: 340, baseSell: 480, moonBuy: 470, moonSell: 650, progBuy: 620, progSell: 840 } }
+      ];
+
+      function getCategory(id) {
+        return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+      }
+
+      function normalizeCategoryRates(catId, rawPr) {
+        const def = getCategory(catId).rates;
+        const r = rawPr || {};
+        const baseSell = Number(r.baseSell ?? r.base ?? def.baseSell) || 0;
+        const baseBuy = Number(r.baseBuy ?? Math.round(baseSell * 0.7) ?? def.baseBuy) || 0;
+        const moonSell = Number(r.moonSell ?? r.moon ?? def.moonSell) || 0;
+        const moonBuy = Number(r.moonBuy ?? Math.round(moonSell * 0.7) ?? def.moonBuy) || 0;
+        const progSell = Number(r.progSell ?? r.progressive ?? def.progSell) || 0;
+        const progBuy = Number(r.progBuy ?? Math.round(progSell * 0.7) ?? def.progBuy) || 0;
+        return { baseBuy, baseSell, moonBuy, moonSell, progBuy, progSell };
+      }
+
+      function buildDefaultState() {
+        const pricing = {};
+        CATEGORIES.forEach(c => { pricing[c.id] = { ...c.rates }; });
+
+        return {
+          updatedAt: 0,
+          profile: {
+            shopName: 'Optical Lens',
+            logoDataUrl: '',
+            address: '',
+            ownerName: '',
+            whatsappId: ''
+          },
+          access: {
+            ownerPin: '1234',
+            manager: {
+              stock: true,
+              sale: true,
+              low: true,
+              settings: false
+            }
+          },
+          cloudSync: {
+            dbUrl: '',
+            roomCode: 'default_shop'
+          },
+          pricing,
+          brands: [...DEFAULT_COMPANIES],
+          customPowersByGroup: {},
+          stock: {},
+          sales: [],
+          vanishedLowStockKeys: []
+        };
+      }
+
+      function sanitizeCompanies(list) {
+        const cleaned = Array.isArray(list)
+          ? list.map(x => String(x || '').trim()).filter(Boolean)
+          : [];
+        if (!cleaned.length) return [...DEFAULT_COMPANIES];
+        if (!cleaned.some(c => c.toLowerCase() === 'others')) {
+          cleaned.unshift('Others');
+        }
+        return Array.from(new Set(cleaned));
+      }
+
+      let appState = loadState() || buildDefaultState();
+      if (!appState.profile) appState.profile = buildDefaultState().profile;
+      if (!appState.access) appState.access = buildDefaultState().access;
+      if (!appState.access.manager) appState.access.manager = { stock: true, sale: true, low: true, settings: false };
+      if (!appState.cloudSync) appState.cloudSync = { dbUrl: '', roomCode: 'default_shop' };
+      if (!appState.pricing) appState.pricing = {};
+      CATEGORIES.forEach(c => {
+        appState.pricing[c.id] = normalizeCategoryRates(c.id, appState.pricing[c.id]);
+      });
+      appState.brands = sanitizeCompanies(appState.brands);
+      if (!appState.customPowersByGroup) appState.customPowersByGroup = {};
+      if (!appState.stock) appState.stock = {};
+      if (!Array.isArray(appState.sales)) appState.sales = [];
+      if (!Array.isArray(appState.vanishedLowStockKeys)) appState.vanishedLowStockKeys = [];
+
+      function getDefaultCompanyName() {
+        const found = appState.brands.find(b => b.toLowerCase() === 'others');
+        return found || appState.brands[0] || 'Others';
+      }
+
+      function getFirebaseEndpoint() {
+        const cfg = appState.cloudSync || {};
+        const baseUrl = (cfg.dbUrl || '').trim().replace(/\/+$/, '');
+        const room = (cfg.roomCode || 'default_shop').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (!baseUrl || !baseUrl.startsWith('http')) return '';
+        return `${baseUrl}/lens_shops/${room}.json`;
+      }
+
+      function setSyncBadge(status, label) {
+        const pill = document.getElementById('cloudSyncPill');
+        if (!pill) return;
+        pill.className = 'sync-pill' + (status === 'live' ? ' live' : status === 'err' ? ' err' : '');
+        pill.textContent = label;
+      }
+
+      let pushTimer = null;
+      async function pushStateToCloud() {
+        const url = getFirebaseEndpoint();
+        if (!url) {
+          setSyncBadge('', 'Local');
+          return;
+        }
+        try {
+          setSyncBadge('', 'Syncing...');
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(appState)
+          });
+          if (res.ok) {
+            setSyncBadge('live', 'Synced');
+          } else {
+            setSyncBadge('err', 'Sync Err');
+          }
+        } catch (err) {
+          setSyncBadge('err', 'Offline');
+        }
+      }
+
+      async function pullStateFromCloud(silent) {
+        const url = getFirebaseEndpoint();
+        if (!url) {
+          setSyncBadge('', 'Local');
+          return;
+        }
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) {
+            setSyncBadge('err', 'Sync Err');
+            return;
+          }
+          const remote = await res.json();
+          setSyncBadge('live', 'Live Sync');
+          if (remote && typeof remote === 'object' && Number(remote.updatedAt) > Number(appState.updatedAt || 0)) {
+            const mergedPricing = {};
+            CATEGORIES.forEach(c => {
+              mergedPricing[c.id] = normalizeCategoryRates(c.id, remote.pricing && remote.pricing[c.id]);
+            });
+            appState = {
+              ...buildDefaultState(),
+              ...remote,
+              pricing: mergedPricing,
+              profile: { ...buildDefaultState().profile, ...(remote.profile || {}) },
+              access: {
+                ownerPin: (remote.access && remote.access.ownerPin) || appState.access.ownerPin || '1234',
+                manager: { ...buildDefaultState().access.manager, ...((remote.access && remote.access.manager) || {}) }
+              },
+              cloudSync: { ...appState.cloudSync, ...(remote.cloudSync || {}) },
+              brands: sanitizeCompanies(remote.brands),
+              stock: remote.stock || {},
+              sales: Array.isArray(remote.sales) ? remote.sales : [],
+              vanishedLowStockKeys: Array.isArray(remote.vanishedLowStockKeys) ? remote.vanishedLowStockKeys : [],
+              customPowersByGroup: remote.customPowersByGroup || {}
+            };
+            persistLocalOnly(appState);
+            rebuildCatalog();
+            renderShopHeader();
+            populateSettingsForms();
+            applyRolePermissions();
+            refreshAllViews();
+            if (!silent) showToast('Synced latest data from cloud');
+          }
+        } catch (err) {
+          setSyncBadge('err', 'Offline');
+        }
+      }
+
+      function persistLocalOnly(stateObj) {
+        const serialized = JSON.stringify(stateObj);
+        memoryStore = serialized;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (err) {}
+      }
+
+      function saveState(stateObj) {
+        stateObj.updatedAt = Date.now();
+        persistLocalOnly(stateObj);
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { pushStateToCloud(); }, 350);
+      }
+
+      function canAccessTab(tabName) {
+        if (activeRole === 'owner') return true;
+        const perms = (appState.access && appState.access.manager) || { stock: true, sale: true, low: true, settings: false };
+        return !!perms[tabName];
+      }
+
+      function applyRolePermissions() {
+        const roleBtn = document.getElementById('roleSwitchBtn');
+        if (roleBtn) {
+          roleBtn.textContent = activeRole === 'owner' ? 'Owner' : 'Manager';
+          roleBtn.classList.toggle('manager', activeRole === 'manager');
+        }
+
+        const tabs = ['stock', 'sale', 'low', 'settings'];
+        let firstAllowed = null;
+        tabs.forEach(t => {
+          const allowed = canAccessTab(t);
+          if (allowed && !firstAllowed) firstAllowed = t;
+          const navBtn = document.querySelector(`.nav-btn[data-view="${t}"]`);
+          if (navBtn) navBtn.classList.toggle('hidden-tab', !allowed);
+        });
+
+        const activePanel = document.querySelector('.view-panel.active');
+        const currentView = activePanel ? activePanel.id.replace('view-', '') : 'stock';
+        if (!canAccessTab(currentView) && firstAllowed) {
+          switchMainView(firstAllowed);
+        }
+      }
+
+      function openRoleSwitchModal() {
+        const modal = document.getElementById('actionModal');
+        const titleEl = document.getElementById('actionModalTitle');
+        const bodyEl = document.getElementById('actionModalBody');
+        titleEl.textContent = 'Switch User Mode';
+
+        bodyEl.innerHTML = `
+          <div style="font-size:14px;color:#475569;margin-bottom:10px;">
+            বর্তমান মোড: <strong>${activeRole === 'owner' ? 'Owner' : 'Manager'}</strong>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" class="btn btn-outline" id="switchToManagerBtn">Switch to Manager Mode</button>
+            <div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:2px;">
+              <label style="font-size:13px;font-weight:800;color:#475569;display:block;margin-bottom:4px;">Owner PIN দিয়ে Owner Mode খুলুন</label>
+              <div style="display:flex;gap:6px;">
+                <input type="password" class="ctrl" id="verifyOwnerPinInput" placeholder="Enter Owner PIN" />
+                <button type="button" class="btn btn-primary" id="switchToOwnerBtn">Owner</button>
+              </div>
+            </div>
+          </div>
+        `;
+        modal.classList.add('open');
+
+        document.getElementById('switchToManagerBtn').onclick = () => {
+          activeRole = 'manager';
+          saveActiveRole(activeRole);
+          applyRolePermissions();
+          modal.classList.remove('open');
+          showToast('Switched to Manager Mode');
+        };
+
+        document.getElementById('switchToOwnerBtn').onclick = () => {
+          const entered = (document.getElementById('verifyOwnerPinInput').value || '').trim();
+          const savedPin = (appState.access && appState.access.ownerPin) || '1234';
+          if (entered === savedPin) {
+            activeRole = 'owner';
+            saveActiveRole(activeRole);
+            applyRolePermissions();
+            modal.classList.remove('open');
+            showToast('Unlocked Owner Mode');
+          } else {
+            showToast('Wrong Owner PIN');
+          }
+        };
+      }
+
+      function renderCompanyManager() {
+        const listEl = document.getElementById('companyManageList');
+        if (!listEl) return;
+
+        listEl.innerHTML = appState.brands.map((comp, idx) => {
+          const isOthers = comp.toLowerCase() === 'others';
+          return `
+            <div class="company-row">
+              <span class="company-name-label">${comp}</span>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button type="button" class="btn btn-outline btn-sm" data-edit-comp="${idx}">Edit</button>
+                ${isOthers ? '' : `<button type="button" class="btn btn-danger btn-sm" data-del-comp="${idx}">Remove</button>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit-comp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-edit-comp'), 10);
+            const oldName = appState.brands[idx];
+            if (!oldName) return;
+            openEditCompanyModal(idx, oldName);
+          });
+        });
+
+        listEl.querySelectorAll('[data-del-comp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-del-comp'), 10);
+            const target = appState.brands[idx];
+            if (!target || target.toLowerCase() === 'others') return;
+            appState.brands.splice(idx, 1);
+            appState.brands = sanitizeCompanies(appState.brands);
+            saveState(appState);
+            renderCompanyManager();
+            showToast(`Removed "${target}"`);
+          });
+        });
+      }
+
+      function openEditCompanyModal(idx, oldName) {
+        const modal = document.getElementById('actionModal');
+        const titleEl = document.getElementById('actionModalTitle');
+        const bodyEl = document.getElementById('actionModalBody');
+        titleEl.textContent = 'Edit Company Name';
+
+        bodyEl.innerHTML = `
+          <div class="field-group" style="margin-bottom:12px;">
+            <label>Company Name</label>
+            <input class="ctrl" type="text" id="editCompanyInput" value="${oldName}" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="modalSaveCompBtn">Save</button>
+          </div>
+        `;
+        modal.classList.add('open');
+
+        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('modalSaveCompBtn').onclick = () => {
+          const nextName = (document.getElementById('editCompanyInput').value || '').trim();
+          if (!nextName) { showToast('Enter a company name'); return; }
+
+          Object.keys(appState.stock).forEach(k => {
+            const bObj = appState.stock[k];
+            if (bObj && Object.prototype.hasOwnProperty.call(bObj, oldName)) {
+              const prevQty = Number(bObj[oldName]) || 0;
+              delete bObj[oldName];
+              bObj[nextName] = (Number(bObj[nextName]) || 0) + prevQty;
+            }
+          });
+
+          appState.brands[idx] = nextName;
+          appState.brands = sanitizeCompanies(appState.brands);
+          saveState(appState);
+          modal.classList.remove('open');
+          renderCompanyManager();
+          refreshAllViews();
+          showToast(`Updated to "${nextName}"`);
+        };
+      }
+
+      function setupPwaManifestAndIcon() {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="62" cy="104" r="34" fill="none" stroke="#38bdf8" stroke-width="10"/><circle cx="130" cy="104" r="34" fill="none" stroke="#facc15" stroke-width="10"/><line x1="94" y1="96" x2="98" y2="96" stroke="#ffffff" stroke-width="8"/></svg>`;
+        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+        const activeIcon = (appState.profile && appState.profile.logoDataUrl) ? appState.profile.logoDataUrl : iconDataUrl;
+
+        const appleLink = document.getElementById('appleTouchIconLink');
+        if (appleLink) appleLink.href = activeIcon;
+
+        const manifestObj = {
+          name: (appState.profile && appState.profile.shopName) || 'Lens Stock',
+          short_name: 'Lens Stock',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#0f172a',
+          icons: [{ src: activeIcon, sizes: '192x192', type: 'image/png', purpose: 'any' }]
+        };
+
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) {
+          manifestLink.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifestObj))}`;
+        }
+      }
+
+      function renderShopHeader() {
+        const p = appState.profile || {};
+        const nameText = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens';
+        document.getElementById('topShopName').textContent = nameText;
+
+        const logoHtml = p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" />` : DEFAULT_LOGO_SVG;
+        document.getElementById('topShopLogo').innerHTML = logoHtml;
+        const sPrev = document.getElementById('settingsLogoPreview');
+        if (sPrev) sPrev.innerHTML = logoHtml;
+        setupPwaManifestAndIcon();
+      }
+
+      function populateSettingsForms() {
+        renderCompanyManager();
+
+        const p = appState.profile || {};
+        document.getElementById('profShopName').value = p.shopName || '';
+        document.getElementById('profAddress').value = p.address || '';
+        document.getElementById('profOwnerName').value = p.ownerName || '';
+        document.getElementById('profWhatsappId').value = p.whatsappId || '';
+
+        const acc = appState.access || buildDefaultState().access;
+        document.getElementById('ownerPinInput').value = acc.ownerPin || '1234';
+        document.getElementById('permStock').checked = !!(acc.manager && acc.manager.stock);
+        document.getElementById('permSale').checked = !!(acc.manager && acc.manager.sale);
+        document.getElementById('permLow').checked = !!(acc.manager && acc.manager.low);
+        document.getElementById('permSettings').checked = !!(acc.manager && acc.manager.settings);
+
+        const syncCfg = appState.cloudSync || {};
+        document.getElementById('cloudDbUrlInput').value = syncCfg.dbUrl || '';
+        document.getElementById('cloudRoomCodeInput').value = syncCfg.roomCode || 'default_shop';
+
+        const fieldsEl = document.getElementById('rateSettingsFields');
+        fieldsEl.innerHTML = CATEGORIES.map(c => {
+          const pr = normalizeCategoryRates(c.id, appState.pricing[c.id]);
+          return `
+            <div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#ffffff;">
+              <div style="font-size:14.5px;font-weight:900;color:${c.color};margin-bottom:4px;">${c.label} (${c.short})</div>
+
+              <div style="font-size:12px;font-weight:800;color:#475569;">Base (SPH / CYL / Comp)</div>
+              <div class="rate-variant-row">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="rate_${c.id}_base_buy">Buy / ক্রয় (৳)</label>
+                  <input class="ctrl" type="number" step="any" id="rate_${c.id}_base_buy" min="0" value="${pr.baseBuy}" style="height:36px;font-size:14px;" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="rate_${c.id}_base_sell">Sell / বিক্রয় (৳)</label>
+                  <input class="ctrl" type="number" step="any" id="rate_${c.id}_base_sell" min="0" value="${pr.baseSell}" style="height:36px;font-size:14px;" />
+                </div>
+              </div>
+
+              <div style="font-size:12px;font-weight:800;color:#475569;">Moon</div>
+              <div class="rate-variant-row">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="rate_${c.id}_moon_buy">Buy / ক্রয় (৳)</label>
+                  <input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_buy" min="0" value="${pr.moonBuy}" style="height:36px;font-size:14px;" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="rate_${c.id}_moon_sell">Sell / বিক্রয় (৳)</label>
+                  <input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_sell" min="0" value="${pr.moonSell}" style="height:36px;font-size:14px;" />
+                </div>
+              </div>
+
+              <div style="font-size:12px;font-weight:800;color:#475569;">VLX</div>
+              <div class="rate-variant-row" style="margin-bottom:0;">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="rate_${c.id}_prog_buy">Buy / ক্রয় (৳)</label>
+                  <input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_buy" min="0" value="${pr.progBuy}" style="height:36px;font-size:14px;" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="rate_${c.id}_prog_sell">Sell / বিক্রয় (৳)</label>
+                  <input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_sell" min="0" value="${pr.progSell}" style="height:36px;font-size:14px;" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function buildCatalog() {
+        const groups = [];
+        const allItems = [];
+
+        function appendExtras(groupId, list) {
+          const extras = (appState.customPowersByGroup && appState.customPowersByGroup[groupId]) || [];
+          extras.forEach(ex => {
+            if (ex && ex.power && !list.some(p => p.power === ex.power)) {
+              list.push({ power: ex.power, dividerAfter: !!ex.dividerAfter, isCustom: true });
+            }
+          });
+        }
+
+        function addGroup(id, title, jumpLabel, jumpSub, powersList) {
+          appendExtras(id, powersList);
+          groups.push({ id, title, jumpLabel, jumpSub, powers: powersList });
+          powersList.forEach(p => {
+            allItems.push({ groupId: id, groupTitle: title, power: p.power, dividerAfter: !!p.dividerAfter });
+          });
+        }
+
+        const minusSph = [{ power: 'plano', dividerAfter: false }];
+        for (let v = 25; v <= 600; v += 25) minusSph.push({ power: `-${v}`, dividerAfter: v === 600 });
+        addGroup('minus_sph', '-SPH', '-SPH', null, minusSph);
+
+        const plusSph = [{ power: 'plano', dividerAfter: false }];
+        for (let v = 25; v <= 600; v += 25) plusSph.push({ power: `+${v}`, dividerAfter: v === 600 });
+        addGroup('plus_sph', '+SPH', '+SPH', null, plusSph);
+
+        const minusCyl = [];
+        for (let v = 25; v <= 200; v += 25) minusCyl.push({ power: `-${v}c`, dividerAfter: v === 200 });
+        addGroup('minus_cyl', '-CYL', '-CYL', null, minusCyl);
+
+        const plusCyl = [];
+        for (let v = 25; v <= 200; v += 25) plusCyl.push({ power: `+${v}c`, dividerAfter: v === 200 });
+        addGroup('plus_cyl', '+CYL', '+CYL', null, plusCyl);
+
+        for (let cyl = 25; cyl <= 200; cyl += 25) {
+          const compList = [];
+          for (let sph = 25; sph <= 600; sph += 25) {
+            compList.push({ power: `-${sph}-${cyl}c`, dividerAfter: sph === 600 });
+          }
+          const isFirst = cyl === 25;
+          const isSecondBandStart = cyl === 125;
+          addGroup(
+            `comp_${cyl}`,
+            `-sph-${cyl}cyl`,
+            (isFirst || isSecondBandStart) ? 'com' : null,
+            isFirst ? '100cyl' : (isSecondBandStart ? '-200cyl' : null),
+            compList
+          );
+        }
+
+        function buildStackedAdditionList(suffix) {
+          const list = [];
+          for (let add = 75; add <= 300; add += 25) {
+            list.push({ power: `plano/+${add}${suffix}`, dividerAfter: add === 300 });
+          }
+          for (let base = 25; base <= 300; base += 25) {
+            for (let add = 75; add <= 300; add += 25) {
+              list.push({ power: `+${base}/+${add}${suffix}`, dividerAfter: add === 300 });
+            }
+          }
+          return list;
+        }
+
+        addGroup('moon', 'Moon', 'Moon', null, buildStackedAdditionList('m'));
+        addGroup('vlx', 'VLX', 'VLX', null, buildStackedAdditionList('v'));
+
+        return { groups, allItems };
+      }
+
+      let CATALOG = buildCatalog();
+      function rebuildCatalog() { CATALOG = buildCatalog(); }
+
+      function stockKey(catId, groupId, power) { return `${catId}|${groupId}|${power}`; }
+
+      function getVariantPrices(catId, groupId) {
+        const pr = normalizeCategoryRates(catId, appState.pricing && appState.pricing[catId]);
+        if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell };
+        if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell };
+        return { buy: pr.baseBuy, sell: pr.baseSell };
+      }
+
+      function getCellTotal(catId, groupId, power) {
+        const entry = appState.stock[stockKey(catId, groupId, power)];
+        if (!entry) return 0;
+        return Object.values(entry).reduce((sum, n) => sum + (Number(n) || 0), 0);
+      }
+
+      function getGroupCategoryTotal(catId, groupId) {
+        const grp = CATALOG.groups.find(g => g.id === groupId);
+        if (!grp) return 0;
+        let sum = 0;
+        for (let i = 0; i < grp.powers.length; i++) sum += getCellTotal(catId, groupId, grp.powers[i].power);
+        return sum;
+      }
+
+      function getCategorySummary(catId) {
+        let pairs = 0;
+        let value = 0;
+        Object.keys(appState.stock).forEach(k => {
+          if (k.startsWith(catId + '|')) {
+            const parts = k.split('|');
+            const grpId = parts[1] || 'minus_sph';
+            const unitRate = getVariantPrices(catId, grpId).sell;
+            Object.values(appState.stock[k]).forEach(v => {
+              const qty = Number(v) || 0;
+              pairs += qty;
+              value += qty * unitRate;
+            });
+          }
+        });
+        return { pairs, value };
+      }
+
+      function computeProfitStats() {
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth();
+        let lifetime = 0;
+        let monthly = 0;
+
+        (appState.sales || []).forEach(s => {
+          const qty = Number(s.qty) || 0;
+          let unitProfit = Number(s.unitProfit);
+          if (isNaN(unitProfit)) {
+            const rates = getVariantPrices(s.catId, s.groupId);
+            const sellPrice = (Number(s.amount) > 0 && qty > 0) ? (Number(s.amount) / qty) : rates.sell;
+            unitProfit = sellPrice - rates.buy;
+          }
+          const tradeProfit = unitProfit * qty;
+          lifetime += tradeProfit;
+
+          const d = new Date(Number(s.timestamp) || 0);
+          if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
+            monthly += tradeProfit;
+          }
+        });
+
+        return {
+          monthly: Math.round(monthly * 100) / 100,
+          lifetime: Math.round(lifetime * 100) / 100
+        };
+      }
+
+      function renderProfitHeader() {
+        const stats = computeProfitStats();
+        const mEl = document.getElementById('monthlyProfitVal');
+        const lEl = document.getElementById('lifetimeProfitVal');
+        if (mEl) mEl.textContent = `৳${stats.monthly.toLocaleString()}`;
+        if (lEl) lEl.textContent = `৳${stats.lifetime.toLocaleString()}`;
+      }
+
+      function addStockPairs(catId, groupId, power, companyName, qty) {
+        const k = stockKey(catId, groupId, power);
+        if (!appState.stock[k]) appState.stock[k] = {};
+        const cName = companyName || getDefaultCompanyName();
+        appState.stock[k][cName] = (Number(appState.stock[k][cName]) || 0) + qty;
+        saveState(appState);
+      }
+
+      function findCompanyKeyCaseInsensitive(brandsObj, targetName) {
+        const tLower = String(targetName || '').trim().toLowerCase();
+        return Object.keys(brandsObj).find(k => k.trim().toLowerCase() === tLower && (Number(brandsObj[k]) || 0) > 0) || null;
+      }
+
+      function deductStockPairs(catId, groupId, power, selectedCompany, qty) {
+        const k = stockKey(catId, groupId, power);
+        const brandsObj = appState.stock[k];
+        if (!brandsObj) return null;
+
+        const totalAvail = Object.values(brandsObj).reduce((s, n) => s + (Number(n) || 0), 0);
+        if (totalAvail + 1e-9 < qty) return null;
+
+        const chosen = (selectedCompany || '').trim();
+        const isOthersDefault = !chosen || chosen.toLowerCase() === 'others';
+
+        let remaining = qty;
+        const deductedFrom = [];
+
+        function takeFromName(name) {
+          if (remaining <= 1e-9) return;
+          const actualKey = findCompanyKeyCaseInsensitive(brandsObj, name);
+          if (!actualKey) return;
+          const avail = Number(brandsObj[actualKey]) || 0;
+          if (avail <= 1e-9) return;
+          const take = Math.min(avail, remaining);
+          brandsObj[actualKey] = Math.max(0, Math.round((avail - take) * 1000) / 1000);
+          remaining = Math.max(0, Math.round((remaining - take) * 1000) / 1000);
+          deductedFrom.push({ brand: actualKey, qty: take });
+          if (brandsObj[actualKey] <= 1e-9) delete brandsObj[actualKey];
+        }
+
+        if (isOthersDefault) {
+          takeFromName('Others');
+          takeFromName('Opticon');
+          takeFromName('PRO UV 420');
+          const restKeys = Object.keys(brandsObj).filter(b => (Number(brandsObj[b]) || 0) > 0);
+          for (const b of restKeys) {
+            takeFromName(b);
+          }
+        } else {
+          takeFromName(chosen);
+          if (remaining > 1e-9) return null;
+        }
+
+        if (remaining > 1e-9) return null;
+
+        if (Object.keys(brandsObj).length === 0) delete appState.stock[k];
+        saveState(appState);
+        return deductedFrom;
+      }
+
+      function renderMarquee() {
+        const track = document.getElementById('summaryMarquee');
+        let grandPairs = 0;
+        let grandVal = 0;
+        let html = '';
+
+        CATEGORIES.forEach(c => {
+          const sum = getCategorySummary(c.id);
+          grandPairs += sum.pairs;
+          grandVal += sum.value;
+          html += `
+            <div class="stat-card ${c.cardClass}">
+              <div class="cat-name">${c.label}</div>
+              <div class="cat-pairs">${sum.pairs} prs</div>
+              <div class="cat-val">৳${sum.value.toLocaleString()}</div>
+            </div>
+          `;
+        });
+
+        html += `
+          <div class="stat-card card-total">
+            <div class="cat-name">Total Lens</div>
+            <div class="cat-pairs">${grandPairs} prs</div>
+            <div class="cat-val">৳${grandVal.toLocaleString()}</div>
+          </div>
+        `;
+
+        track.innerHTML = html;
+      }
+
+      function setupMarqueeInteraction() {
+        const track = document.getElementById('summaryMarquee');
+        let isDragging = false;
+        let startX = 0;
+        let startScroll = 0;
+        let pauseUntil = 0;
+
+        track.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          track.classList.add('dragging');
+          startX = e.clientX;
+          startScroll = track.scrollLeft;
+          pauseUntil = Date.now() + 3500;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+          const nextPos = startScroll - (e.clientX - startX) * 1.5;
+          track.scrollLeft = Math.max(0, Math.min(maxScroll, nextPos));
+          pauseUntil = Date.now() + 3500;
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (isDragging) {
+            isDragging = false;
+            track.classList.remove('dragging');
+            pauseUntil = Date.now() + 2500;
+          }
+        });
+
+        function stepAutoScroll() {
+          if (!isDragging && Date.now() > pauseUntil) {
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            if (maxScroll > 2) {
+              track.scrollLeft += 0.5;
+              if (track.scrollLeft >= maxScroll - 0.5) {
+                pauseUntil = Date.now() + 1400;
+                setTimeout(() => {
+                  if (!isDragging) track.scrollLeft = 0;
+                }, 1350);
+              }
+            }
+          }
+          requestAnimationFrame(stepAutoScroll);
+        }
+        requestAnimationFrame(stepAutoScroll);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function updateBackupStatusUI() {
+        const intervalHours = Number(backupMeta.intervalHours) || 24;
+        const topSel = document.getElementById('topBackupInterval');
+        const setSel = document.getElementById('settingsBackupInterval');
+        if (topSel) topSel.value = String(intervalHours);
+        if (setSel) setSel.value = String(intervalHours);
+
+        const dueLabel = document.getElementById('backupDueLabel');
+        const summaryEl = document.getElementById('settingsBackupSummary');
+
+        if (!backupMeta.lastBackupAt) {
+          dueLabel.textContent = `Due (${intervalHours}h)`;
+          dueLabel.classList.add('due');
+          if (summaryEl) summaryEl.textContent = `Last backup: Never (${intervalHours}h cycle)`;
+          return;
+        }
+
+        const elapsedMs = Date.now() - Number(backupMeta.lastBackupAt);
+        const intervalMs = intervalHours * 60 * 60 * 1000;
+        const dateLabel = new Date(backupMeta.lastBackupAt).toLocaleString([], {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        if (elapsedMs >= intervalMs) {
+          dueLabel.textContent = `Due now (${intervalHours}h)`;
+          dueLabel.classList.add('due');
+        } else {
+          dueLabel.textContent = `OK (${intervalHours}h)`;
+          dueLabel.classList.remove('due');
+        }
+        if (summaryEl) summaryEl.textContent = `Last backup: ${dateLabel} (${intervalHours}h cycle)`;
+      }
+
+      function exportBackupFile() {
+        const payload = {
+          app: 'optical_lens_stock_sale_low_settings',
+          exportedAt: new Date().toISOString(),
+          data: appState
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lens_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        backupMeta.lastBackupAt = Date.now();
+        saveBackupMeta(backupMeta);
+        updateBackupStatusUI();
+        showToast('Backup file downloaded');
+      }
+
+      function restoreBackupFromFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const candidate = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+            if (candidate && typeof candidate === 'object' && candidate.stock && typeof candidate.stock === 'object') {
+              const mergedPricing = {};
+              CATEGORIES.forEach(c => {
+                mergedPricing[c.id] = normalizeCategoryRates(c.id, candidate.pricing && candidate.pricing[c.id]);
+              });
+              appState = {
+                ...buildDefaultState(),
+                ...candidate,
+                pricing: mergedPricing,
+                profile: { ...buildDefaultState().profile, ...(candidate.profile || {}) },
+                access: { ...buildDefaultState().access, ...(candidate.access || {}) },
+                cloudSync: { ...buildDefaultState().cloudSync, ...(candidate.cloudSync || {}) },
+                stock: candidate.stock || {},
+                sales: Array.isArray(candidate.sales) ? candidate.sales : [],
+                vanishedLowStockKeys: Array.isArray(candidate.vanishedLowStockKeys) ? candidate.vanishedLowStockKeys : [],
+                customPowersByGroup: candidate.customPowersByGroup || {},
+                brands: sanitizeCompanies(candidate.brands)
+              };
+              saveState(appState);
+              rebuildCatalog();
+              renderShopHeader();
+              populateSettingsForms();
+              applyRolePermissions();
+              refreshAllViews();
+              showToast('Backup restored successfully');
+            } else {
+              showToast('Invalid backup file');
+            }
+          } catch (err) {
+            showToast('Could not read backup file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function switchMainView(viewName) {
+        if (!canAccessTab(viewName)) {
+          showToast('Access locked by Owner');
+          return;
+        }
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+        document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
+      }
+
+      function renderJumpPills(containerId, scrollBoxId) {
+        const container = document.getElementById(containerId);
+        const jumpGroups = CATALOG.groups.filter(g => g.jumpLabel);
+        container.innerHTML = jumpGroups.map((g, idx) =>
+          `<button type="button" class="pill-btn ${idx === 0 ? 'active' : ''}" data-target-grp="${g.id}"><span>${g.jumpLabel}</span>${g.jumpSub ? `<span class="pill-sub-tag">${g.jumpSub}</span>` : ''}</button>`
+        ).join('');
+
+        container.querySelectorAll('.pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            container.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const scrollBox = document.getElementById(scrollBoxId);
+            const row = scrollBox.querySelector(`tr[data-group-anchor="${btn.dataset.targetGrp}"]`);
+            if (row && scrollBox) scrollBox.scrollTop = Math.max(0, row.offsetTop - 26);
+          });
+        });
+      }
+
+      function formatPowerCellLabel(powerStr) {
+        if (typeof powerStr === 'string' && powerStr.includes('/')) {
+          const parts = powerStr.split('/');
+          const topPart = (parts[0] || '').trim();
+          const botPart = parts.slice(1).join('/').trim();
+          return `
+            <div class="stacked-power" aria-label="${powerStr}">
+              <span class="stacked-power-top">${topPart}</span>
+              <span class="stacked-power-divider" aria-hidden="true"></span>
+              <span class="stacked-power-bot">${botPart}</span>
+            </div>
+          `;
+        }
+        return powerStr;
+      }
+
+      function suggestNextPowerForGroup(grp) {
+        if (!grp || grp.powers.length === 0) return '-625';
+        if (grp.id === 'minus_sph') return '-625';
+        if (grp.id === 'plus_sph') return '+625';
+        if (grp.id === 'minus_cyl') return '-225c';
+        if (grp.id === 'plus_cyl') return '+225c';
+        if (grp.id.startsWith('comp_')) return `-625-${grp.id.replace('comp_', '')}c`;
+        if (grp.id === 'moon') return '+325/+300m';
+        if (grp.id === 'vlx') return '+325/+300v';
+        return grp.powers[grp.powers.length - 1].power;
+      }
+
+      function renderMatrixTable(tableId, filterText, mode) {
+        const table = document.getElementById(tableId);
+        const q = (filterText || '').trim().toLowerCase();
+
+        let theadHtml = `<thead><tr><th>Power</th>`;
+        CATEGORIES.forEach(c => { theadHtml += `<th class="mth-${c.id}">${c.short}</th>`; });
+        theadHtml += `</tr></thead>`;
+
+        let tbodyHtml = '<tbody>';
+        CATALOG.groups.forEach(grp => {
+          const matchingPowers = q
+            ? grp.powers.filter(p => p.power.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q))
+            : grp.powers;
+          if (matchingPowers.length === 0) return;
+
+          tbodyHtml += `<tr class="group-header-row" data-group-anchor="${grp.id}"><td>${grp.title}</td>`;
+          CATEGORIES.forEach(c => {
+            const grpSum = getGroupCategoryTotal(c.id, grp.id);
+            tbodyHtml += `<td class="mcell-${c.id}">${grpSum > 0 ? grpSum : '-'}</td>`;
+          });
+          tbodyHtml += `</tr>`;
+
+          matchingPowers.forEach(pObj => {
+            const divClass = pObj.dividerAfter ? 'divider-after' : '';
+            tbodyHtml += `<tr class="power-row ${divClass}"><td>${formatPowerCellLabel(pObj.power)}</td>`;
+            CATEGORIES.forEach(c => {
+              const count = getCellTotal(c.id, grp.id, pObj.power);
+              const cellContent = count > 0 ? `<span>${count}</span>` : `<span class="zero-dot">&middot;</span>`;
+              tbodyHtml += `<td class="mcell-${c.id}" data-mode="${mode}" data-cat="${c.id}" data-grp="${grp.id}" data-pwr="${pObj.power}">${cellContent}</td>`;
+            });
+            tbodyHtml += `</tr>`;
+          });
+
+          if (!q) {
+            tbodyHtml += `
+              <tr class="expand-group-row">
+                <td colspan="${CATEGORIES.length + 1}">
+                  <button type="button" class="expand-power-btn" data-expand-grp="${grp.id}">
+                    <span>+ Add Power (${grp.title})</span>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }
+        });
+
+        tbodyHtml += '</tbody>';
+        table.innerHTML = theadHtml + tbodyHtml;
+      }
+
+      function bindQuickQtyChips(inputId, containerId, defaultVal) {
+        const inp = document.getElementById(inputId);
+        const box = document.getElementById(containerId);
+        if (!inp || !box) return;
+        const presets = [0.5, 2, 3, 4, 5, 10];
+        box.innerHTML = presets.map(v =>
+          `<button type="button" class="qty-chip-btn ${Number(defaultVal) === v ? 'active' : ''}" data-qval="${v}">${v}</button>`
+        ).join('');
+        box.style.display = 'none';
+
+        inp.addEventListener('click', () => {
+          box.style.display = 'flex';
+        });
+        inp.addEventListener('focus', () => {
+          box.style.display = 'flex';
+        });
+
+        box.querySelectorAll('.qty-chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-qval');
+            inp.value = val;
+            box.querySelectorAll('.qty-chip-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            inp.focus();
+          });
+        });
+      }
+
+      function openExpandPowerModal(groupId) {
+        if (!canAccessTab('stock')) { showToast('Stock access disabled'); return; }
+        const grp = CATALOG.groups.find(g => g.id === groupId);
+        if (!grp) return;
+        const modal = document.getElementById('actionModal');
+        const titleEl = document.getElementById('actionModalTitle');
+        const bodyEl = document.getElementById('actionModalBody');
+        const suggested = suggestNextPowerForGroup(grp);
+        const defComp = getDefaultCompanyName();
+        const brandOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+        const catOpts = CATEGORIES.map(c => `<option value="${c.id}">${c.label} (${c.short})</option>`).join('');
+
+        titleEl.textContent = `Add Power to ${grp.title}`;
+        bodyEl.innerHTML = `
+          <div class="field-group">
+            <label>New Power Label</label>
+            <input class="ctrl" type="text" id="newPowerLabelInput" value="${suggested}" required />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <div class="field-group">
+              <label>Category</label>
+              <select class="ctrl" id="newPowerCatSelect">${catOpts}</select>
+            </div>
+            <div class="field-group">
+              <label>Company (Default: Others)</label>
+              <select class="ctrl" id="newPowerBrandSelect">${brandOpts}</select>
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom:12px;">
+            <label>Pairs</label>
+            <input class="ctrl" type="number" step="any" id="newPowerQtyInput" min="0" max="500" value="1" />
+            <div class="quick-qty-chips" id="newPowerQtyChips"></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="modalSavePowerBtn">+ Add Power</button>
+          </div>
+        `;
+        modal.classList.add('open');
+        bindQuickQtyChips('newPowerQtyInput', 'newPowerQtyChips', 1);
+
+        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('modalSavePowerBtn').onclick = () => {
+          const pwrStr = (document.getElementById('newPowerLabelInput').value || '').trim();
+          if (!pwrStr) { showToast('Enter a power value.'); return; }
+          if (!appState.customPowersByGroup[groupId]) appState.customPowersByGroup[groupId] = [];
+          if (!appState.customPowersByGroup[groupId].some(x => x.power === pwrStr)) {
+            appState.customPowersByGroup[groupId].push({ power: pwrStr, dividerAfter: true });
+          }
+
+          const catId = document.getElementById('newPowerCatSelect').value;
+          const comp = document.getElementById('newPowerBrandSelect').value;
+          const qty = Math.max(0, parseFloat(document.getElementById('newPowerQtyInput').value) || 0);
+          if (qty > 0) addStockPairs(catId, groupId, pwrStr, comp, qty);
+
+          saveState(appState);
+          rebuildCatalog();
+          modal.classList.remove('open');
+          refreshAllViews();
+          showToast(`Added ${pwrStr} to ${grp.title}`);
+        };
+      }
+
+      function openQuickActionModal(mode, catId, groupId, power) {
+        if (mode === 'entry' && !canAccessTab('stock')) { showToast('Stock access disabled'); return; }
+        if (mode === 'sale' && !canAccessTab('sale')) { showToast('Sale access disabled'); return; }
+
+        const modal = document.getElementById('actionModal');
+        const titleEl = document.getElementById('actionModalTitle');
+        const bodyEl = document.getElementById('actionModalBody');
+        const cat = getCategory(catId);
+        const currentStock = getCellTotal(catId, groupId, power);
+        const defComp = getDefaultCompanyName();
+
+        if (mode === 'entry') {
+          titleEl.textContent = 'Stock — Add Pairs';
+          const brandOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+          bodyEl.innerHTML = `
+            <div style="margin-bottom:10px;font-size:16px;font-weight:900;color:${cat.color};">
+              ${cat.label} (${cat.short}) &bull; ${power} <span style="color:#64748b;font-weight:700;">(${currentStock} prs)</span>
+            </div>
+            <div class="field-group">
+              <label>Company (Default: Others)</label>
+              <select class="ctrl" id="modalBrandSelect">${brandOpts}</select>
+            </div>
+            <div class="field-group" style="margin-bottom:12px;">
+              <label>Pairs</label>
+              <input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" />
+              <div class="quick-qty-chips" id="modalAddQtyChips"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+              <button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button>
+            </div>
+          `;
+          modal.classList.add('open');
+          bindQuickQtyChips('modalQtyInput', 'modalAddQtyChips', 1);
+
+          document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+          document.getElementById('modalConfirmAddBtn').onclick = () => {
+            const b = document.getElementById('modalBrandSelect').value;
+            const q = Math.max(0.5, parseFloat(document.getElementById('modalQtyInput').value) || 1);
+            addStockPairs(catId, groupId, power, b, q);
+            modal.classList.remove('open');
+            refreshAllViews();
+            showToast(`Added ${q} pr (${b})`);
+          };
+        } else {
+          if (currentStock <= 0) { showToast(`Out of stock: ${cat.short} ${power}`); return; }
+          titleEl.textContent = 'Sale';
+          const entryObj = appState.stock[stockKey(catId, groupId, power)] || {};
+          const brandBreakdown = Object.entries(entryObj).map(([b, n]) => `${b}: ${n}`).join(', ');
+          const prices = getVariantPrices(catId, groupId);
+          const saleCompOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+
+          bodyEl.innerHTML = `
+            <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">${cat.label} (${cat.short}) &bull; ${power}</div>
+            <div style="font-size:13.5px;color:#475569;margin-bottom:8px;">
+              Available: <strong>${currentStock} pairs</strong> (${brandBreakdown || 'None'})<br/>
+              Sell Rate: <strong>৳${prices.sell}/pair</strong> &bull; Buy Rate: <strong>৳${prices.buy}/pair</strong>
+            </div>
+            <div class="field-group">
+              <label>Company (Optional — Others: Others → Opticon → PRO UV 420)</label>
+              <select class="ctrl" id="modalSaleCompany">${saleCompOpts}</select>
+            </div>
+            <div class="field-group" style="margin-bottom:12px;">
+              <label>Pairs</label>
+              <input class="ctrl" type="number" step="any" id="modalSaleQty" min="0.5" max="${currentStock}" value="1" />
+              <div class="quick-qty-chips" id="modalSaleQtyChips"></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+              <button type="button" class="btn btn-success" id="modalConfirmSaleBtn">Confirm Sale</button>
+            </div>
+          `;
+          modal.classList.add('open');
+          bindQuickQtyChips('modalSaleQty', 'modalSaleQtyChips', 1);
+
+          document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+          document.getElementById('modalConfirmSaleBtn').onclick = () => {
+            const rawQty = parseFloat(document.getElementById('modalSaleQty').value) || 1;
+            const qty = Math.min(currentStock, Math.max(0.5, rawQty));
+            const chosenCompany = document.getElementById('modalSaleCompany').value;
+            const deducted = deductStockPairs(catId, groupId, power, chosenCompany, qty);
+            if (!deducted) {
+              showToast(`Not enough stock in ${chosenCompany}`);
+              return;
+            }
+            const unitProfit = prices.sell - prices.buy;
+            appState.sales.unshift({
+              id: 'S' + Date.now(),
+              timestamp: Date.now(),
+              catId, groupId, power, qty,
+              amount: Math.round(qty * prices.sell * 100) / 100,
+              unitProfit,
+              deductedFrom: deducted
+            });
+            saveState(appState);
+            modal.classList.remove('open');
+            refreshAllViews();
+            const summaryText = deducted.map(d => `${d.brand} -${d.qty}`).join(', ');
+            showToast(`Sold ${qty} pr (${summaryText})`);
+          };
+        }
+      }
+
+      /* Low Stock */
+      let activeLowStockRestockKey = null;
+
+      function getCurrentLowStockEntries() {
+        const includeZero = document.getElementById('includeZeroToggle').checked;
+        const lowItems = [];
+        CATALOG.allItems.forEach(item => {
+          CATEGORIES.forEach(c => {
+            const cnt = getCellTotal(c.id, item.groupId, item.power);
+            if ((cnt > 0 && cnt < 3) || (includeZero && cnt === 0)) {
+              const key = `${c.id}|${item.groupId}|${item.power}`;
+              const vanished = appState.vanishedLowStockKeys.includes(key);
+              lowItems.push({ cat: c, item, count: cnt, key, vanished });
+            }
+          });
+        });
+        return lowItems;
+      }
+
+      function renderLowStock() {
+        const listEl = document.getElementById('lowStockList');
+        const lowItems = getCurrentLowStockEntries();
+        const activeAlertCount = lowItems.filter(x => x.count > 0 && x.count < 3 && !x.vanished).length;
+        document.getElementById('lowStockNavBadge').textContent = activeAlertCount;
+
+        if (lowItems.length === 0) {
+          listEl.innerHTML = `<p style="font-size:15px;font-weight:700;color:#64748b;margin:6px 0;">No low-stock items right now.</p>`;
+          return;
+        }
+
+        const presets = [1, 2, 5, 10];
+        listEl.innerHTML = lowItems.slice(0, 180).map(entry => {
+          const isOpen = activeLowStockRestockKey === entry.key;
+          const drawerHtml = isOpen ? `
+            <div class="low-stock-restock-drawer no-print" data-restock-drawer="true">
+              ${presets.map(p => `<button type="button" class="preset-pair-chip ${p === 1 ? 'active' : ''}" data-preset-qty="${p}">+${p}</button>`).join('')}
+              <input type="number" step="any" class="ctrl" data-custom-pairs-input min="0.5" max="999" value="1" aria-label="Pairs to add" style="width:76px;height:34px;font-size:14px;" />
+              <button type="button" class="btn btn-primary btn-sm" data-confirm-restock-cat="${entry.cat.id}" data-confirm-restock-grp="${entry.item.groupId}" data-confirm-restock-pwr="${entry.item.power}">Add</button>
+              <button type="button" class="btn btn-outline btn-sm" data-cancel-restock="true">Cancel</button>
+            </div>
+          ` : '';
+
+          return `
+            <div class="sale-item low-stock-row ${entry.vanished ? 'vanished' : ''}" data-vanish-key="${entry.key}" style="flex-direction:column;align-items:stretch;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <div class="sale-meta low-stock-text" style="color:${entry.cat.color};">
+                    ${entry.cat.short} &bull; ${entry.item.power}
+                    <span style="font-size:13.5px;color:#64748b;">(${entry.item.groupTitle})</span>
+                  </div>
+                  <div class="sale-sub low-stock-text">
+                    Remaining: <strong style="color:${entry.count === 0 ? '#dc2626' : '#d97706'};">${entry.count} pr</strong>
+                  </div>
+                </div>
+                <div class="low-stock-actions">
+                  <span class="vanish-tag no-print">${entry.vanished ? 'Vanished' : 'Vanish'}</span>
+                  <button type="button" class="btn btn-primary low-stock-plus-btn no-print" title="Add pairs" aria-label="Add pairs" data-toggle-restock-key="${entry.key}">+</button>
+                </div>
+              </div>
+              ${drawerHtml}
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-toggle-restock-key]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetKey = btn.getAttribute('data-toggle-restock-key');
+            activeLowStockRestockKey = (activeLowStockRestockKey === targetKey) ? null : targetKey;
+            renderLowStock();
+          });
+        });
+
+        listEl.querySelectorAll('[data-preset-qty]').forEach(chip => {
+          chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const drawer = chip.closest('[data-restock-drawer]');
+            if (!drawer) return;
+            const qtyVal = parseFloat(chip.getAttribute('data-preset-qty')) || 1;
+            const inputEl = drawer.querySelector('[data-custom-pairs-input]');
+            if (inputEl) inputEl.value = qtyVal;
+            drawer.querySelectorAll('[data-preset-qty]').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+          });
+        });
+
+        listEl.querySelectorAll('[data-custom-pairs-input]').forEach(inp => {
+          inp.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        listEl.querySelectorAll('[data-cancel-restock]').forEach(btn => {
+          btn.addEventListener('click', (e) => { e.stopPropagation(); activeLowStockRestockKey = null; renderLowStock(); });
+        });
+
+        listEl.querySelectorAll('[data-confirm-restock-cat]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const drawer = btn.closest('[data-restock-drawer]');
+            const inputEl = drawer ? drawer.querySelector('[data-custom-pairs-input]') : null;
+            const qty = Math.max(0.5, parseFloat(inputEl && inputEl.value) || 1);
+            const cId = btn.getAttribute('data-confirm-restock-cat');
+            const gId = btn.getAttribute('data-confirm-restock-grp');
+            const pwr = btn.getAttribute('data-confirm-restock-pwr');
+
+            addStockPairs(cId, gId, pwr, getDefaultCompanyName(), qty);
+            activeLowStockRestockKey = null;
+            refreshAllViews();
+            showToast(`Added ${qty} pr (${getCategory(cId).short} ${pwr})`);
+          });
+        });
+
+        listEl.querySelectorAll('.low-stock-row').forEach(row => {
+          row.addEventListener('click', () => {
+            const vKey = row.getAttribute('data-vanish-key');
+            const idx = appState.vanishedLowStockKeys.indexOf(vKey);
+            if (idx >= 0) appState.vanishedLowStockKeys.splice(idx, 1);
+            else appState.vanishedLowStockKeys.push(vKey);
+            saveState(appState);
+            renderLowStock();
+          });
+        });
+      }
+
+      function buildLowStockReportLines() {
+        const p = appState.profile || {};
+        const shopTitle = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens';
+        const visibleItems = getCurrentLowStockEntries().filter(x => !x.vanished);
+        const lines = [
+          `${shopTitle} - Low Stock PDF Report`,
+          ...(p.ownerName ? [`Owner: ${p.ownerName}`] : []),
+          ...(p.address ? [`Address: ${p.address}`] : []),
+          `Date: ${new Date().toLocaleDateString()}`,
+          `Items (${visibleItems.length}):`,
+          ...visibleItems.map((x, i) => `${i + 1}. ${x.cat.short} | ${x.item.power} (${x.item.groupTitle}) : ${x.count} pr`)
+        ];
+        return { shopTitle, visibleItems, text: lines.join('\n') };
+      }
+
+      function generateLowStockPdfBlobUrl() {
+        const report = buildLowStockReportLines();
+        function escapePdfText(str) {
+          return String(str).replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+        }
+        const pdfLines = [report.shopTitle, ...report.visibleItems.slice(0, 42).map((x, i) =>
+          `${i + 1}. ${x.cat.short} ${x.item.power} (${x.item.groupTitle}) - ${x.count} pr`
+        )];
+
+        let streamCmds = 'BT\n/F1 12 Tf\n40 760 Td\n16 TL\n';
+        pdfLines.forEach((line, idx) => {
+          streamCmds += idx === 0
+            ? `/F1 15 Tf\n(${escapePdfText(line)}) Tj\n/F1 10 Tf\nT*\n`
+            : `(${escapePdfText(line)}) Tj\nT*\n`;
+        });
+        streamCmds += 'ET';
+
+        const objects = [
+          '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+          '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+          '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+          `4 0 obj\n<< /Length ${streamCmds.length} >>\nstream\n${streamCmds}\nendstream\nendobj\n`,
+          '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'
+        ];
+
+        let pdfContent = '%PDF-1.4\n';
+        const offsets = [0];
+        objects.forEach(obj => { offsets.push(pdfContent.length); pdfContent += obj; });
+        const xrefStart = pdfContent.length;
+        pdfContent += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i < offsets.length; i++) pdfContent += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+        pdfContent += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+        return URL.createObjectURL(new Blob([pdfContent], { type: 'application/pdf' }));
+      }
+
+      function sendLowStockPdfViaWhatsapp() {
+        const pdfUrl = generateLowStockPdfBlobUrl();
+        const a = document.createElement('a');
+        a.href = pdfUrl;
+        a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(pdfUrl), 4000);
+
+        const report = buildLowStockReportLines();
+        const rawWa = ((appState.profile && appState.profile.whatsappId) || '').trim();
+        const digitsOnly = rawWa.replace(/[^0-9]/g, '');
+        const encodedText = encodeURIComponent(report.text);
+
+        let waUrl = `https://wa.me/?text=${encodedText}`;
+        if (rawWa.startsWith('http://') || rawWa.startsWith('https://')) {
+          const sep = rawWa.includes('?') ? '&' : '?';
+          waUrl = `${rawWa}${sep}text=${encodedText}`;
+        } else if (digitsOnly.length >= 6) {
+          waUrl = `https://wa.me/${digitsOnly}?text=${encodedText}`;
+        }
+
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        showToast('PDF ready — attach from Downloads on WhatsApp');
+      }
+
+      function refreshAllViews() {
+        renderMarquee();
+        renderProfitHeader();
+        renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry');
+        renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale');
+        renderLowStock();
+        updateBackupStatusUI();
+      }
+
+      function initApp() {
+        renderShopHeader();
+        populateSettingsForms();
+        applyRolePermissions();
+        setupMarqueeInteraction();
+        renderJumpPills('entryJumpPills', 'entryMatrixScroll');
+        renderJumpPills('saleJumpPills', 'saleMatrixScroll');
+
+        document.getElementById('roleSwitchBtn').addEventListener('click', openRoleSwitchModal);
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchMainView(btn.dataset.view));
+        });
+
+        document.getElementById('closeActionModal').addEventListener('click', () => {
+          document.getElementById('actionModal').classList.remove('open');
+        });
+
+        /* Add New Company */
+        document.getElementById('addCompanyBtn').addEventListener('click', () => {
+          const inp = document.getElementById('newCompanyNameInput');
+          const name = (inp.value || '').trim();
+          if (!name) { showToast('Enter a company name'); return; }
+          if (!appState.brands.some(b => b.toLowerCase() === name.toLowerCase())) {
+            appState.brands.push(name);
+            appState.brands = sanitizeCompanies(appState.brands);
+            saveState(appState);
+            renderCompanyManager();
+            showToast(`Added "${name}"`);
+          } else {
+            showToast('Company already exists');
+          }
+          inp.value = '';
+        });
+
+        /* Manager Access Control Form */
+        document.getElementById('managerAccessForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (activeRole !== 'owner') {
+            showToast('Only Owner can change permissions');
+            return;
+          }
+          const pinVal = document.getElementById('ownerPinInput').value.trim();
+          appState.access = {
+            ownerPin: pinVal || '1234',
+            manager: {
+              stock: document.getElementById('permStock').checked,
+              sale: document.getElementById('permSale').checked,
+              low: document.getElementById('permLow').checked,
+              settings: document.getElementById('permSettings').checked
+            }
+          };
+          saveState(appState);
+          applyRolePermissions();
+          showToast('Manager permissions & PIN saved');
+        });
+
+        /* Cloud Sync Form */
+        document.getElementById('cloudSyncForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          appState.cloudSync = {
+            dbUrl: document.getElementById('cloudDbUrlInput').value.trim(),
+            roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || 'default_shop'
+          };
+          saveState(appState);
+          pushStateToCloud();
+          showToast('Cloud sync settings saved');
+        });
+
+        document.getElementById('pullCloudNowBtn').addEventListener('click', () => {
+          pullStateFromCloud(false);
+        });
+
+        /* Shop Profile Form */
+        document.getElementById('profLogoInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            appState.profile.logoDataUrl = ev.target.result;
+            saveState(appState);
+            renderShopHeader();
+            showToast('Shop logo updated');
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('removeLogoBtn').addEventListener('click', () => {
+          appState.profile.logoDataUrl = '';
+          document.getElementById('profLogoInput').value = '';
+          saveState(appState);
+          renderShopHeader();
+          showToast('Shop logo cleared');
+        });
+
+        document.getElementById('shopProfileForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          appState.profile.shopName = document.getElementById('profShopName').value.trim();
+          appState.profile.address = document.getElementById('profAddress').value.trim();
+          appState.profile.ownerName = document.getElementById('profOwnerName').value.trim();
+          appState.profile.whatsappId = document.getElementById('profWhatsappId').value.trim();
+          saveState(appState);
+          renderShopHeader();
+          showToast('Shop profile & WhatsApp ID saved');
+        });
+
+        /* Rates Form (Buy & Sell per variant) */
+        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          CATEGORIES.forEach(c => {
+            const def = normalizeCategoryRates(c.id, appState.pricing[c.id]);
+            const bBuy = parseFloat(document.getElementById(`rate_${c.id}_base_buy`).value);
+            const bSell = parseFloat(document.getElementById(`rate_${c.id}_base_sell`).value);
+            const mBuy = parseFloat(document.getElementById(`rate_${c.id}_moon_buy`).value);
+            const mSell = parseFloat(document.getElementById(`rate_${c.id}_moon_sell`).value);
+            const pBuy = parseFloat(document.getElementById(`rate_${c.id}_prog_buy`).value);
+            const pSell = parseFloat(document.getElementById(`rate_${c.id}_prog_sell`).value);
+
+            appState.pricing[c.id] = {
+              baseBuy: isNaN(bBuy) ? def.baseBuy : Math.max(0, bBuy),
+              baseSell: isNaN(bSell) ? def.baseSell : Math.max(0, bSell),
+              moonBuy: isNaN(mBuy) ? def.moonBuy : Math.max(0, mBuy),
+              moonSell: isNaN(mSell) ? def.moonSell : Math.max(0, mSell),
+              progBuy: isNaN(pBuy) ? def.progBuy : Math.max(0, pBuy),
+              progSell: isNaN(pSell) ? def.progSell : Math.max(0, pSell)
+            };
+          });
+          saveState(appState);
+          refreshAllViews();
+          showToast('Buy & Sell rates saved');
+        });
+
+        /* Backup & Restore Controls */
+        document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile);
+        document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
+
+        function onIntervalChange(val) {
+          backupMeta.intervalHours = Number(val) || 24;
+          saveBackupMeta(backupMeta);
+          updateBackupStatusUI();
+          showToast(`Backup interval: ${backupMeta.intervalHours}h`);
+        }
+
+        document.getElementById('topBackupInterval').addEventListener('change', (e) => onIntervalChange(e.target.value));
+        document.getElementById('settingsBackupInterval').addEventListener('change', (e) => onIntervalChange(e.target.value));
+
+        document.getElementById('restoreBackupInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          restoreBackupFromFile(file);
+          e.target.value = '';
+        });
+
+        /* Matrix & Low Stock Interactions */
+        ['entryMatrixTable', 'saleMatrixTable'].forEach(tId => {
+          document.getElementById(tId).addEventListener('click', (e) => {
+            const expandBtn = e.target.closest('[data-expand-grp]');
+            if (expandBtn) {
+              openExpandPowerModal(expandBtn.getAttribute('data-expand-grp'));
+              return;
+            }
+            const td = e.target.closest('td[data-cat]');
+            if (!td) return;
+            openQuickActionModal(td.dataset.mode, td.dataset.cat, td.dataset.grp, td.dataset.pwr);
+          });
+        });
+
+        document.getElementById('entrySearch').addEventListener('input', (e) => renderMatrixTable('entryMatrixTable', e.target.value, 'entry'));
+        document.getElementById('saleSearch').addEventListener('input', (e) => renderMatrixTable('saleMatrixTable', e.target.value, 'sale'));
+        document.getElementById('includeZeroToggle').addEventListener('change', renderLowStock);
+
+        document.getElementById('restoreVanishedBtn').addEventListener('click', () => {
+          appState.vanishedLowStockKeys = [];
+          saveState(appState);
+          renderLowStock();
+          showToast('Restored all vanished items');
+        });
+
+        document.getElementById('exportLowPdfBtn').addEventListener('click', () => {
+          const pdfUrl = generateLowStockPdfBlobUrl();
+          const a = document.createElement('a');
+          a.href = pdfUrl;
+          a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(pdfUrl), 4000);
+          showToast('PDF downloaded');
+        });
+
+        document.getElementById('shareLowWhatsappBtn').addEventListener('click', sendLowStockPdfViaWhatsapp);
+        document.getElementById('printLowStockBtn').addEventListener('click', () => window.print());
+
+        refreshAllViews();
+
+        pullStateFromCloud(true);
+        setInterval(() => {
+          if (getFirebaseEndpoint()) pullStateFromCloud(true);
+        }, 6000);
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+      else initApp();
+    })();
+  </script>
+</body>
+</html>
