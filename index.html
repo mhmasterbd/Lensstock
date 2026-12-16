@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#111111">
-
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
-</script>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#111111">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -21,7 +19,7 @@ if ("serviceWorker" in navigator) {
   <meta name="apple-mobile-web-app-title" content="Lens Stock" />
   <link id="pwaManifestLink" rel="manifest" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <title>Stock • Sale • Low Stock • Settings</title>
+  <title>Lens Stock • Owner Approval • OTP Reset • Admin</title>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -49,7 +47,7 @@ if ("serviceWorker" in navigator) {
       background: var(--bg-page);
       color: var(--text-main);
       font-size: 16px;
-      line-height: 1.3;
+      line-height: 1.35;
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
@@ -57,7 +55,115 @@ if ("serviceWorker" in navigator) {
     }
 
     body {
-      padding-bottom: 72px;
+      padding-bottom: 74px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab-btn {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .auth-tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .ctrl {
+      padding-right: 44px;
+    }
+
+    .eye-toggle-btn {
+      position: absolute;
+      right: 4px;
+      height: 32px;
+      width: 36px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .eye-toggle-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .inline-link-btn {
+      border: none;
+      background: transparent;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .otp-preview-banner {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
     }
 
     /* Top Auto-Scrolling Summary Bar */
@@ -163,7 +269,22 @@ if ("serviceWorker" in navigator) {
       overflow-x: hidden;
     }
 
-    /* Shop Brand + Role + Sync/Backup Strip */
+    .impersonate-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
     .shop-backup-bar {
       display: flex;
       align-items: center;
@@ -214,7 +335,7 @@ if ("serviceWorker" in navigator) {
     .role-badge-row {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       margin-top: 2px;
       flex-wrap: wrap;
     }
@@ -226,13 +347,11 @@ if ("serviceWorker" in navigator) {
       border-radius: 999px;
       background: #0f172a;
       color: #ffffff;
-      cursor: pointer;
     }
 
-    .role-pill.manager {
-      background: #2563eb;
-      color: #ffffff;
-    }
+    .role-pill.admin { background: #dc2626; color: #ffffff; }
+    .role-pill.owner { background: #047857; color: #ffffff; }
+    .role-pill.sub { background: #1d4ed8; color: #ffffff; }
 
     .sync-pill {
       font-size: 11px;
@@ -243,15 +362,8 @@ if ("serviceWorker" in navigator) {
       color: #334155;
     }
 
-    .sync-pill.live {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .sync-pill.err {
-      background: #fee2e2;
-      color: #991b1b;
-    }
+    .sync-pill.live { background: #dcfce7; color: #166534; }
+    .sync-pill.err { background: #fee2e2; color: #991b1b; }
 
     .backup-right-box {
       display: flex;
@@ -267,8 +379,6 @@ if ("serviceWorker" in navigator) {
       color: var(--text-muted);
       line-height: 1.05;
     }
-
-    .backup-due-hint.due { color: #dc2626; }
 
     .view-panel { display: none; }
     .view-panel.active { display: block; }
@@ -375,11 +485,11 @@ if ("serviceWorker" in navigator) {
     .btn-primary { background: #0f172a; color: #ffffff; }
     .btn-success { background: #059669; color: #ffffff; }
     .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-warning { background: #d97706; color: #ffffff; }
     .btn-whatsapp { background: #16a34a; color: #ffffff; }
     .btn-outline { background: #ffffff; color: var(--text-main); border: 1px solid var(--border-med); }
     .btn-sm { height: 32px; padding: 0 8px; font-size: 12.5px; }
 
-    /* Mode Switcher inside Stock Modal */
     .mode-switch-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -401,15 +511,8 @@ if ("serviceWorker" in navigator) {
       cursor: pointer;
     }
 
-    .mode-switch-btn.active-add {
-      background: #0f172a;
-      color: #ffffff;
-    }
-
-    .mode-switch-btn.active-sub {
-      background: #dc2626;
-      color: #ffffff;
-    }
+    .mode-switch-btn.active-add { background: #0f172a; color: #ffffff; }
+    .mode-switch-btn.active-sub { background: #dc2626; color: #ffffff; }
 
     .stock-breakdown-box {
       background: #f8fafc;
@@ -510,7 +613,7 @@ if ("serviceWorker" in navigator) {
       width: 100%;
       max-width: 100%;
       overflow-x: hidden;
-      max-height: 56vh;
+      max-height: 54vh;
       overflow-y: auto;
       border: 1px solid var(--border-med);
       border-radius: var(--radius-md);
@@ -538,8 +641,6 @@ if ("serviceWorker" in navigator) {
       text-align: center;
       border-right: 1px solid #334155;
       line-height: 1.1;
-      overflow: hidden;
-      text-overflow: clip;
       white-space: nowrap;
     }
 
@@ -659,7 +760,6 @@ if ("serviceWorker" in navigator) {
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
 
-    /* Recent Sales List */
     .recent-sales-wrap {
       margin-top: 10px;
       padding: 8px 4px 2px;
@@ -692,7 +792,6 @@ if ("serviceWorker" in navigator) {
       margin-bottom: 6px;
     }
 
-    /* Low Stock List Items */
     .sale-item {
       display: flex;
       align-items: center;
@@ -775,7 +874,6 @@ if ("serviceWorker" in navigator) {
     .sale-meta { font-size: 16px; font-weight: 900; }
     .sale-sub { font-size: 13.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
 
-    /* Settings View Cards */
     .settings-box {
       border: 1px solid var(--border-light);
       border-radius: 10px;
@@ -799,7 +897,7 @@ if ("serviceWorker" in navigator) {
     }
 
     .field-group label {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-muted);
     }
@@ -819,14 +917,14 @@ if ("serviceWorker" in navigator) {
       border: 1px solid var(--border-med);
       border-radius: 8px;
       padding: 9px 10px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
     }
 
     .perm-check input {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       accent-color: #0f172a;
     }
 
@@ -837,15 +935,20 @@ if ("serviceWorker" in navigator) {
       margin-bottom: 8px;
     }
 
+    .company-row, .admin-item-card {
+      background: #ffffff;
+      border: 1px solid var(--border-med);
+      border-radius: 9px;
+      padding: 8px 9px;
+      margin-bottom: 7px;
+    }
+
     .company-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: #ffffff;
-      border: 1px solid var(--border-med);
-      border-radius: 8px;
-      padding: 7px 9px;
+      margin-bottom: 0;
     }
 
     .company-name-label {
@@ -859,6 +962,18 @@ if ("serviceWorker" in navigator) {
       white-space: nowrap;
     }
 
+    .status-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .status-active { background: #dcfce7; color: #166534; }
+    .status-locked { background: #fee2e2; color: #991b1b; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+
     .rate-variant-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -867,7 +982,6 @@ if ("serviceWorker" in navigator) {
       margin-bottom: 6px;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -892,7 +1006,7 @@ if ("serviceWorker" in navigator) {
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       position: relative;
@@ -900,10 +1014,7 @@ if ("serviceWorker" in navigator) {
       text-align: center;
     }
 
-    .nav-btn.hidden-tab {
-      display: none !important;
-    }
-
+    .nav-btn.hidden-tab { display: none !important; }
     .nav-btn.active { color: #0f172a; font-weight: 900; }
 
     .nav-btn.active::before {
@@ -931,7 +1042,6 @@ if ("serviceWorker" in navigator) {
       text-align: center;
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -947,7 +1057,7 @@ if ("serviceWorker" in navigator) {
 
     .modal-box {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       max-height: 88vh;
       overflow-y: auto;
       background: #ffffff;
@@ -1006,8 +1116,8 @@ if ("serviceWorker" in navigator) {
 
     @media print {
       body { background: #ffffff !important; padding-bottom: 0 !important; }
-      .top-summary-bar, .bottom-nav, .modal-backdrop, .toast, .shop-backup-bar,
-      #view-stock, #view-sale, #view-settings, .no-print { display: none !important; }
+      .top-summary-bar, .bottom-nav, .modal-backdrop, .toast, .shop-backup-bar, .impersonate-banner,
+      #view-stock, #view-sale, #view-admin, #view-settings, .no-print { display: none !important; }
       #view-low { display: block !important; }
       .main-wrap { padding: 0 !important; max-width: 100% !important; }
       .panel-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
@@ -1017,268 +1127,437 @@ if ("serviceWorker" in navigator) {
 </head>
 <body>
 
-  <!-- Top Auto-Scrolling Summary Strip -->
-  <header class="top-summary-bar no-print">
-    <div class="marquee-track" id="summaryMarquee"></div>
-  </header>
-
-  <main class="main-wrap">
-
-    <!-- Shop Logo + Shop Name + Role + Sync/Backup Bar -->
-    <div class="shop-backup-bar no-print">
-      <div class="shop-identity">
-        <div class="shop-logo-thumb" id="topShopLogo"></div>
-        <div style="min-width:0;flex:1;">
-          <h1 class="shop-title-text" id="topShopName">Optical Lens</h1>
-          <div class="role-badge-row">
-            <button type="button" class="role-pill" id="roleSwitchBtn" title="Tap to switch Owner / Manager">Owner</button>
-            <span class="sync-pill" id="cloudSyncPill">Local</span>
-          </div>
+  <!-- Login, Owner Registration Request & Forgot Password OTP Gate -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="shop-logo-thumb" id="authShopLogo" style="width:44px;height:44px;"></div>
+        <div>
+          <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Login, Owner Request অথবা OTP Password Reset</div>
         </div>
       </div>
 
-      <div class="backup-right-box">
-        <div style="display:flex;align-items:center;gap:4px;">
-          <button type="button" class="btn btn-primary btn-sm" id="topBackupBtn">Backup</button>
-          <select class="ctrl" id="topBackupInterval" aria-label="Backup cycle" style="width:auto;height:32px;font-size:12px;padding:0 5px;">
-            <option value="24">24 hour</option>
-            <option value="12">12 hour</option>
-            <option value="168">7 day</option>
-          </select>
+      <div class="auth-tabs" id="authModeTabs">
+        <button type="button" class="auth-tab-btn active" id="tabLoginBtn">Login</button>
+        <button type="button" class="auth-tab-btn" id="tabRegisterBtn">Owner Request</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="field-group">
+          <label for="loginIdentifierInput">User ID / Username / Email / Phone</label>
+          <input class="ctrl" type="text" id="loginIdentifierInput" placeholder="e.g. admin বা Owner/Sub-User ID" required />
         </div>
-        <span class="backup-due-hint" id="backupDueLabel">Auto check: 24 hour</span>
+        <div class="field-group" style="margin-bottom:8px;">
+          <label for="loginPasswordInput">Password</label>
+          <div class="password-wrap">
+            <input class="ctrl" type="password" id="loginPasswordInput" placeholder="পাসওয়ার্ড লিখুন" required />
+            <button type="button" class="eye-toggle-btn" data-toggle-pass="loginPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+          <button type="button" class="inline-link-btn" id="openForgotPasswordBtn">Forgot Password? (Email OTP)</button>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;height:42px;">Login</button>
+        <div style="margin-top:10px;font-size:12px;color:#64748b;background:#f8fafc;padding:8px;border-radius:8px;border:1px solid #e2e8f0;">
+          ডিফল্ট Admin: <strong>admin</strong> / <strong>admin123</strong><br/>
+          Owner Registration করলে Admin অনুমতি দিলে তবেই ID চালু হবে।
+        </div>
+      </form>
+
+      <!-- Owner Registration Request Form -->
+      <form id="registerRequestForm" class="hidden">
+        <div class="field-group">
+          <label for="regUsernameInput">Username / Desired Owner ID</label>
+          <input class="ctrl" type="text" id="regUsernameInput" placeholder="যেমন: shop_owner_1" required />
+        </div>
+        <div class="field-group">
+          <label for="regEmailInput">Email (মেইল — OTP রিসেটের জন্য প্রয়োজন)</label>
+          <input class="ctrl" type="email" id="regEmailInput" placeholder="example@mail.com" required />
+        </div>
+        <div class="field-group">
+          <label for="regPhoneInput">Phone Number (ফোন নাম্বার)</label>
+          <input class="ctrl" type="tel" id="regPhoneInput" placeholder="01XXXXXXXXX" required />
+        </div>
+        <div class="field-group" style="margin-bottom:12px;">
+          <label for="regPasswordInput">Password (পাসওয়ার্ড)</label>
+          <div class="password-wrap">
+            <input class="ctrl" type="password" id="regPasswordInput" placeholder="পাসওয়ার্ড দিন" minlength="4" required />
+            <button type="button" class="eye-toggle-btn" data-toggle-pass="regPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success" style="width:100%;height:42px;">Send Owner Registration Request</button>
+      </form>
+
+      <!-- Forgot Password via Email OTP -->
+      <div id="forgotPasswordPanel" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:16px;font-weight:900;">Forgot Password (Email OTP)</h3>
+          <button type="button" class="inline-link-btn" id="backToLoginFromForgotBtn">← Back to Login</button>
+        </div>
+
+        <div id="forgotStep1SendOtp">
+          <div class="field-group" style="margin-bottom:12px;">
+            <label for="forgotEmailInput">Registered Email Address</label>
+            <input class="ctrl" type="email" id="forgotEmailInput" placeholder="রেজিস্টার্ড ইমেইল লিখুন" required />
+          </div>
+          <button type="button" class="btn btn-primary" id="sendOtpBtn" style="width:100%;height:40px;">Send OTP to Email</button>
+        </div>
+
+        <div id="forgotStep2VerifyOtp" class="hidden">
+          <div class="otp-preview-banner" id="otpDemoNotice">
+            OTP পাঠানো হয়েছে। নিচে 6-digit OTP কোড ও নতুন পাসওয়ার্ড দিন।
+          </div>
+          <div class="field-group">
+            <label for="otpCodeInput">6-Digit OTP Code</label>
+            <input class="ctrl" type="text" id="otpCodeInput" placeholder="6-digit OTP" maxlength="6" />
+          </div>
+          <div class="field-group" style="margin-bottom:12px;">
+            <label for="newResetPasswordInput">New Password</label>
+            <div class="password-wrap">
+              <input class="ctrl" type="password" id="newResetPasswordInput" placeholder="নতুন পাসওয়ার্ড দিন" minlength="4" />
+              <button type="button" class="eye-toggle-btn" data-toggle-pass="newResetPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline" id="resendOtpBtn" style="flex:1;">Resend OTP</button>
+            <button type="button" class="btn btn-success" id="verifyOtpAndResetBtn" style="flex:2;">Verify &amp; Set Password</button>
+          </div>
+        </div>
       </div>
     </div>
+  </div>
 
-    <!-- 1. Stock -->
-    <section class="view-panel active" id="view-stock">
-      <div class="panel-card" id="stockContentBox">
-        <div class="panel-header">
-          <h2 class="panel-title">Stock</h2>
+  <!-- Main App Shell -->
+  <div id="mainAppShell" class="hidden">
+
+    <!-- Top Auto-Scrolling Summary Strip -->
+    <header class="top-summary-bar no-print">
+      <div class="marquee-track" id="summaryMarquee"></div>
+    </header>
+
+    <main class="main-wrap">
+
+      <!-- Admin Impersonation Banner -->
+      <div class="impersonate-banner hidden no-print" id="impersonateBanner">
+        <span id="impersonateBannerText">Admin হিসেবে অ্যাকাউন্ট অ্যাক্সেস করা হয়েছে</span>
+        <button type="button" class="btn btn-primary btn-sm" id="exitImpersonateBtn">↩ Back to Admin</button>
+      </div>
+
+      <!-- Shop Logo + Shop Name + Current User + Backup / Logout Bar -->
+      <div class="shop-backup-bar no-print">
+        <div class="shop-identity">
+          <div class="shop-logo-thumb" id="topShopLogo"></div>
+          <div style="min-width:0;flex:1;">
+            <h1 class="shop-title-text" id="topShopName">Optical Lens</h1>
+            <div class="role-badge-row">
+              <span class="role-pill" id="currentUserBadge">User</span>
+              <span class="sync-pill" id="cloudSyncPill">Local</span>
+              <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" style="height:24px;padding:0 7px;font-size:11px;">Logout</button>
+            </div>
+          </div>
         </div>
 
-        <div class="matrix-toolbar">
-          <div class="jump-pills" id="entryJumpPills"></div>
-          <input type="text" class="search-box" id="entrySearch" placeholder="Filter power..." />
-        </div>
-
-        <div class="matrix-scroll" id="entryMatrixScroll">
-          <table class="lens-matrix" id="entryMatrixTable"></table>
+        <div class="backup-right-box">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button type="button" class="btn btn-primary btn-sm" id="topBackupBtn">Backup</button>
+            <button type="button" class="btn btn-outline btn-sm" id="requestRestoreBtn" title="Backup Restore Request">Restore Req</button>
+          </div>
+          <span class="backup-due-hint" id="backupDueLabel">24h Auto Backup</span>
         </div>
       </div>
-    </section>
 
-    <!-- 2. Sale -->
-    <section class="view-panel" id="view-sale">
-      <div class="panel-card" id="saleContentBox">
-        <div class="panel-header">
-          <h2 class="panel-title">Sale</h2>
-          <div class="profit-strip" aria-label="Profit summary">
-            <div class="profit-pill monthly">
-              <span class="profit-pill-lbl">Monthly Profit</span>
-              <span class="profit-pill-val" id="monthlyProfitVal">৳0</span>
-            </div>
-            <div class="profit-pill lifetime">
-              <span class="profit-pill-lbl">Lifetime Profit</span>
-              <span class="profit-pill-val" id="lifetimeProfitVal">৳0</span>
-            </div>
+      <!-- 1. Stock -->
+      <section class="view-panel active" id="view-stock">
+        <div class="panel-card" id="stockContentBox">
+          <div class="panel-header">
+            <h2 class="panel-title">Stock</h2>
+          </div>
+
+          <div class="matrix-toolbar">
+            <div class="jump-pills" id="entryJumpPills"></div>
+            <input type="text" class="search-box" id="entrySearch" placeholder="Filter power..." />
+          </div>
+
+          <div class="matrix-scroll" id="entryMatrixScroll">
+            <table class="lens-matrix" id="entryMatrixTable"></table>
           </div>
         </div>
+      </section>
 
-        <div class="matrix-toolbar">
-          <div class="jump-pills" id="saleJumpPills"></div>
-          <input type="text" class="search-box" id="saleSearch" placeholder="Filter power..." />
-        </div>
-
-        <div class="matrix-scroll" id="saleMatrixScroll">
-          <table class="lens-matrix" id="saleMatrixTable"></table>
-        </div>
-
-        <!-- Recent Sales & Undo / Reverse Section -->
-        <div class="recent-sales-wrap">
-          <div class="recent-sales-head">
-            <h3 class="recent-sales-title">সাম্প্রতিক বিক্রয় (ভুল এন্ট্রি Undo / রিভার্স)</h3>
-            <span style="font-size:12px;font-weight:800;color:#64748b;" id="recentSalesCount">0 টি</span>
-          </div>
-          <div id="recentSalesList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Low Stock -->
-    <section class="view-panel" id="view-low">
-      <div class="panel-card" id="lowContentBox">
-        <div class="panel-header">
-          <h2 class="panel-title">Low Stock (&lt; 3 Pairs)</h2>
-          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;cursor:pointer;">
-              <input type="checkbox" id="includeZeroToggle" />
-              <span>0-pair</span>
-            </label>
-            <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
-            <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
-            <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
-            <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
-          </div>
-        </div>
-        <div id="lowStockList"></div>
-      </div>
-    </section>
-
-    <!-- 4. Settings -->
-    <section class="view-panel" id="view-settings">
-      <div class="panel-card" id="settingsContentBox">
-        <div class="panel-header">
-          <h2 class="panel-title">Settings</h2>
-        </div>
-
-        <!-- Lens Companies Manager (Add / Edit / Remove) -->
-        <div class="settings-box">
-          <h3 class="settings-box-title">Lens Companies (Add / Edit / Remove)</h3>
-          <div class="company-chip-list" id="companyManageList"></div>
-          <div style="display:flex;gap:6px;">
-            <input class="ctrl" type="text" id="newCompanyNameInput" placeholder="New company name..." />
-            <button type="button" class="btn btn-primary" id="addCompanyBtn" style="flex-shrink:0;">+ Add</button>
-          </div>
-        </div>
-
-        <!-- Manager Access Permissions (Owner Controls) -->
-        <div class="settings-box">
-          <h3 class="settings-box-title">Manager Access Control (ম্যানেজার পারমিশন)</h3>
-          <form id="managerAccessForm">
-            <div class="field-group">
-              <label for="ownerPinInput">Owner PIN (মালিকের পিন)</label>
-              <input class="ctrl" type="password" id="ownerPinInput" placeholder="e.g. 1234" maxlength="12" />
-            </div>
-
-            <div class="perm-grid">
-              <label class="perm-check">
-                <input type="checkbox" id="permStock" checked />
-                <span>Stock</span>
-              </label>
-              <label class="perm-check">
-                <input type="checkbox" id="permSale" checked />
-                <span>Sale</span>
-              </label>
-              <label class="perm-check">
-                <input type="checkbox" id="permLow" checked />
-                <span>Low Stock</span>
-              </label>
-              <label class="perm-check">
-                <input type="checkbox" id="permSettings" />
-                <span>Settings</span>
-              </label>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width:100%;">Save Manager Access &amp; PIN</button>
-          </form>
-        </div>
-
-        <!-- Live Cloud Sync (2 Phones Realtime Sync) -->
-        <div class="settings-box">
-          <h3 class="settings-box-title">Live Cloud Sync (দুই ফোনে রিয়েল-টাইম সিংক)</h3>
-          <form id="cloudSyncForm">
-            <div class="field-group">
-              <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
-              <input class="ctrl" type="url" id="cloudDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
-            </div>
-            <div class="field-group">
-              <label for="cloudRoomCodeInput">Shop Sync Code (দুই ফোনে একই কোড লিখুন)</label>
-              <input class="ctrl" type="text" id="cloudRoomCodeInput" placeholder="e.g. shop_dhaka_01" />
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button type="submit" class="btn btn-success" style="flex:1;">Connect &amp; Sync Now</button>
-              <button type="button" class="btn btn-outline" id="pullCloudNowBtn">Pull</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Shop Profile & WhatsApp Link -->
-        <div class="settings-box">
-          <h3 class="settings-box-title">Shop Profile &amp; WhatsApp Link</h3>
-          <form id="shopProfileForm">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-              <div class="shop-logo-thumb" id="settingsLogoPreview" style="width:46px;height:46px;"></div>
-              <div style="flex:1;min-width:0;">
-                <label for="profLogoInput" style="display:block;font-size:13px;font-weight:800;margin-bottom:3px;">Shop Logo</label>
-                <input type="file" id="profLogoInput" accept="image/*" style="font-size:12.5px;max-width:100%;" />
+      <!-- 2. Sale -->
+      <section class="view-panel" id="view-sale">
+        <div class="panel-card" id="saleContentBox">
+          <div class="panel-header">
+            <h2 class="panel-title">Sale</h2>
+            <div class="profit-strip" aria-label="Profit summary">
+              <div class="profit-pill monthly">
+                <span class="profit-pill-lbl">Monthly Profit</span>
+                <span class="profit-pill-val" id="monthlyProfitVal">৳0</span>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" id="removeLogoBtn">Clear</button>
+              <div class="profit-pill lifetime">
+                <span class="profit-pill-lbl">Lifetime Profit</span>
+                <span class="profit-pill-val" id="lifetimeProfitVal">৳0</span>
+              </div>
             </div>
+          </div>
 
-            <div class="field-group">
-              <label for="profShopName">Shop Name</label>
-              <input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" />
+          <div class="matrix-toolbar">
+            <div class="jump-pills" id="saleJumpPills"></div>
+            <input type="text" class="search-box" id="saleSearch" placeholder="Filter power..." />
+          </div>
+
+          <div class="matrix-scroll" id="saleMatrixScroll">
+            <table class="lens-matrix" id="saleMatrixTable"></table>
+          </div>
+
+          <div class="recent-sales-wrap">
+            <div class="recent-sales-head">
+              <h3 class="recent-sales-title">সাম্প্রতিক বিক্রয় (ভুল এন্ট্রি Undo / রিভার্স)</h3>
+              <span style="font-size:12px;font-weight:800;color:#64748b;" id="recentSalesCount">0 টি</span>
             </div>
-
-            <div class="field-group">
-              <label for="profAddress">Shop Address</label>
-              <input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" />
-            </div>
-
-            <div class="field-group">
-              <label for="profOwnerName">Shop Owner Name</label>
-              <input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" />
-            </div>
-
-            <div class="field-group">
-              <label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label>
-              <input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" />
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width:100%;">Save Shop Info &amp; WhatsApp</button>
-          </form>
-        </div>
-
-        <!-- Backup & Restore -->
-        <div class="settings-box">
-          <h3 class="settings-box-title">Backup &amp; Restore</h3>
-          <div style="font-size:13.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">Last backup: None</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <select class="ctrl" id="settingsBackupInterval" style="width:auto;height:38px;font-size:14px;">
-              <option value="24">Every 24 hour</option>
-              <option value="12">Every 12 hour</option>
-              <option value="168">Every 7 day</option>
-            </select>
-            <button type="button" class="btn btn-primary" id="settingsBackupBtn">Backup Now</button>
-            <label class="btn btn-outline" style="cursor:pointer;margin:0;">
-              <span>Restore Backup</span>
-              <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
-            </label>
+            <div id="recentSalesList"></div>
           </div>
         </div>
+      </section>
 
-        <!-- Lens Price Settings: Buy & Sell (৳ / Pair) -->
-        <div class="settings-box">
-          <h3 class="settings-box-title">Lens Price Settings — Buy &amp; Sell (৳ / Pair)</h3>
-          <form id="rateSettingsForm">
-            <div id="rateSettingsFields"></div>
-            <button type="submit" class="btn btn-success" style="width:100%;margin-top:6px;">Save Rates</button>
-          </form>
+      <!-- 3. Low Stock -->
+      <section class="view-panel" id="view-low">
+        <div class="panel-card" id="lowContentBox">
+          <div class="panel-header">
+            <h2 class="panel-title">Low Stock (&lt; 3 Pairs)</h2>
+            <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;cursor:pointer;">
+                <input type="checkbox" id="includeZeroToggle" />
+                <span>0-pair</span>
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
+              <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
+              <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
+              <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
+            </div>
+          </div>
+          <div id="lowStockList"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-  </main>
+      <!-- 4. Admin Panel (Admin Only) -->
+      <section class="view-panel" id="view-admin">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Admin Panel</h2>
+            <span class="status-badge status-active" id="autoBackupTimerBadge">২৪ ঘণ্টায় ১ বার অটো ব্যাকআপ চালু</span>
+          </div>
 
-  <!-- Bottom Navigation: Stock, Sale, Low Stock, Settings -->
-  <nav class="bottom-nav" aria-label="Main Navigation">
-    <button type="button" class="nav-btn active" data-view="stock">
-      <span>Stock</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="sale">
-      <span>Sale</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="low">
-      <span class="nav-badge" id="lowStockNavBadge">0</span>
-      <span>Low Stock</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="settings">
-      <span>Settings</span>
-    </button>
-  </nav>
+          <!-- Pending Owner Registration Requests -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Owner Registration রিকুয়েস্ট (Accept / বাতিল)</h3>
+            <div id="regRequestsList"></div>
+          </div>
 
-  <!-- Quick Action / Role Switch Modal -->
+          <!-- All Owners & Sub-Users -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">সকল Owner ও Sub-User তালিকা (Access Account / Lock / Edit)</h3>
+            <div id="allUsersManageList"></div>
+          </div>
+
+          <!-- Backup Restore Requests -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">ব্যাকআপ রিস্টোর রিকুয়েস্ট (Accept / বাতিল)</h3>
+            <div id="restoreRequestsList"></div>
+          </div>
+
+          <!-- 24-Hour Auto Backups & Direct Restore -->
+          <div class="settings-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+              <h3 class="settings-box-title" style="margin:0;">২৪-ঘণ্টার অটো ব্যাকআপ সমূহ (Direct Restore)</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="runAutoBackupNowBtn">এখনই Auto Snapshot নিন</button>
+            </div>
+            <div id="autoBackupSnapshotsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Settings -->
+      <section class="view-panel" id="view-settings">
+        <div class="panel-card" id="settingsContentBox">
+          <div class="panel-header">
+            <h2 class="panel-title">Settings</h2>
+          </div>
+
+          <!-- Owner Sub-User Access Manager (Max 2 Sub-Users per Owner) -->
+          <div class="settings-box" id="ownerSubUsersSection">
+            <h3 class="settings-box-title">Sub-User Access (সর্বোচ্চ ২ জন — Shared Stock &amp; Sale)</h3>
+            <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="subUserQuotaLabel">
+              Owner Workspace: — (0 / 2 Sub-Users)
+            </div>
+            <div id="mySubUsersList" style="margin-bottom:8px;"></div>
+
+            <form id="createSubUserForm">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div class="field-group">
+                  <label for="subUserIdInput">Sub-User ID</label>
+                  <input class="ctrl" type="text" id="subUserIdInput" placeholder="e.g. staff_1" required />
+                </div>
+                <div class="field-group">
+                  <label for="subUserPassInput">Password</label>
+                  <div class="password-wrap">
+                    <input class="ctrl" type="password" id="subUserPassInput" placeholder="পাসওয়ার্ড দিন" required />
+                    <button type="button" class="eye-toggle-btn" data-toggle-pass="subUserPassInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="subUserPhoneInput">Phone (Optional)</label>
+                <input class="ctrl" type="text" id="subUserPhoneInput" placeholder="01XXXXXXXXX" />
+              </div>
+              <button type="submit" class="btn btn-success" id="addSubUserBtn" style="width:100%;">+ Add Sub-User Access</button>
+            </form>
+          </div>
+
+          <!-- Lens Companies Manager -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Lens Companies (Add / Edit / Remove)</h3>
+            <div class="company-chip-list" id="companyManageList"></div>
+            <div style="display:flex;gap:6px;">
+              <input class="ctrl" type="text" id="newCompanyNameInput" placeholder="New company name..." />
+              <button type="button" class="btn btn-primary" id="addCompanyBtn" style="flex-shrink:0;">+ Add</button>
+            </div>
+          </div>
+
+          <!-- Sub-User Tab Permissions Control -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Sub-User Tab Access</h3>
+            <form id="managerAccessForm">
+              <div class="perm-grid">
+                <label class="perm-check">
+                  <input type="checkbox" id="permStock" checked />
+                  <span>Stock</span>
+                </label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permSale" checked />
+                  <span>Sale</span>
+                </label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permLow" checked />
+                  <span>Low Stock</span>
+                </label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permSettings" />
+                  <span>Settings</span>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Sub-User Tab Access</button>
+            </form>
+          </div>
+
+          <!-- Live Cloud Sync -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Live Cloud Sync (দুই ফোনে রিয়েল-টাইম সিংক)</h3>
+            <form id="cloudSyncForm">
+              <div class="field-group">
+                <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
+                <input class="ctrl" type="url" id="cloudDbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+              </div>
+              <div class="field-group">
+                <label for="cloudRoomCodeInput">Shop Sync Code</label>
+                <input class="ctrl" type="text" id="cloudRoomCodeInput" placeholder="e.g. shop_dhaka_01" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="submit" class="btn btn-success" style="flex:1;">Connect &amp; Sync Now</button>
+                <button type="button" class="btn btn-outline" id="pullCloudNowBtn">Pull</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Shop Profile & WhatsApp Link -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Shop Profile &amp; WhatsApp Link</h3>
+            <form id="shopProfileForm">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <div class="shop-logo-thumb" id="settingsLogoPreview" style="width:46px;height:46px;"></div>
+                <div style="flex:1;min-width:0;">
+                  <label for="profLogoInput" style="display:block;font-size:13px;font-weight:800;margin-bottom:3px;">Shop Logo</label>
+                  <input type="file" id="profLogoInput" accept="image/*" style="font-size:12.5px;max-width:100%;" />
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="removeLogoBtn">Clear</button>
+              </div>
+
+              <div class="field-group">
+                <label for="profShopName">Shop Name</label>
+                <input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" />
+              </div>
+
+              <div class="field-group">
+                <label for="profAddress">Shop Address</label>
+                <input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" />
+              </div>
+
+              <div class="field-group">
+                <label for="profOwnerName">Shop Owner Name</label>
+                <input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" />
+              </div>
+
+              <div class="field-group">
+                <label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label>
+                <input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" />
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Shop Info &amp; WhatsApp</button>
+            </form>
+          </div>
+
+          <!-- Backup & Restore File -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">File Backup &amp; Restore</h3>
+            <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">24h Auto Backup status</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <button type="button" class="btn btn-primary" id="settingsBackupBtn">Download JSON Backup</button>
+              <label class="btn btn-outline" style="cursor:pointer;margin:0;">
+                <span>Restore JSON File</span>
+                <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Lens Price Settings: Buy & Sell -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Lens Price Settings — Buy &amp; Sell (৳ / Pair)</h3>
+            <form id="rateSettingsForm">
+              <div id="rateSettingsFields"></div>
+              <button type="submit" class="btn btn-success" style="width:100%;margin-top:6px;">Save Rates</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-view="stock">
+        <span>Stock</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="sale">
+        <span>Sale</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="low">
+        <span class="nav-badge" id="lowStockNavBadge">0</span>
+        <span>Low Stock</span>
+      </button>
+      <button type="button" class="nav-btn hidden-tab" data-view="admin" id="adminNavBtn">
+        <span class="nav-badge" id="adminPendingBadge" style="background:#d97706;">0</span>
+        <span>Admin</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="settings">
+        <span>Settings</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Modal -->
   <div class="modal-backdrop" id="actionModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -1295,10 +1574,12 @@ if ("serviceWorker" in navigator) {
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'optical_lens_directory_v8_profit_rates';
-      const ROLE_KEY = 'optical_lens_active_role_v1';
-      const BACKUP_META_KEY = 'optical_lens_backup_meta_v1';
+      const STORAGE_KEY = 'optical_lens_owner_workspaces_v2';
+      const SESSION_KEY = 'optical_lens_session_user_id_v2';
+      const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v2';
       const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
+      const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
+      const MAX_SUB_USERS_PER_OWNER = 2;
       let memoryStore = null;
 
       function loadState() {
@@ -1311,37 +1592,13 @@ if ("serviceWorker" in navigator) {
         return null;
       }
 
-      function loadActiveRole() {
+      function persistLocalOnly(stateObj) {
+        const serialized = JSON.stringify(stateObj);
+        memoryStore = serialized;
         try {
-          return window.localStorage.getItem(ROLE_KEY) || 'owner';
-        } catch (err) {
-          return 'owner';
-        }
-      }
-
-      function saveActiveRole(role) {
-        try {
-          window.localStorage.setItem(ROLE_KEY, role);
+          window.localStorage.setItem(STORAGE_KEY, serialized);
         } catch (err) {}
       }
-
-      let activeRole = loadActiveRole();
-
-      function loadBackupMeta() {
-        try {
-          const raw = window.localStorage.getItem(BACKUP_META_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (err) {}
-        return { lastBackupAt: 0, intervalHours: 24 };
-      }
-
-      function saveBackupMeta(meta) {
-        try {
-          window.localStorage.setItem(BACKUP_META_KEY, JSON.stringify(meta));
-        } catch (err) {}
-      }
-
-      let backupMeta = loadBackupMeta();
 
       const DEFAULT_LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"></circle><circle cx="18" cy="15" r="4"></circle><path d="M10 15h4"></path></svg>`;
 
@@ -1370,41 +1627,6 @@ if ("serviceWorker" in navigator) {
         return { baseBuy, baseSell, moonBuy, moonSell, progBuy, progSell };
       }
 
-      function buildDefaultState() {
-        const pricing = {};
-        CATEGORIES.forEach(c => { pricing[c.id] = { ...c.rates }; });
-
-        return {
-          updatedAt: 0,
-          profile: {
-            shopName: 'Optical Lens',
-            logoDataUrl: '',
-            address: '',
-            ownerName: '',
-            whatsappId: ''
-          },
-          access: {
-            ownerPin: '1234',
-            manager: {
-              stock: true,
-              sale: true,
-              low: true,
-              settings: false
-            }
-          },
-          cloudSync: {
-            dbUrl: '',
-            roomCode: 'default_shop'
-          },
-          pricing,
-          brands: [...DEFAULT_COMPANIES],
-          customPowersByGroup: {},
-          stock: {},
-          sales: [],
-          vanishedLowStockKeys: []
-        };
-      }
-
       function sanitizeCompanies(list) {
         const cleaned = Array.isArray(list)
           ? list.map(x => String(x || '').trim()).filter(Boolean)
@@ -1416,24 +1638,186 @@ if ("serviceWorker" in navigator) {
         return Array.from(new Set(cleaned));
       }
 
+      function createWorkspaceData(shopTitle) {
+        const pricing = {};
+        CATEGORIES.forEach(c => { pricing[c.id] = { ...c.rates }; });
+        return {
+          profile: {
+            shopName: shopTitle || 'Optical Lens',
+            logoDataUrl: '',
+            address: '',
+            ownerName: '',
+            whatsappId: ''
+          },
+          subUserPermissions: {
+            stock: true,
+            sale: true,
+            low: true,
+            settings: false
+          },
+          pricing,
+          brands: [...DEFAULT_COMPANIES],
+          customPowersByGroup: {},
+          stock: {},
+          sales: [],
+          vanishedLowStockKeys: []
+        };
+      }
+
+      function buildDefaultState() {
+        return {
+          updatedAt: 0,
+          cloudSync: {
+            dbUrl: '',
+            roomCode: 'default_shop'
+          },
+          users: [
+            {
+              userId: 'admin',
+              username: 'admin',
+              email: 'admin@shop.local',
+              phone: '01700000000',
+              password: 'admin123',
+              role: 'admin',
+              ownerId: null,
+              locked: false,
+              createdAt: Date.now()
+            }
+          ],
+          ownerRegistrationRequests: [],
+          workspacesByOwnerId: {},
+          restoreRequests: [],
+          autoBackups: [],
+          lastAutoBackupAt: 0
+        };
+      }
+
       let appState = loadState() || buildDefaultState();
-      if (!appState.profile) appState.profile = buildDefaultState().profile;
-      if (!appState.access) appState.access = buildDefaultState().access;
-      if (!appState.access.manager) appState.access.manager = { stock: true, sale: true, low: true, settings: false };
       if (!appState.cloudSync) appState.cloudSync = { dbUrl: '', roomCode: 'default_shop' };
-      if (!appState.pricing) appState.pricing = {};
-      CATEGORIES.forEach(c => {
-        appState.pricing[c.id] = normalizeCategoryRates(c.id, appState.pricing[c.id]);
-      });
-      appState.brands = sanitizeCompanies(appState.brands);
-      if (!appState.customPowersByGroup) appState.customPowersByGroup = {};
-      if (!appState.stock) appState.stock = {};
-      if (!Array.isArray(appState.sales)) appState.sales = [];
-      if (!Array.isArray(appState.vanishedLowStockKeys)) appState.vanishedLowStockKeys = [];
+      if (!Array.isArray(appState.users) || appState.users.length === 0) {
+        appState.users = buildDefaultState().users;
+      }
+      if (!Array.isArray(appState.ownerRegistrationRequests)) {
+        appState.ownerRegistrationRequests = [];
+      }
+      if (!appState.workspacesByOwnerId || typeof appState.workspacesByOwnerId !== 'object') {
+        appState.workspacesByOwnerId = {};
+      }
+      if (!Array.isArray(appState.restoreRequests)) appState.restoreRequests = [];
+      if (!Array.isArray(appState.autoBackups)) appState.autoBackups = [];
+      if (!appState.lastAutoBackupAt) appState.lastAutoBackupAt = 0;
+
+      let activeUserId = null;
+      let impersonatorAdminId = null;
+      let pendingOtpChallenge = null;
+
+      try {
+        activeUserId = window.localStorage.getItem(SESSION_KEY) || null;
+        impersonatorAdminId = window.localStorage.getItem(IMPERSONATOR_KEY) || null;
+      } catch (err) {}
+
+      function getCurrentUser() {
+        if (!activeUserId) return null;
+        return (appState.users || []).find(u => u.userId === activeUserId) || null;
+      }
+
+      function getImpersonatorAdmin() {
+        if (!impersonatorAdminId) return null;
+        return (appState.users || []).find(u => u.userId === impersonatorAdminId && u.role === 'admin' && !u.locked) || null;
+      }
+
+      function isCurrentUserAdmin() {
+        const u = getCurrentUser();
+        if (u && u.role === 'admin' && !u.locked) return true;
+        return !!getImpersonatorAdmin();
+      }
+
+      function getActiveOwnerId() {
+        const u = getCurrentUser();
+        if (!u) return null;
+        if (u.role === 'owner') return u.userId;
+        if (u.role === 'subuser') return u.ownerId || null;
+        if (u.role === 'admin') {
+          const firstOwner = (appState.users || []).find(x => x.role === 'owner');
+          return firstOwner ? firstOwner.userId : 'admin_workspace';
+        }
+        return null;
+      }
+
+      function getActiveWorkspace() {
+        const ownerId = getActiveOwnerId();
+        if (!ownerId) return createWorkspaceData('Optical Lens');
+        if (!appState.workspacesByOwnerId[ownerId]) {
+          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(`${ownerId} Shop`);
+        }
+        const ws = appState.workspacesByOwnerId[ownerId];
+        if (!ws.profile) ws.profile = createWorkspaceData(ownerId).profile;
+        if (!ws.subUserPermissions) ws.subUserPermissions = { stock: true, sale: true, low: true, settings: false };
+        if (!ws.pricing) ws.pricing = {};
+        CATEGORIES.forEach(c => {
+          ws.pricing[c.id] = normalizeCategoryRates(c.id, ws.pricing[c.id]);
+        });
+        ws.brands = sanitizeCompanies(ws.brands);
+        if (!ws.customPowersByGroup) ws.customPowersByGroup = {};
+        if (!ws.stock) ws.stock = {};
+        if (!Array.isArray(ws.sales)) ws.sales = [];
+        if (!Array.isArray(ws.vanishedLowStockKeys)) ws.vanishedLowStockKeys = [];
+        return ws;
+      }
+
+      function setSessionUser(userId, adminImpersonatorId) {
+        activeUserId = userId || null;
+        impersonatorAdminId = adminImpersonatorId || null;
+        try {
+          if (userId) window.localStorage.setItem(SESSION_KEY, userId);
+          else window.localStorage.removeItem(SESSION_KEY);
+
+          if (adminImpersonatorId) window.localStorage.setItem(IMPERSONATOR_KEY, adminImpersonatorId);
+          else window.localStorage.removeItem(IMPERSONATOR_KEY);
+        } catch (err) {}
+      }
+
+      function accessUserAccountByAdmin(targetUserId) {
+        const adminActor = getCurrentUser();
+        if (!adminActor || adminActor.role !== 'admin' || adminActor.locked) {
+          showToast('শুধুমাত্র Admin যেকোনো অ্যাকাউন্টে প্রবেশ করতে পারেন');
+          return;
+        }
+        const targetUser = (appState.users || []).find(u => u.userId === targetUserId);
+        if (!targetUser) {
+          showToast('ইউজার পাওয়া যায়নি');
+          return;
+        }
+        if (targetUser.userId === adminActor.userId) {
+          setSessionUser(targetUser.userId, null);
+          rebuildCatalog();
+          syncAuthAndShellVisibility();
+          refreshAllViews();
+          return;
+        }
+        setSessionUser(targetUser.userId, adminActor.userId);
+        rebuildCatalog();
+        syncAuthAndShellVisibility();
+        refreshAllViews();
+        switchMainView('stock');
+        showToast(`${targetUser.userId} (${targetUser.role}) অ্যাকাউন্টে প্রবেশ করেছেন`);
+      }
+
+      function exitImpersonationToAdmin() {
+        const adminActor = getImpersonatorAdmin() || (appState.users || []).find(u => u.role === 'admin');
+        if (!adminActor) return;
+        setSessionUser(adminActor.userId, null);
+        rebuildCatalog();
+        syncAuthAndShellVisibility();
+        refreshAllViews();
+        switchMainView('admin');
+        showToast('Admin অ্যাকাউন্টে ফিরে এসেছেন');
+      }
 
       function getDefaultCompanyName() {
-        const found = appState.brands.find(b => b.toLowerCase() === 'others');
-        return found || appState.brands[0] || 'Others';
+        const ws = getActiveWorkspace();
+        const found = ws.brands.find(b => b.toLowerCase() === 'others');
+        return found || ws.brands[0] || 'Others';
       }
 
       function getFirebaseEndpoint() {
@@ -1490,134 +1874,623 @@ if ("serviceWorker" in navigator) {
           const remote = await res.json();
           setSyncBadge('live', 'Live Sync');
           if (remote && typeof remote === 'object' && Number(remote.updatedAt) > Number(appState.updatedAt || 0)) {
-            const mergedPricing = {};
-            CATEGORIES.forEach(c => {
-              mergedPricing[c.id] = normalizeCategoryRates(c.id, remote.pricing && remote.pricing[c.id]);
-            });
             appState = {
               ...buildDefaultState(),
               ...remote,
-              pricing: mergedPricing,
-              profile: { ...buildDefaultState().profile, ...(remote.profile || {}) },
-              access: {
-                ownerPin: (remote.access && remote.access.ownerPin) || appState.access.ownerPin || '1234',
-                manager: { ...buildDefaultState().access.manager, ...((remote.access && remote.access.manager) || {}) }
-              },
               cloudSync: { ...appState.cloudSync, ...(remote.cloudSync || {}) },
-              brands: sanitizeCompanies(remote.brands),
-              stock: remote.stock || {},
-              sales: Array.isArray(remote.sales) ? remote.sales : [],
-              vanishedLowStockKeys: Array.isArray(remote.vanishedLowStockKeys) ? remote.vanishedLowStockKeys : [],
-              customPowersByGroup: remote.customPowersByGroup || {}
+              users: Array.isArray(remote.users) && remote.users.length ? remote.users : buildDefaultState().users,
+              ownerRegistrationRequests: Array.isArray(remote.ownerRegistrationRequests) ? remote.ownerRegistrationRequests : [],
+              workspacesByOwnerId: remote.workspacesByOwnerId && typeof remote.workspacesByOwnerId === 'object' ? remote.workspacesByOwnerId : {},
+              restoreRequests: Array.isArray(remote.restoreRequests) ? remote.restoreRequests : [],
+              autoBackups: Array.isArray(remote.autoBackups) ? remote.autoBackups : [],
+              lastAutoBackupAt: Number(remote.lastAutoBackupAt) || 0
             };
             persistLocalOnly(appState);
             rebuildCatalog();
-            renderShopHeader();
-            populateSettingsForms();
-            applyRolePermissions();
+            syncAuthAndShellVisibility();
             refreshAllViews();
-            if (!silent) showToast('Synced latest data from cloud');
+            if (!silent) showToast('Cloud থেকে সর্বশেষ ডাটা সিংক হয়েছে');
           }
         } catch (err) {
           setSyncBadge('err', 'Offline');
         }
       }
 
-      function persistLocalOnly(stateObj) {
-        const serialized = JSON.stringify(stateObj);
-        memoryStore = serialized;
-        try {
-          window.localStorage.setItem(STORAGE_KEY, serialized);
-        } catch (err) {}
-      }
-
-      function saveState(stateObj) {
+      function saveState(stateObj, skipCloudPush) {
         stateObj.updatedAt = Date.now();
         persistLocalOnly(stateObj);
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => { pushStateToCloud(); }, 350);
+        if (!skipCloudPush) {
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => { pushStateToCloud(); }, 350);
+        }
+      }
+
+      /* 24-Hour Auto Backup System */
+      function createDataSnapshotPayload() {
+        return {
+          workspacesByOwnerId: JSON.parse(JSON.stringify(appState.workspacesByOwnerId || {})),
+          users: JSON.parse(JSON.stringify(appState.users || [])),
+          ownerRegistrationRequests: JSON.parse(JSON.stringify(appState.ownerRegistrationRequests || []))
+        };
+      }
+
+      function runAutoBackupNow(reasonText, silentToast) {
+        const now = Date.now();
+        const snap = {
+          id: 'BKP_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          createdAt: now,
+          label: reasonText || '24h Auto Backup',
+          snapshot: createDataSnapshotPayload()
+        };
+        appState.autoBackups.unshift(snap);
+        if (appState.autoBackups.length > 30) {
+          appState.autoBackups = appState.autoBackups.slice(0, 30);
+        }
+        appState.lastAutoBackupAt = now;
+        saveState(appState);
+        renderAdminPanel();
+        updateBackupStatusUI();
+        if (!silentToast) showToast('২৪-ঘণ্টার অটো ব্যাকআপ স্ন্যাপশট সেভ হয়েছে');
+      }
+
+      function checkAndRunScheduled24hBackup() {
+        const lastAt = Number(appState.lastAutoBackupAt) || 0;
+        if (!lastAt || (Date.now() - lastAt) >= AUTO_BACKUP_INTERVAL_MS) {
+          runAutoBackupNow('24h Scheduled Auto Backup', true);
+        }
+      }
+
+      function applySnapshotToAppState(snapObj) {
+        if (!snapObj || typeof snapObj !== 'object') return false;
+        if (snapObj.workspacesByOwnerId && typeof snapObj.workspacesByOwnerId === 'object') {
+          appState.workspacesByOwnerId = JSON.parse(JSON.stringify(snapObj.workspacesByOwnerId));
+        }
+        if (Array.isArray(snapObj.users) && snapObj.users.length > 0) {
+          appState.users = JSON.parse(JSON.stringify(snapObj.users));
+        }
+        if (Array.isArray(snapObj.ownerRegistrationRequests)) {
+          appState.ownerRegistrationRequests = JSON.parse(JSON.stringify(snapObj.ownerRegistrationRequests));
+        }
+        saveState(appState);
+        rebuildCatalog();
+        syncAuthAndShellVisibility();
+        refreshAllViews();
+        return true;
       }
 
       function canAccessTab(tabName) {
-        if (activeRole === 'owner') return true;
-        const perms = (appState.access && appState.access.manager) || { stock: true, sale: true, low: true, settings: false };
+        const u = getCurrentUser();
+        if (!u) return false;
+        if (u.locked && !getImpersonatorAdmin()) return false;
+        if (isCurrentUserAdmin() || u.role === 'owner') return true;
+        if (tabName === 'admin') return false;
+        const ws = getActiveWorkspace();
+        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: false };
         return !!perms[tabName];
       }
 
-      function applyRolePermissions() {
-        const roleBtn = document.getElementById('roleSwitchBtn');
-        if (roleBtn) {
-          roleBtn.textContent = activeRole === 'owner' ? 'Owner' : 'Manager';
-          roleBtn.classList.toggle('manager', activeRole === 'manager');
+      function syncAuthAndShellVisibility() {
+        const u = getCurrentUser();
+        const impAdmin = getImpersonatorAdmin();
+        const authScreen = document.getElementById('authScreen');
+        const mainShell = document.getElementById('mainAppShell');
+        renderShopHeader();
+
+        if (!u) {
+          authScreen.classList.remove('hidden');
+          mainShell.classList.add('hidden');
+          return;
+        }
+
+        if (u.locked && !impAdmin) {
+          setSessionUser(null, null);
+          authScreen.classList.remove('hidden');
+          mainShell.classList.add('hidden');
+          showToast('আপনার অ্যাকাউন্ট Lock করা হয়েছে');
+          return;
+        }
+
+        authScreen.classList.add('hidden');
+        mainShell.classList.remove('hidden');
+
+        const banner = document.getElementById('impersonateBanner');
+        const bannerText = document.getElementById('impersonateBannerText');
+        if (banner) {
+          if (impAdmin) {
+            banner.classList.remove('hidden');
+            if (bannerText) {
+              bannerText.textContent = `Admin (${impAdmin.userId}) এখন ${u.userId} (${u.role}) অ্যাকাউন্টে কাজ করছেন`;
+            }
+          } else {
+            banner.classList.add('hidden');
+          }
+        }
+
+        const badge = document.getElementById('currentUserBadge');
+        if (badge) {
+          badge.className = 'role-pill';
+          if (u.role === 'admin' || impAdmin) {
+            badge.classList.add('admin');
+            badge.textContent = `${u.userId} (Admin)`;
+          } else if (u.role === 'owner') {
+            badge.classList.add('owner');
+            badge.textContent = `${u.userId} (Owner)`;
+          } else {
+            badge.classList.add('sub');
+            badge.textContent = `${u.userId} (Sub of ${u.ownerId})`;
+          }
+        }
+
+        const adminNav = document.getElementById('adminNavBtn');
+        if (adminNav) {
+          adminNav.classList.toggle('hidden-tab', !isCurrentUserAdmin());
         }
 
         const tabs = ['stock', 'sale', 'low', 'settings'];
-        let firstAllowed = null;
+        let firstAllowed = 'stock';
         tabs.forEach(t => {
           const allowed = canAccessTab(t);
-          if (allowed && !firstAllowed) firstAllowed = t;
           const navBtn = document.querySelector(`.nav-btn[data-view="${t}"]`);
           if (navBtn) navBtn.classList.toggle('hidden-tab', !allowed);
         });
 
+        ['stock', 'sale', 'low', 'settings'].forEach(t => {
+          if (canAccessTab(t)) firstAllowed = firstAllowed || t;
+        });
+
         const activePanel = document.querySelector('.view-panel.active');
         const currentView = activePanel ? activePanel.id.replace('view-', '') : 'stock';
-        if (!canAccessTab(currentView) && firstAllowed) {
+        if (!canAccessTab(currentView)) {
           switchMainView(firstAllowed);
         }
       }
 
-      function openRoleSwitchModal() {
+      function switchMainView(viewName) {
+        if (!canAccessTab(viewName)) {
+          showToast('এই সেকশনের অনুমতি নেই');
+          return;
+        }
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+        document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
+        if (viewName === 'admin') renderAdminPanel();
+        if (viewName === 'settings') populateSettingsForms();
+      }
+
+      function setupPwaManifestAndIcon() {
+        const ws = getActiveWorkspace();
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="62" cy="104" r="34" fill="none" stroke="#38bdf8" stroke-width="10"/><circle cx="130" cy="104" r="34" fill="none" stroke="#facc15" stroke-width="10"/><line x1="94" y1="96" x2="98" y2="96" stroke="#ffffff" stroke-width="8"/></svg>`;
+        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+        const activeIcon = (ws.profile && ws.profile.logoDataUrl) ? ws.profile.logoDataUrl : iconDataUrl;
+
+        const appleLink = document.getElementById('appleTouchIconLink');
+        if (appleLink) appleLink.href = activeIcon;
+
+        const manifestObj = {
+          name: (ws.profile && ws.profile.shopName) || 'Lens Stock',
+          short_name: 'Lens Stock',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#0f172a',
+          icons: [{ src: activeIcon, sizes: '192x192', type: 'image/png', purpose: 'any' }]
+        };
+
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) {
+          manifestLink.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifestObj))}`;
+        }
+      }
+
+      function renderShopHeader() {
+        const ws = getActiveWorkspace();
+        const p = ws.profile || {};
+        const nameText = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens';
+        const topTitle = document.getElementById('topShopName');
+        const authTitle = document.getElementById('authShopTitle');
+        if (topTitle) topTitle.textContent = nameText;
+        if (authTitle) authTitle.textContent = nameText;
+
+        const logoHtml = p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" />` : DEFAULT_LOGO_SVG;
+        const topLogo = document.getElementById('topShopLogo');
+        const authLogo = document.getElementById('authShopLogo');
+        const sPrev = document.getElementById('settingsLogoPreview');
+        if (topLogo) topLogo.innerHTML = logoHtml;
+        if (authLogo) authLogo.innerHTML = logoHtml;
+        if (sPrev) sPrev.innerHTML = logoHtml;
+        setupPwaManifestAndIcon();
+      }
+
+      /* Owner Sub-Users Management (Up to 2 Sub-Users per Owner) */
+      function getSubUsersOfOwner(ownerId) {
+        return (appState.users || []).filter(u => u.role === 'subuser' && u.ownerId === ownerId);
+      }
+
+      function renderOwnerSubUsersUI() {
+        const sectionEl = document.getElementById('ownerSubUsersSection');
+        const quotaLabel = document.getElementById('subUserQuotaLabel');
+        const listEl = document.getElementById('mySubUsersList');
+        const formEl = document.getElementById('createSubUserForm');
+        const addBtn = document.getElementById('addSubUserBtn');
+        if (!sectionEl) return;
+
+        const u = getCurrentUser();
+        const canManageSubs = !!(u && (u.role === 'owner' || isCurrentUserAdmin()));
+        const ownerId = (u && u.role === 'owner') ? u.userId : getActiveOwnerId();
+
+        if (!canManageSubs || !ownerId) {
+          sectionEl.classList.add('hidden');
+          return;
+        }
+
+        sectionEl.classList.remove('hidden');
+        const subs = getSubUsersOfOwner(ownerId);
+        if (quotaLabel) {
+          quotaLabel.textContent = `Owner ID: ${ownerId} • Sub-Users: ${subs.length} / ${MAX_SUB_USERS_PER_OWNER} (Shared Stock & Sale)`;
+        }
+
+        if (subs.length === 0) {
+          listEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">এই Owner-এর অধীনে এখনো কোনো Sub-User নেই।</div>`;
+        } else {
+          listEl.innerHTML = subs.map(s => `
+            <div class="admin-item-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:14.5px;font-weight:900;">
+                    ID: ${s.userId} &bull; ${s.username}
+                    <span class="status-badge ${s.locked ? 'status-locked' : 'status-active'}">${s.locked ? 'Locked' : 'Active'}</span>
+                  </div>
+                  <div style="font-size:12px;color:#475569;font-weight:700;">Phone: ${s.phone || '-'}</div>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-edit-sub="${s.userId}">Edit ID / Pass</button>
+                  <button type="button" class="btn ${s.locked ? 'btn-success' : 'btn-danger'} btn-sm" data-lock-sub="${s.userId}">
+                    ${s.locked ? 'Unlock' : 'Lock'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+          listEl.querySelectorAll('[data-edit-sub]').forEach(btn => {
+            btn.addEventListener('click', () => openEditUserModal(btn.getAttribute('data-edit-sub')));
+          });
+
+          listEl.querySelectorAll('[data-lock-sub]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sid = btn.getAttribute('data-lock-sub');
+              const target = appState.users.find(x => x.userId === sid);
+              if (!target) return;
+              target.locked = !target.locked;
+              saveState(appState);
+              renderOwnerSubUsersUI();
+              renderAdminPanel();
+              showToast(`${target.userId} অ্যাকাউন্ট ${target.locked ? 'Lock' : 'Unlock'} করা হয়েছে`);
+            });
+          });
+        }
+
+        if (addBtn && formEl) {
+          const isFull = subs.length >= MAX_SUB_USERS_PER_OWNER;
+          addBtn.disabled = isFull;
+          addBtn.textContent = isFull ? 'সর্বোচ্চ ২ জন Sub-User পূর্ণ হয়েছে' : '+ Add Sub-User Access';
+        }
+      }
+
+      /* Admin Panel Rendering & Actions */
+      function renderAdminPanel() {
+        const pendingOwnerReqs = (appState.ownerRegistrationRequests || []).filter(r => r.status === 'pending');
+        const pendingRes = (appState.restoreRequests || []).filter(r => r.status === 'pending');
+        const badgeEl = document.getElementById('adminPendingBadge');
+        if (badgeEl) badgeEl.textContent = String(pendingOwnerReqs.length + pendingRes.length);
+
+        const regReqEl = document.getElementById('regRequestsList');
+        if (regReqEl) {
+          if (pendingOwnerReqs.length === 0) {
+            regReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">কোনো পেন্ডিং Owner Registration রিকুয়েস্ট নেই।</div>`;
+          } else {
+            regReqEl.innerHTML = pendingOwnerReqs.map(req => {
+              const timeStr = new Date(Number(req.requestedAt) || Date.now()).toLocaleString([], {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              });
+              return `
+                <div class="admin-item-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-size:15px;font-weight:900;">
+                        Owner ID: ${req.desiredUserId} &bull; ${req.username}
+                        <span class="status-badge status-pending">Pending Owner</span>
+                      </div>
+                      <div style="font-size:12px;color:#475569;font-weight:700;">
+                        Email: ${req.email} &bull; Phone: ${req.phone} &bull; ${timeStr}
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-success btn-sm" data-accept-owner-req="${req.id}">Accept</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-reject-owner-req="${req.id}">বাতিল</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            regReqEl.querySelectorAll('[data-accept-owner-req]').forEach(btn => {
+              btn.addEventListener('click', () => acceptOwnerRegistrationRequest(btn.getAttribute('data-accept-owner-req')));
+            });
+            regReqEl.querySelectorAll('[data-reject-owner-req]').forEach(btn => {
+              btn.addEventListener('click', () => rejectOwnerRegistrationRequest(btn.getAttribute('data-reject-owner-req')));
+            });
+          }
+        }
+
+        const usersEl = document.getElementById('allUsersManageList');
+        if (usersEl) {
+          usersEl.innerHTML = (appState.users || []).map(u => {
+            const subInfo = u.role === 'subuser' ? ` &bull; Owner: ${u.ownerId}` : '';
+            return `
+              <div class="admin-item-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:15px;font-weight:900;">
+                      ID: <span>${u.userId}</span> &bull; ${u.username}
+                      <span class="status-badge ${u.locked ? 'status-locked' : 'status-active'}">${u.locked ? 'Locked' : 'Active'}</span>
+                      <span class="status-badge status-pending">${u.role.toUpperCase()}</span>
+                    </div>
+                    <div style="font-size:12px;color:#475569;font-weight:700;">
+                      Email: ${u.email || '-'} &bull; Phone: ${u.phone || '-'}${subInfo}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" data-access-user="${u.userId}">Access Account</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-edit-user="${u.userId}">Edit ID / Pass</button>
+                    ${u.userId === 'admin' ? '' : `
+                      <button type="button" class="btn ${u.locked ? 'btn-success' : 'btn-danger'} btn-sm" data-toggle-lock-user="${u.userId}">
+                        ${u.locked ? 'Unlock' : 'Lock'}
+                      </button>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          usersEl.querySelectorAll('[data-access-user]').forEach(btn => {
+            btn.addEventListener('click', () => accessUserAccountByAdmin(btn.getAttribute('data-access-user')));
+          });
+
+          usersEl.querySelectorAll('[data-edit-user]').forEach(btn => {
+            btn.addEventListener('click', () => openEditUserModal(btn.getAttribute('data-edit-user')));
+          });
+
+          usersEl.querySelectorAll('[data-toggle-lock-user]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const uid = btn.getAttribute('data-toggle-lock-user');
+              const target = appState.users.find(x => x.userId === uid);
+              if (!target || target.userId === 'admin') return;
+              target.locked = !target.locked;
+              saveState(appState);
+              renderAdminPanel();
+              renderOwnerSubUsersUI();
+              showToast(`${target.userId} অ্যাকাউন্ট ${target.locked ? 'Lock' : 'Unlock'} করা হয়েছে`);
+            });
+          });
+        }
+
+        const resReqEl = document.getElementById('restoreRequestsList');
+        if (resReqEl) {
+          if (pendingRes.length === 0) {
+            resReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">কোনো ব্যাকআপ রিস্টোর রিকুয়েস্ট নেই।</div>`;
+          } else {
+            resReqEl.innerHTML = pendingRes.map(rr => {
+              const timeStr = new Date(Number(rr.requestedAt) || Date.now()).toLocaleString([], {
+                month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              });
+              return `
+                <div class="admin-item-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-size:14.5px;font-weight:900;">User: ${rr.requestedBy} <span class="status-badge status-pending">Restore Req</span></div>
+                      <div style="font-size:12px;color:#475569;font-weight:700;">সময়: ${timeStr}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-success btn-sm" data-accept-restore="${rr.id}">Accept</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-reject-restore="${rr.id}">বাতিল</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            resReqEl.querySelectorAll('[data-accept-restore]').forEach(btn => {
+              btn.addEventListener('click', () => acceptRestoreRequest(btn.getAttribute('data-accept-restore')));
+            });
+            resReqEl.querySelectorAll('[data-reject-restore]').forEach(btn => {
+              btn.addEventListener('click', () => rejectRestoreRequest(btn.getAttribute('data-reject-restore')));
+            });
+          }
+        }
+
+        const snapsEl = document.getElementById('autoBackupSnapshotsList');
+        if (snapsEl) {
+          const snaps = appState.autoBackups || [];
+          if (snaps.length === 0) {
+            snapsEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">এখনো কোনো Auto Backup স্ন্যাপশট তৈরি হয়নি।</div>`;
+          } else {
+            snapsEl.innerHTML = snaps.slice(0, 12).map(b => {
+              const dt = new Date(Number(b.createdAt) || Date.now()).toLocaleString([], {
+                year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+              });
+              return `
+                <div class="admin-item-card" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <div>
+                    <div style="font-size:14px;font-weight:900;">${b.label || '24h Auto Backup'}</div>
+                    <div style="font-size:12px;color:#475569;font-weight:700;">${dt}</div>
+                  </div>
+                  <button type="button" class="btn btn-warning btn-sm" data-direct-restore="${b.id}">Restore</button>
+                </div>
+              `;
+            }).join('');
+
+            snapsEl.querySelectorAll('[data-direct-restore]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const snapId = btn.getAttribute('data-direct-restore');
+                const found = (appState.autoBackups || []).find(x => x.id === snapId);
+                if (found && applySnapshotToAppState(found.snapshot)) {
+                  showToast('ব্যাকআপ ডাটা সফলভাবে Restore হয়েছে');
+                }
+              });
+            });
+          }
+        }
+      }
+
+      function acceptOwnerRegistrationRequest(reqId) {
+        const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
+        if (!reqObj || reqObj.status !== 'pending') return;
+
+        let finalOwnerId = reqObj.desiredUserId;
+        let counter = 1;
+        while ((appState.users || []).some(u => u.userId.toLowerCase() === finalOwnerId.toLowerCase())) {
+          finalOwnerId = `${reqObj.desiredUserId}_${counter}`;
+          counter += 1;
+        }
+
+        appState.users.push({
+          userId: finalOwnerId,
+          username: reqObj.username,
+          email: reqObj.email,
+          phone: reqObj.phone,
+          password: reqObj.password,
+          role: 'owner',
+          ownerId: null,
+          locked: false,
+          createdAt: Date.now()
+        });
+
+        if (!appState.workspacesByOwnerId[finalOwnerId]) {
+          appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`);
+        }
+
+        reqObj.status = 'accepted';
+        reqObj.assignedOwnerId = finalOwnerId;
+        saveState(appState);
+        renderAdminPanel();
+        showToast(`Owner ID "${finalOwnerId}" অনুমোদন করা হয়েছে`);
+      }
+
+      function rejectOwnerRegistrationRequest(reqId) {
+        const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
+        if (!reqObj) return;
+        reqObj.status = 'rejected';
+        saveState(appState);
+        renderAdminPanel();
+        showToast('Owner Registration রিকুয়েস্ট বাতিল করা হয়েছে');
+      }
+
+      function acceptRestoreRequest(rrId) {
+        const rr = (appState.restoreRequests || []).find(x => x.id === rrId);
+        if (!rr) return;
+        const latestBackup = (appState.autoBackups || [])[0];
+        if (!latestBackup || !latestBackup.snapshot) {
+          showToast('Restore করার মতো কোনো ব্যাকআপ পাওয়া যায়নি');
+          return;
+        }
+        rr.status = 'accepted';
+        applySnapshotToAppState(latestBackup.snapshot);
+        renderAdminPanel();
+        showToast('ব্যাকআপ রিস্টোর রিকুয়েস্ট Accept ও ডাটা Restore হয়েছে');
+      }
+
+      function rejectRestoreRequest(rrId) {
+        const rr = (appState.restoreRequests || []).find(x => x.id === rrId);
+        if (!rr) return;
+        rr.status = 'rejected';
+        saveState(appState);
+        renderAdminPanel();
+        showToast('ব্যাকআপ রিস্টোর রিকুয়েস্ট বাতিল করা হয়েছে');
+      }
+
+      function openEditUserModal(targetUserId) {
+        const target = (appState.users || []).find(u => u.userId === targetUserId);
+        if (!target) return;
+
         const modal = document.getElementById('actionModal');
         const titleEl = document.getElementById('actionModalTitle');
         const bodyEl = document.getElementById('actionModalBody');
-        titleEl.textContent = 'Switch User Mode';
+        titleEl.textContent = `Edit User (${target.username})`;
 
         bodyEl.innerHTML = `
-          <div style="font-size:14px;color:#475569;margin-bottom:10px;">
-            বর্তমান মোড: <strong>${activeRole === 'owner' ? 'Owner' : 'Manager'}</strong>
+          <div class="field-group">
+            <label>User ID</label>
+            <input class="ctrl" type="text" id="editUserIdInput" value="${target.userId}" required />
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <button type="button" class="btn btn-outline" id="switchToManagerBtn">Switch to Manager Mode</button>
-            <div style="border-top:1px solid #e2e8f0;padding-top:8px;margin-top:2px;">
-              <label style="font-size:13px;font-weight:800;color:#475569;display:block;margin-bottom:4px;">Owner PIN দিয়ে Owner Mode খুলুন</label>
-              <div style="display:flex;gap:6px;">
-                <input type="password" class="ctrl" id="verifyOwnerPinInput" placeholder="Enter Owner PIN" />
-                <button type="button" class="btn btn-primary" id="switchToOwnerBtn">Owner</button>
-              </div>
+          <div class="field-group">
+            <label>Username</label>
+            <input class="ctrl" type="text" id="editUsernameInput" value="${target.username}" required />
+          </div>
+          <div class="field-group" style="margin-bottom:12px;">
+            <label>Password</label>
+            <div class="password-wrap">
+              <input class="ctrl" type="password" id="editUserPassInput" value="${target.password}" required />
+              <button type="button" class="eye-toggle-btn" data-toggle-pass="editUserPassInput" title="Show / Hide Password">👁</button>
             </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-primary" id="modalSaveUserBtn">Save Changes</button>
           </div>
         `;
         modal.classList.add('open');
+        bindPasswordEyeToggles(bodyEl);
 
-        document.getElementById('switchToManagerBtn').onclick = () => {
-          activeRole = 'manager';
-          saveActiveRole(activeRole);
-          applyRolePermissions();
-          modal.classList.remove('open');
-          showToast('Switched to Manager Mode');
-        };
-
-        document.getElementById('switchToOwnerBtn').onclick = () => {
-          const entered = (document.getElementById('verifyOwnerPinInput').value || '').trim();
-          const savedPin = (appState.access && appState.access.ownerPin) || '1234';
-          if (entered === savedPin) {
-            activeRole = 'owner';
-            saveActiveRole(activeRole);
-            applyRolePermissions();
-            modal.classList.remove('open');
-            showToast('Unlocked Owner Mode');
-          } else {
-            showToast('Wrong Owner PIN');
+        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('modalSaveUserBtn').onclick = () => {
+          const nextId = (document.getElementById('editUserIdInput').value || '').trim();
+          const nextName = (document.getElementById('editUsernameInput').value || '').trim();
+          const nextPass = (document.getElementById('editUserPassInput').value || '').trim();
+          if (!nextId || !nextName || !nextPass) {
+            showToast('সব তথ্য সঠিকভাবে দিন');
+            return;
           }
+
+          const duplicate = appState.users.some(u => u !== target && u.userId.toLowerCase() === nextId.toLowerCase());
+          if (duplicate) {
+            showToast('এই User ID ইতিমধ্যে ব্যবহৃত হয়েছে');
+            return;
+          }
+
+          const oldId = target.userId;
+          if (target.role === 'owner' && appState.workspacesByOwnerId[oldId] && nextId !== oldId) {
+            appState.workspacesByOwnerId[nextId] = appState.workspacesByOwnerId[oldId];
+            delete appState.workspacesByOwnerId[oldId];
+          }
+          appState.users.forEach(u => {
+            if (u.ownerId === oldId) u.ownerId = nextId;
+          });
+
+          const wasCurrent = activeUserId === oldId;
+          const wasImpersonator = impersonatorAdminId === oldId;
+          target.userId = nextId;
+          target.username = nextName;
+          target.password = nextPass;
+          if (wasCurrent) setSessionUser(nextId, impersonatorAdminId);
+          if (wasImpersonator) setSessionUser(activeUserId, nextId);
+
+          saveState(appState);
+          modal.classList.remove('open');
+          syncAuthAndShellVisibility();
+          renderOwnerSubUsersUI();
+          renderAdminPanel();
+          showToast('User ID ও Password আপডেট হয়েছে');
         };
       }
 
+      /* Settings Form Population */
       function renderCompanyManager() {
+        const ws = getActiveWorkspace();
         const listEl = document.getElementById('companyManageList');
         if (!listEl) return;
 
-        listEl.innerHTML = appState.brands.map((comp, idx) => {
+        listEl.innerHTML = ws.brands.map((comp, idx) => {
           const isOthers = comp.toLowerCase() === 'others';
           return `
             <div class="company-row">
@@ -1633,7 +2506,7 @@ if ("serviceWorker" in navigator) {
         listEl.querySelectorAll('[data-edit-comp]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = parseInt(btn.getAttribute('data-edit-comp'), 10);
-            const oldName = appState.brands[idx];
+            const oldName = ws.brands[idx];
             if (!oldName) return;
             openEditCompanyModal(idx, oldName);
           });
@@ -1642,10 +2515,10 @@ if ("serviceWorker" in navigator) {
         listEl.querySelectorAll('[data-del-comp]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = parseInt(btn.getAttribute('data-del-comp'), 10);
-            const target = appState.brands[idx];
+            const target = ws.brands[idx];
             if (!target || target.toLowerCase() === 'others') return;
-            appState.brands.splice(idx, 1);
-            appState.brands = sanitizeCompanies(appState.brands);
+            ws.brands.splice(idx, 1);
+            ws.brands = sanitizeCompanies(ws.brands);
             saveState(appState);
             renderCompanyManager();
             showToast(`Removed "${target}"`);
@@ -1654,6 +2527,7 @@ if ("serviceWorker" in navigator) {
       }
 
       function openEditCompanyModal(idx, oldName) {
+        const ws = getActiveWorkspace();
         const modal = document.getElementById('actionModal');
         const titleEl = document.getElementById('actionModalTitle');
         const bodyEl = document.getElementById('actionModalBody');
@@ -1676,8 +2550,8 @@ if ("serviceWorker" in navigator) {
           const nextName = (document.getElementById('editCompanyInput').value || '').trim();
           if (!nextName) { showToast('Enter a company name'); return; }
 
-          Object.keys(appState.stock).forEach(k => {
-            const bObj = appState.stock[k];
+          Object.keys(ws.stock).forEach(k => {
+            const bObj = ws.stock[k];
             if (bObj && Object.prototype.hasOwnProperty.call(bObj, oldName)) {
               const prevQty = Number(bObj[oldName]) || 0;
               delete bObj[oldName];
@@ -1685,8 +2559,8 @@ if ("serviceWorker" in navigator) {
             }
           });
 
-          appState.brands[idx] = nextName;
-          appState.brands = sanitizeCompanies(appState.brands);
+          ws.brands[idx] = nextName;
+          ws.brands = sanitizeCompanies(ws.brands);
           saveState(appState);
           modal.classList.remove('open');
           renderCompanyManager();
@@ -1695,57 +2569,22 @@ if ("serviceWorker" in navigator) {
         };
       }
 
-      function setupPwaManifestAndIcon() {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="62" cy="104" r="34" fill="none" stroke="#38bdf8" stroke-width="10"/><circle cx="130" cy="104" r="34" fill="none" stroke="#facc15" stroke-width="10"/><line x1="94" y1="96" x2="98" y2="96" stroke="#ffffff" stroke-width="8"/></svg>`;
-        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
-        const activeIcon = (appState.profile && appState.profile.logoDataUrl) ? appState.profile.logoDataUrl : iconDataUrl;
-
-        const appleLink = document.getElementById('appleTouchIconLink');
-        if (appleLink) appleLink.href = activeIcon;
-
-        const manifestObj = {
-          name: (appState.profile && appState.profile.shopName) || 'Lens Stock',
-          short_name: 'Lens Stock',
-          start_url: './',
-          display: 'standalone',
-          background_color: '#f1f5f9',
-          theme_color: '#0f172a',
-          icons: [{ src: activeIcon, sizes: '192x192', type: 'image/png', purpose: 'any' }]
-        };
-
-        const manifestLink = document.getElementById('pwaManifestLink');
-        if (manifestLink) {
-          manifestLink.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifestObj))}`;
-        }
-      }
-
-      function renderShopHeader() {
-        const p = appState.profile || {};
-        const nameText = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens';
-        document.getElementById('topShopName').textContent = nameText;
-
-        const logoHtml = p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" />` : DEFAULT_LOGO_SVG;
-        document.getElementById('topShopLogo').innerHTML = logoHtml;
-        const sPrev = document.getElementById('settingsLogoPreview');
-        if (sPrev) sPrev.innerHTML = logoHtml;
-        setupPwaManifestAndIcon();
-      }
-
       function populateSettingsForms() {
+        renderOwnerSubUsersUI();
         renderCompanyManager();
 
-        const p = appState.profile || {};
+        const ws = getActiveWorkspace();
+        const p = ws.profile || {};
         document.getElementById('profShopName').value = p.shopName || '';
         document.getElementById('profAddress').value = p.address || '';
         document.getElementById('profOwnerName').value = p.ownerName || '';
         document.getElementById('profWhatsappId').value = p.whatsappId || '';
 
-        const acc = appState.access || buildDefaultState().access;
-        document.getElementById('ownerPinInput').value = acc.ownerPin || '1234';
-        document.getElementById('permStock').checked = !!(acc.manager && acc.manager.stock);
-        document.getElementById('permSale').checked = !!(acc.manager && acc.manager.sale);
-        document.getElementById('permLow').checked = !!(acc.manager && acc.manager.low);
-        document.getElementById('permSettings').checked = !!(acc.manager && acc.manager.settings);
+        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: false };
+        document.getElementById('permStock').checked = !!perms.stock;
+        document.getElementById('permSale').checked = !!perms.sale;
+        document.getElementById('permLow').checked = !!perms.low;
+        document.getElementById('permSettings').checked = !!perms.settings;
 
         const syncCfg = appState.cloudSync || {};
         document.getElementById('cloudDbUrlInput').value = syncCfg.dbUrl || '';
@@ -1753,7 +2592,7 @@ if ("serviceWorker" in navigator) {
 
         const fieldsEl = document.getElementById('rateSettingsFields');
         fieldsEl.innerHTML = CATEGORIES.map(c => {
-          const pr = normalizeCategoryRates(c.id, appState.pricing[c.id]);
+          const pr = normalizeCategoryRates(c.id, ws.pricing[c.id]);
           return `
             <div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#ffffff;">
               <div style="font-size:14.5px;font-weight:900;color:${c.color};margin-bottom:4px;">${c.label} (${c.short})</div>
@@ -1798,12 +2637,14 @@ if ("serviceWorker" in navigator) {
         }).join('');
       }
 
+      /* Catalog & Workspace Stock/Sale Logic */
       function buildCatalog() {
+        const ws = getActiveWorkspace();
         const groups = [];
         const allItems = [];
 
         function appendExtras(groupId, list) {
-          const extras = (appState.customPowersByGroup && appState.customPowersByGroup[groupId]) || [];
+          const extras = (ws.customPowersByGroup && ws.customPowersByGroup[groupId]) || [];
           extras.forEach(ex => {
             if (ex && ex.power && !list.some(p => p.power === ex.power)) {
               list.push({ power: ex.power, dividerAfter: !!ex.dividerAfter, isCustom: true });
@@ -1876,20 +2717,23 @@ if ("serviceWorker" in navigator) {
       function stockKey(catId, groupId, power) { return `${catId}|${groupId}|${power}`; }
 
       function getVariantPrices(catId, groupId) {
-        const pr = normalizeCategoryRates(catId, appState.pricing && appState.pricing[catId]);
+        const ws = getActiveWorkspace();
+        const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]);
         if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell };
         if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell };
         return { buy: pr.baseBuy, sell: pr.baseSell };
       }
 
       function getCellTotal(catId, groupId, power) {
-        const entry = appState.stock[stockKey(catId, groupId, power)];
+        const ws = getActiveWorkspace();
+        const entry = ws.stock[stockKey(catId, groupId, power)];
         if (!entry) return 0;
         return Object.values(entry).reduce((sum, n) => sum + (Number(n) || 0), 0);
       }
 
       function getCompanyCellStock(catId, groupId, power, companyName) {
-        const entry = appState.stock[stockKey(catId, groupId, power)];
+        const ws = getActiveWorkspace();
+        const entry = ws.stock[stockKey(catId, groupId, power)];
         if (!entry) return 0;
         const found = findCompanyKeyCaseInsensitive(entry, companyName);
         return found ? (Number(entry[found]) || 0) : 0;
@@ -1904,14 +2748,15 @@ if ("serviceWorker" in navigator) {
       }
 
       function getCategorySummary(catId) {
+        const ws = getActiveWorkspace();
         let pairs = 0;
         let value = 0;
-        Object.keys(appState.stock).forEach(k => {
+        Object.keys(ws.stock).forEach(k => {
           if (k.startsWith(catId + '|')) {
             const parts = k.split('|');
             const grpId = parts[1] || 'minus_sph';
             const unitBuyRate = getVariantPrices(catId, grpId).buy;
-            Object.values(appState.stock[k]).forEach(v => {
+            Object.values(ws.stock[k]).forEach(v => {
               const qty = Number(v) || 0;
               pairs += qty;
               value += qty * unitBuyRate;
@@ -1922,13 +2767,14 @@ if ("serviceWorker" in navigator) {
       }
 
       function computeProfitStats() {
+        const ws = getActiveWorkspace();
         const now = new Date();
         const curYear = now.getFullYear();
         const curMonth = now.getMonth();
         let lifetime = 0;
         let monthly = 0;
 
-        (appState.sales || []).forEach(s => {
+        (ws.sales || []).forEach(s => {
           const qty = Number(s.qty) || 0;
           let unitProfit = Number(s.unitProfit);
           if (isNaN(unitProfit)) {
@@ -1960,16 +2806,18 @@ if ("serviceWorker" in navigator) {
       }
 
       function addStockPairs(catId, groupId, power, companyName, qty) {
+        const ws = getActiveWorkspace();
         const k = stockKey(catId, groupId, power);
-        if (!appState.stock[k]) appState.stock[k] = {};
+        if (!ws.stock[k]) ws.stock[k] = {};
         const cName = companyName || getDefaultCompanyName();
-        appState.stock[k][cName] = Math.round(((Number(appState.stock[k][cName]) || 0) + qty) * 1000) / 1000;
+        ws.stock[k][cName] = Math.round(((Number(ws.stock[k][cName]) || 0) + qty) * 1000) / 1000;
         saveState(appState);
       }
 
       function adjustStockPairsDirect(catId, groupId, power, companyName, deltaQty) {
+        const ws = getActiveWorkspace();
         const k = stockKey(catId, groupId, power);
-        const brandsObj = appState.stock[k] || {};
+        const brandsObj = ws.stock[k] || {};
         const targetComp = companyName || getDefaultCompanyName();
         const actualKey = findCompanyKeyCaseInsensitive(brandsObj, targetComp) || targetComp;
         const currentCompQty = Number(brandsObj[actualKey]) || 0;
@@ -1987,9 +2835,9 @@ if ("serviceWorker" in navigator) {
         }
 
         if (Object.keys(brandsObj).length === 0) {
-          delete appState.stock[k];
+          delete ws.stock[k];
         } else {
-          appState.stock[k] = brandsObj;
+          ws.stock[k] = brandsObj;
         }
 
         saveState(appState);
@@ -1997,8 +2845,9 @@ if ("serviceWorker" in navigator) {
       }
 
       function setCompanyExactStock(catId, groupId, power, companyName, exactQty) {
+        const ws = getActiveWorkspace();
         const k = stockKey(catId, groupId, power);
-        const brandsObj = appState.stock[k] || {};
+        const brandsObj = ws.stock[k] || {};
         const targetComp = companyName || getDefaultCompanyName();
         const actualKey = findCompanyKeyCaseInsensitive(brandsObj, targetComp) || targetComp;
         const cleanQty = Math.max(0, Math.round((Number(exactQty) || 0) * 1000) / 1000);
@@ -2010,9 +2859,9 @@ if ("serviceWorker" in navigator) {
         }
 
         if (Object.keys(brandsObj).length === 0) {
-          delete appState.stock[k];
+          delete ws.stock[k];
         } else {
-          appState.stock[k] = brandsObj;
+          ws.stock[k] = brandsObj;
         }
 
         saveState(appState);
@@ -2025,8 +2874,9 @@ if ("serviceWorker" in navigator) {
       }
 
       function deductStockPairs(catId, groupId, power, selectedCompany, qty) {
+        const ws = getActiveWorkspace();
         const k = stockKey(catId, groupId, power);
-        const brandsObj = appState.stock[k];
+        const brandsObj = ws.stock[k];
         if (!brandsObj) return null;
 
         const totalAvail = Object.values(brandsObj).reduce((s, n) => s + (Number(n) || 0), 0);
@@ -2066,33 +2916,33 @@ if ("serviceWorker" in navigator) {
 
         if (remaining > 1e-9) return null;
 
-        if (Object.keys(brandsObj).length === 0) delete appState.stock[k];
+        if (Object.keys(brandsObj).length === 0) delete ws.stock[k];
         saveState(appState);
         return deductedFrom;
       }
 
-      /* Reverse / Undo a mistaken Sale entry */
       function reverseSaleEntry(saleId) {
-        const idx = (appState.sales || []).findIndex(s => s.id === saleId);
+        const ws = getActiveWorkspace();
+        const idx = (ws.sales || []).findIndex(s => s.id === saleId);
         if (idx === -1) return false;
-        const saleObj = appState.sales[idx];
+        const saleObj = ws.sales[idx];
 
         const k = stockKey(saleObj.catId, saleObj.groupId, saleObj.power);
-        if (!appState.stock[k]) appState.stock[k] = {};
+        if (!ws.stock[k]) ws.stock[k] = {};
 
         if (Array.isArray(saleObj.deductedFrom) && saleObj.deductedFrom.length > 0) {
           saleObj.deductedFrom.forEach(item => {
             const bName = item.brand || getDefaultCompanyName();
             const restoreQty = Number(item.qty) || 0;
-            appState.stock[k][bName] = Math.round(((Number(appState.stock[k][bName]) || 0) + restoreQty) * 1000) / 1000;
+            ws.stock[k][bName] = Math.round(((Number(ws.stock[k][bName]) || 0) + restoreQty) * 1000) / 1000;
           });
         } else {
           const defComp = getDefaultCompanyName();
           const restoreQty = Number(saleObj.qty) || 0;
-          appState.stock[k][defComp] = Math.round(((Number(appState.stock[k][defComp]) || 0) + restoreQty) * 1000) / 1000;
+          ws.stock[k][defComp] = Math.round(((Number(ws.stock[k][defComp]) || 0) + restoreQty) * 1000) / 1000;
         }
 
-        appState.sales.splice(idx, 1);
+        ws.sales.splice(idx, 1);
         saveState(appState);
         refreshAllViews();
         const cat = getCategory(saleObj.catId);
@@ -2101,11 +2951,12 @@ if ("serviceWorker" in navigator) {
       }
 
       function renderRecentSales() {
+        const ws = getActiveWorkspace();
         const listEl = document.getElementById('recentSalesList');
         const countEl = document.getElementById('recentSalesCount');
         if (!listEl) return;
 
-        const sales = appState.sales || [];
+        const sales = ws.sales || [];
         if (countEl) countEl.textContent = `${sales.length} টি`;
 
         if (sales.length === 0) {
@@ -2122,6 +2973,7 @@ if ("serviceWorker" in navigator) {
           const compLabel = Array.isArray(s.deductedFrom) && s.deductedFrom.length > 0
             ? s.deductedFrom.map(d => `${d.brand}: ${d.qty}`).join(', ')
             : getDefaultCompanyName();
+          const actorText = s.byUser ? ` &bull; ${s.byUser}` : '';
           const timeStr = s.timestamp
             ? new Date(Number(s.timestamp)).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
             : '';
@@ -2133,7 +2985,7 @@ if ("serviceWorker" in navigator) {
                   ${cat.short} &bull; ${s.power} &mdash; <span>${qty} pr</span>
                 </div>
                 <div class="sale-sub" style="font-size:12.5px;">
-                  ${compLabel} &bull; লাভ: <strong>৳${totalProfit}</strong> ${timeStr ? `&bull; ${timeStr}` : ''}
+                  ${compLabel} &bull; লাভ: <strong>৳${totalProfit}</strong>${actorText}${timeStr ? ` &bull; ${timeStr}` : ''}
                 </div>
               </div>
               <button type="button" class="btn btn-danger btn-sm" data-undo-sale-id="${s.id}" style="flex-shrink:0;">
@@ -2153,6 +3005,7 @@ if ("serviceWorker" in navigator) {
 
       function renderMarquee() {
         const track = document.getElementById('summaryMarquee');
+        if (!track) return;
         let grandPairs = 0;
         let grandVal = 0;
         let html = '';
@@ -2183,6 +3036,7 @@ if ("serviceWorker" in navigator) {
 
       function setupMarqueeInteraction() {
         const track = document.getElementById('summaryMarquee');
+        if (!track) return;
         let isDragging = false;
         let startX = 0;
         let startScroll = 0;
@@ -2236,47 +3090,35 @@ if ("serviceWorker" in navigator) {
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
       }
 
       function updateBackupStatusUI() {
-        const intervalHours = Number(backupMeta.intervalHours) || 24;
-        const topSel = document.getElementById('topBackupInterval');
-        const setSel = document.getElementById('settingsBackupInterval');
-        if (topSel) topSel.value = String(intervalHours);
-        if (setSel) setSel.value = String(intervalHours);
-
         const dueLabel = document.getElementById('backupDueLabel');
         const summaryEl = document.getElementById('settingsBackupSummary');
+        const lastAt = Number(appState.lastAutoBackupAt) || 0;
+        const count = (appState.autoBackups || []).length;
 
-        if (!backupMeta.lastBackupAt) {
-          dueLabel.textContent = `Due (${intervalHours}h)`;
-          dueLabel.classList.add('due');
-          if (summaryEl) summaryEl.textContent = `Last backup: Never (${intervalHours}h cycle)`;
+        if (!lastAt) {
+          if (dueLabel) dueLabel.textContent = '24h Auto Ready';
+          if (summaryEl) summaryEl.textContent = `Auto Backup Snapshots: ${count} টি`;
           return;
         }
 
-        const elapsedMs = Date.now() - Number(backupMeta.lastBackupAt);
-        const intervalMs = intervalHours * 60 * 60 * 1000;
-        const dateLabel = new Date(backupMeta.lastBackupAt).toLocaleString([], {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-
-        if (elapsedMs >= intervalMs) {
-          dueLabel.textContent = `Due now (${intervalHours}h)`;
-          dueLabel.classList.add('due');
-        } else {
-          dueLabel.textContent = `OK (${intervalHours}h)`;
-          dueLabel.classList.remove('due');
+        const nextAt = lastAt + AUTO_BACKUP_INTERVAL_MS;
+        const hoursLeft = Math.max(0, Math.ceil((nextAt - Date.now()) / (60 * 60 * 1000)));
+        if (dueLabel) dueLabel.textContent = `Next Auto: ~${hoursLeft}h`;
+        if (summaryEl) {
+          const dt = new Date(lastAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          summaryEl.textContent = `Last 24h Auto Backup: ${dt} (Total: ${count} snapshots)`;
         }
-        if (summaryEl) summaryEl.textContent = `Last backup: ${dateLabel} (${intervalHours}h cycle)`;
       }
 
       function exportBackupFile() {
         const payload = {
-          app: 'optical_lens_stock_sale_low_settings',
+          app: 'optical_lens_owner_workspaces_v2',
           exportedAt: new Date().toISOString(),
-          data: appState
+          data: createDataSnapshotPayload()
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2285,10 +3127,6 @@ if ("serviceWorker" in navigator) {
         a.download = `lens_backup_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-
-        backupMeta.lastBackupAt = Date.now();
-        saveBackupMeta(backupMeta);
-        updateBackupStatusUI();
         showToast('Backup file downloaded');
       }
 
@@ -2299,30 +3137,8 @@ if ("serviceWorker" in navigator) {
           try {
             const parsed = JSON.parse(ev.target.result);
             const candidate = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
-            if (candidate && typeof candidate === 'object' && candidate.stock && typeof candidate.stock === 'object') {
-              const mergedPricing = {};
-              CATEGORIES.forEach(c => {
-                mergedPricing[c.id] = normalizeCategoryRates(c.id, candidate.pricing && candidate.pricing[c.id]);
-              });
-              appState = {
-                ...buildDefaultState(),
-                ...candidate,
-                pricing: mergedPricing,
-                profile: { ...buildDefaultState().profile, ...(candidate.profile || {}) },
-                access: { ...buildDefaultState().access, ...(candidate.access || {}) },
-                cloudSync: { ...appState.cloudSync, ...(candidate.cloudSync || {}) },
-                stock: candidate.stock || {},
-                sales: Array.isArray(candidate.sales) ? candidate.sales : [],
-                vanishedLowStockKeys: Array.isArray(candidate.vanishedLowStockKeys) ? candidate.vanishedLowStockKeys : [],
-                customPowersByGroup: candidate.customPowersByGroup || {},
-                brands: sanitizeCompanies(candidate.brands)
-              };
-              saveState(appState);
-              rebuildCatalog();
-              renderShopHeader();
+            if (candidate && typeof candidate === 'object' && applySnapshotToAppState(candidate)) {
               populateSettingsForms();
-              applyRolePermissions();
-              refreshAllViews();
               showToast('Backup restored successfully');
             } else {
               showToast('Invalid backup file');
@@ -2332,15 +3148,6 @@ if ("serviceWorker" in navigator) {
           }
         };
         reader.readAsText(file);
-      }
-
-      function switchMainView(viewName) {
-        if (!canAccessTab(viewName)) {
-          showToast('Access locked by Owner');
-          return;
-        }
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
-        document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
       }
 
       function renderJumpPills(containerId, scrollBoxId) {
@@ -2391,6 +3198,7 @@ if ("serviceWorker" in navigator) {
 
       function renderMatrixTable(tableId, filterText, mode) {
         const table = document.getElementById(tableId);
+        if (!table) return;
         const q = (filterText || '').trim().toLowerCase();
 
         let theadHtml = `<thead><tr><th>Power</th>`;
@@ -2449,12 +3257,8 @@ if ("serviceWorker" in navigator) {
         ).join('');
         box.style.display = 'none';
 
-        inp.addEventListener('click', () => {
-          box.style.display = 'flex';
-        });
-        inp.addEventListener('focus', () => {
-          box.style.display = 'flex';
-        });
+        inp.addEventListener('click', () => { box.style.display = 'flex'; });
+        inp.addEventListener('focus', () => { box.style.display = 'flex'; });
 
         box.querySelectorAll('.qty-chip-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2469,6 +3273,7 @@ if ("serviceWorker" in navigator) {
 
       function openExpandPowerModal(groupId) {
         if (!canAccessTab('stock')) { showToast('Stock access disabled'); return; }
+        const ws = getActiveWorkspace();
         const grp = CATALOG.groups.find(g => g.id === groupId);
         if (!grp) return;
         const modal = document.getElementById('actionModal');
@@ -2476,7 +3281,7 @@ if ("serviceWorker" in navigator) {
         const bodyEl = document.getElementById('actionModalBody');
         const suggested = suggestNextPowerForGroup(grp);
         const defComp = getDefaultCompanyName();
-        const brandOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+        const brandOpts = ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
         const catOpts = CATEGORIES.map(c => `<option value="${c.id}">${c.label} (${c.short})</option>`).join('');
 
         titleEl.textContent = `Add Power to ${grp.title}`;
@@ -2512,9 +3317,9 @@ if ("serviceWorker" in navigator) {
         document.getElementById('modalSavePowerBtn').onclick = () => {
           const pwrStr = (document.getElementById('newPowerLabelInput').value || '').trim();
           if (!pwrStr) { showToast('Enter a power value.'); return; }
-          if (!appState.customPowersByGroup[groupId]) appState.customPowersByGroup[groupId] = [];
-          if (!appState.customPowersByGroup[groupId].some(x => x.power === pwrStr)) {
-            appState.customPowersByGroup[groupId].push({ power: pwrStr, dividerAfter: true });
+          if (!ws.customPowersByGroup[groupId]) ws.customPowersByGroup[groupId] = [];
+          if (!ws.customPowersByGroup[groupId].some(x => x.power === pwrStr)) {
+            ws.customPowersByGroup[groupId].push({ power: pwrStr, dividerAfter: true });
           }
 
           const catId = document.getElementById('newPowerCatSelect').value;
@@ -2534,6 +3339,9 @@ if ("serviceWorker" in navigator) {
         if (mode === 'entry' && !canAccessTab('stock')) { showToast('Stock access disabled'); return; }
         if (mode === 'sale' && !canAccessTab('sale')) { showToast('Sale access disabled'); return; }
 
+        const ws = getActiveWorkspace();
+        const curUser = getCurrentUser();
+        const actorId = curUser ? curUser.userId : 'user';
         const modal = document.getElementById('actionModal');
         const titleEl = document.getElementById('actionModalTitle');
         const bodyEl = document.getElementById('actionModalBody');
@@ -2544,12 +3352,12 @@ if ("serviceWorker" in navigator) {
         if (mode === 'entry') {
           let stockOp = 'add';
           titleEl.textContent = 'Stock — Add / Subtract / Fix';
-          const entryObj = appState.stock[stockKey(catId, groupId, power)] || {};
+          const entryObj = ws.stock[stockKey(catId, groupId, power)] || {};
           const brandBreakdown = Object.entries(entryObj)
             .filter(([, n]) => (Number(n) || 0) > 0)
             .map(([b, n]) => `${b}: ${n}`)
             .join(', ');
-          const brandOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+          const brandOpts = ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
 
           bodyEl.innerHTML = `
             <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">
@@ -2672,7 +3480,7 @@ if ("serviceWorker" in navigator) {
             }
           };
         } else {
-          const matchingSales = (appState.sales || []).filter(
+          const matchingSales = (ws.sales || []).filter(
             s => s.catId === catId && s.groupId === groupId && s.power === power
           );
 
@@ -2682,10 +3490,10 @@ if ("serviceWorker" in navigator) {
           }
 
           titleEl.textContent = 'Sale / Reverse';
-          const entryObj = appState.stock[stockKey(catId, groupId, power)] || {};
+          const entryObj = ws.stock[stockKey(catId, groupId, power)] || {};
           const brandBreakdown = Object.entries(entryObj).map(([b, n]) => `${b}: ${n}`).join(', ');
           const prices = getVariantPrices(catId, groupId);
-          const saleCompOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+          const saleCompOpts = ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
 
           const pastSalesHtml = matchingSales.length > 0 ? `
             <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;">
@@ -2754,9 +3562,10 @@ if ("serviceWorker" in navigator) {
                 return;
               }
               const unitProfit = prices.sell - prices.buy;
-              appState.sales.unshift({
+              ws.sales.unshift({
                 id: 'S' + Date.now(),
                 timestamp: Date.now(),
+                byUser: actorId,
                 catId, groupId, power, qty,
                 amount: Math.round(qty * prices.sell * 100) / 100,
                 unitProfit,
@@ -2786,6 +3595,7 @@ if ("serviceWorker" in navigator) {
       let activeLowStockRestockKey = null;
 
       function getCurrentLowStockEntries() {
+        const ws = getActiveWorkspace();
         const includeZero = document.getElementById('includeZeroToggle').checked;
         const lowItems = [];
         CATALOG.allItems.forEach(item => {
@@ -2793,7 +3603,7 @@ if ("serviceWorker" in navigator) {
             const cnt = getCellTotal(c.id, item.groupId, item.power);
             if ((cnt > 0 && cnt < 3) || (includeZero && cnt === 0)) {
               const key = `${c.id}|${item.groupId}|${item.power}`;
-              const vanished = appState.vanishedLowStockKeys.includes(key);
+              const vanished = ws.vanishedLowStockKeys.includes(key);
               lowItems.push({ cat: c, item, count: cnt, key, vanished });
             }
           });
@@ -2802,7 +3612,9 @@ if ("serviceWorker" in navigator) {
       }
 
       function renderLowStock() {
+        const ws = getActiveWorkspace();
         const listEl = document.getElementById('lowStockList');
+        if (!listEl) return;
         const lowItems = getCurrentLowStockEntries();
         const activeAlertCount = lowItems.filter(x => x.count > 0 && x.count < 3 && !x.vanished).length;
         document.getElementById('lowStockNavBadge').textContent = activeAlertCount;
@@ -2896,9 +3708,9 @@ if ("serviceWorker" in navigator) {
         listEl.querySelectorAll('.low-stock-row').forEach(row => {
           row.addEventListener('click', () => {
             const vKey = row.getAttribute('data-vanish-key');
-            const idx = appState.vanishedLowStockKeys.indexOf(vKey);
-            if (idx >= 0) appState.vanishedLowStockKeys.splice(idx, 1);
-            else appState.vanishedLowStockKeys.push(vKey);
+            const idx = ws.vanishedLowStockKeys.indexOf(vKey);
+            if (idx >= 0) ws.vanishedLowStockKeys.splice(idx, 1);
+            else ws.vanishedLowStockKeys.push(vKey);
             saveState(appState);
             renderLowStock();
           });
@@ -2906,7 +3718,8 @@ if ("serviceWorker" in navigator) {
       }
 
       function buildLowStockReportLines() {
-        const p = appState.profile || {};
+        const ws = getActiveWorkspace();
+        const p = ws.profile || {};
         const shopTitle = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens';
         const visibleItems = getCurrentLowStockEntries().filter(x => !x.vanished);
         const lines = [
@@ -2957,6 +3770,7 @@ if ("serviceWorker" in navigator) {
       }
 
       function sendLowStockPdfViaWhatsapp() {
+        const ws = getActiveWorkspace();
         const pdfUrl = generateLowStockPdfBlobUrl();
         const a = document.createElement('a');
         a.href = pdfUrl;
@@ -2965,7 +3779,7 @@ if ("serviceWorker" in navigator) {
         setTimeout(() => URL.revokeObjectURL(pdfUrl), 4000);
 
         const report = buildLowStockReportLines();
-        const rawWa = ((appState.profile && appState.profile.whatsappId) || '').trim();
+        const rawWa = ((ws.profile && ws.profile.whatsappId) || '').trim();
         const digitsOnly = rawWa.replace(/[^0-9]/g, '');
         const encodedText = encodeURIComponent(report.text);
 
@@ -2981,6 +3795,55 @@ if ("serviceWorker" in navigator) {
         showToast('PDF ready — attach from Downloads on WhatsApp');
       }
 
+      function bindPasswordEyeToggles(rootEl) {
+        const scope = rootEl || document;
+        scope.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+          if (btn.dataset.eyeBound === '1') return;
+          btn.dataset.eyeBound = '1';
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-toggle-pass');
+            const inputEl = document.getElementById(targetId);
+            if (!inputEl) return;
+            const isPass = inputEl.type === 'password';
+            inputEl.type = isPass ? 'text' : 'password';
+            btn.textContent = isPass ? '🙈' : '👁';
+          });
+        });
+      }
+
+      function showAuthPanel(mode) {
+        const tabs = document.getElementById('authModeTabs');
+        const tabLogin = document.getElementById('tabLoginBtn');
+        const tabReg = document.getElementById('tabRegisterBtn');
+        const loginForm = document.getElementById('loginForm');
+        const regForm = document.getElementById('registerRequestForm');
+        const forgotPanel = document.getElementById('forgotPasswordPanel');
+
+        if (mode === 'forgot') {
+          tabs.classList.add('hidden');
+          loginForm.classList.add('hidden');
+          regForm.classList.add('hidden');
+          forgotPanel.classList.remove('hidden');
+          document.getElementById('forgotStep1SendOtp').classList.remove('hidden');
+          document.getElementById('forgotStep2VerifyOtp').classList.add('hidden');
+          return;
+        }
+
+        tabs.classList.remove('hidden');
+        forgotPanel.classList.add('hidden');
+        if (mode === 'register') {
+          tabReg.classList.add('active');
+          tabLogin.classList.remove('active');
+          regForm.classList.remove('hidden');
+          loginForm.classList.add('hidden');
+        } else {
+          tabLogin.classList.add('active');
+          tabReg.classList.remove('active');
+          loginForm.classList.remove('hidden');
+          regForm.classList.add('hidden');
+        }
+      }
+
       function refreshAllViews() {
         renderMarquee();
         renderProfitHeader();
@@ -2989,17 +3852,256 @@ if ("serviceWorker" in navigator) {
         renderRecentSales();
         renderLowStock();
         updateBackupStatusUI();
+        if (isCurrentUserAdmin()) renderAdminPanel();
       }
 
       function initApp() {
-        renderShopHeader();
+        checkAndRunScheduled24hBackup();
+        syncAuthAndShellVisibility();
         populateSettingsForms();
-        applyRolePermissions();
         setupMarqueeInteraction();
+        bindPasswordEyeToggles(document);
         renderJumpPills('entryJumpPills', 'entryMatrixScroll');
         renderJumpPills('saleJumpPills', 'saleMatrixScroll');
 
-        document.getElementById('roleSwitchBtn').addEventListener('click', openRoleSwitchModal);
+        /* Auth Tabs & Forgot Password Flow */
+        document.getElementById('tabLoginBtn').addEventListener('click', () => showAuthPanel('login'));
+        document.getElementById('tabRegisterBtn').addEventListener('click', () => showAuthPanel('register'));
+        document.getElementById('openForgotPasswordBtn').addEventListener('click', () => showAuthPanel('forgot'));
+        document.getElementById('backToLoginFromForgotBtn').addEventListener('click', () => showAuthPanel('login'));
+
+        function triggerEmailOtpChallenge() {
+          const emailVal = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase();
+          if (!emailVal) {
+            showToast('রেজিস্টার্ড Email লিখুন');
+            return;
+          }
+          const matchedUser = (appState.users || []).find(
+            u => (u.email || '').trim().toLowerCase() === emailVal && (u.role === 'owner' || u.role === 'admin')
+          );
+          if (!matchedUser) {
+            showToast('এই Email দিয়ে কোনো Owner অ্যাকাউন্ট পাওয়া যায়নি');
+            return;
+          }
+
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          pendingOtpChallenge = {
+            email: emailVal,
+            userId: matchedUser.userId,
+            code,
+            expiresAt: Date.now() + 10 * 60 * 1000
+          };
+
+          document.getElementById('forgotStep1SendOtp').classList.add('hidden');
+          document.getElementById('forgotStep2VerifyOtp').classList.remove('hidden');
+          document.getElementById('otpDemoNotice').innerHTML =
+            `<strong>${matchedUser.email}</strong> ইমেইলে OTP পাঠানো হয়েছে।<br/>Verification OTP: <strong style="font-size:15px;letter-spacing:1px;">${code}</strong>`;
+          showToast('6-digit OTP তৈরি হয়েছে');
+        }
+
+        document.getElementById('sendOtpBtn').addEventListener('click', triggerEmailOtpChallenge);
+        document.getElementById('resendOtpBtn').addEventListener('click', triggerEmailOtpChallenge);
+
+        document.getElementById('verifyOtpAndResetBtn').addEventListener('click', () => {
+          const enteredOtp = (document.getElementById('otpCodeInput').value || '').trim();
+          const newPass = (document.getElementById('newResetPasswordInput').value || '').trim();
+
+          if (!pendingOtpChallenge || Date.now() > pendingOtpChallenge.expiresAt) {
+            showToast('OTP মেয়াদোত্তীর্ণ হয়েছে, আবার OTP পাঠান');
+            return;
+          }
+          if (!enteredOtp || enteredOtp !== pendingOtpChallenge.code) {
+            showToast('ভুল OTP কোড দিয়েছেন');
+            return;
+          }
+          if (!newPass || newPass.length < 4) {
+            showToast('কমপক্ষে ৪ অক্ষরের নতুন পাসওয়ার্ড দিন');
+            return;
+          }
+
+          const targetUser = (appState.users || []).find(u => u.userId === pendingOtpChallenge.userId);
+          if (!targetUser) {
+            showToast('অ্যাকাউন্ট পাওয়া যায়নি');
+            return;
+          }
+
+          targetUser.password = newPass;
+          pendingOtpChallenge = null;
+          saveState(appState);
+
+          document.getElementById('otpCodeInput').value = '';
+          document.getElementById('newResetPasswordInput').value = '';
+          document.getElementById('forgotEmailInput').value = '';
+          showAuthPanel('login');
+          showToast('OTP ভেরিফাই সফল! নতুন পাসওয়ার্ড দিয়ে Login করুন');
+        });
+
+        /* Login Form */
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase();
+          const pass = (document.getElementById('loginPasswordInput').value || '').trim();
+          const foundUser = (appState.users || []).find(u =>
+            (u.userId.toLowerCase() === ident ||
+             (u.username || '').toLowerCase() === ident ||
+             (u.email || '').toLowerCase() === ident ||
+             (u.phone || '').toLowerCase() === ident) &&
+            u.password === pass
+          );
+
+          if (!foundUser) {
+            const pendingMatch = (appState.ownerRegistrationRequests || []).find(
+              r => r.status === 'pending' &&
+                   (r.desiredUserId.toLowerCase() === ident || r.username.toLowerCase() === ident || r.email.toLowerCase() === ident)
+            );
+            if (pendingMatch) {
+              showToast('আপনার Owner Registration রিকুয়েস্ট এখনো Admin অনুমোদনের অপেক্ষায় আছে');
+              return;
+            }
+            showToast('ভুল User ID/Email/Phone অথবা Password');
+            return;
+          }
+          if (foundUser.locked) {
+            showToast('এই অ্যাকাউন্টটি Lock করা হয়েছে');
+            return;
+          }
+
+          setSessionUser(foundUser.userId, null);
+          document.getElementById('loginPasswordInput').value = '';
+          rebuildCatalog();
+          syncAuthAndShellVisibility();
+          populateSettingsForms();
+          refreshAllViews();
+          showToast(`স্বাগতম, ${foundUser.userId} (${foundUser.role})`);
+        });
+
+        /* Owner Registration sends Request to Admin (not activated until Admin accepts) */
+        document.getElementById('registerRequestForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const username = (document.getElementById('regUsernameInput').value || '').trim();
+          const email = (document.getElementById('regEmailInput').value || '').trim();
+          const phone = (document.getElementById('regPhoneInput').value || '').trim();
+          const password = (document.getElementById('regPasswordInput').value || '').trim();
+
+          if (!username || !email || !phone || !password) {
+            showToast('সবগুলো ঘর পূরণ করুন');
+            return;
+          }
+
+          const baseSlug = username.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'owner';
+          let desiredId = baseSlug;
+          let counter = 1;
+          while (
+            (appState.users || []).some(u => u.userId.toLowerCase() === desiredId.toLowerCase()) ||
+            (appState.ownerRegistrationRequests || []).some(r => r.status === 'pending' && r.desiredUserId.toLowerCase() === desiredId.toLowerCase())
+          ) {
+            desiredId = `${baseSlug}_${counter}`;
+            counter += 1;
+          }
+
+          appState.ownerRegistrationRequests.unshift({
+            id: 'OREG_' + Date.now(),
+            desiredUserId: desiredId,
+            username,
+            email,
+            phone,
+            password,
+            status: 'pending',
+            requestedAt: Date.now()
+          });
+
+          saveState(appState);
+          document.getElementById('registerRequestForm').reset();
+          showAuthPanel('login');
+          showToast('Owner Registration রিকুয়েস্ট Admin-এর কাছে পাঠানো হয়েছে');
+        });
+
+        /* Create Sub-User (Max 2 under an Owner, sharing Stock & Sale) */
+        document.getElementById('createSubUserForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const cur = getCurrentUser();
+          const ownerId = (cur && cur.role === 'owner') ? cur.userId : getActiveOwnerId();
+          if (!cur || (cur.role !== 'owner' && !isCurrentUserAdmin()) || !ownerId) {
+            showToast('শুধুমাত্র Owner বা Admin Sub-User যুক্ত করতে পারেন');
+            return;
+          }
+
+          const currentSubs = getSubUsersOfOwner(ownerId);
+          if (currentSubs.length >= MAX_SUB_USERS_PER_OWNER) {
+            showToast('একজন Owner-এর অধীনে সর্বোচ্চ ২ জন Sub-User রাখা যাবে');
+            return;
+          }
+
+          const rawId = (document.getElementById('subUserIdInput').value || '').trim();
+          const pass = (document.getElementById('subUserPassInput').value || '').trim();
+          const phone = (document.getElementById('subUserPhoneInput').value || '').trim();
+
+          if (!rawId || !pass) {
+            showToast('Sub-User ID এবং Password দিন');
+            return;
+          }
+
+          const cleanId = rawId.replace(/\s+/g, '_');
+          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) {
+            showToast('এই User ID ইতিমধ্যে আছে, অন্য ID দিন');
+            return;
+          }
+
+          appState.users.push({
+            userId: cleanId,
+            username: cleanId,
+            email: '',
+            phone,
+            password: pass,
+            role: 'subuser',
+            ownerId,
+            locked: false,
+            createdAt: Date.now()
+          });
+
+          if (!appState.workspacesByOwnerId[ownerId]) {
+            appState.workspacesByOwnerId[ownerId] = createWorkspaceData(`${ownerId} Shop`);
+          }
+
+          saveState(appState);
+          document.getElementById('subUserIdInput').value = '';
+          document.getElementById('subUserPassInput').value = '';
+          document.getElementById('subUserPhoneInput').value = '';
+          renderOwnerSubUsersUI();
+          renderAdminPanel();
+          showToast(`Sub-User "${cleanId}" যুক্ত হয়েছে (Shared Stock & Sale)`);
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          setSessionUser(null, null);
+          showAuthPanel('login');
+          syncAuthAndShellVisibility();
+          showToast('Logged out');
+        });
+
+        document.getElementById('exitImpersonateBtn').addEventListener('click', exitImpersonationToAdmin);
+
+        document.getElementById('requestRestoreBtn').addEventListener('click', () => {
+          const u = getCurrentUser();
+          if (!u) return;
+          if (isCurrentUserAdmin()) {
+            switchMainView('admin');
+            showToast('Admin Panel থেকে সরাসরি Restore করতে পারেন');
+            return;
+          }
+          appState.restoreRequests.unshift({
+            id: 'RES_' + Date.now(),
+            requestedBy: u.userId,
+            status: 'pending',
+            requestedAt: Date.now()
+          });
+          saveState(appState);
+          showToast('ব্যাকআপ রিস্টোর রিকুয়েস্ট Admin-এর কাছে পাঠানো হয়েছে');
+        });
+
+        document.getElementById('runAutoBackupNowBtn').addEventListener('click', () => {
+          runAutoBackupNow('Manual Admin Auto Snapshot', false);
+        });
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.addEventListener('click', () => switchMainView(btn.dataset.view));
@@ -3011,12 +4113,13 @@ if ("serviceWorker" in navigator) {
 
         /* Add New Company */
         document.getElementById('addCompanyBtn').addEventListener('click', () => {
+          const ws = getActiveWorkspace();
           const inp = document.getElementById('newCompanyNameInput');
           const name = (inp.value || '').trim();
           if (!name) { showToast('Enter a company name'); return; }
-          if (!appState.brands.some(b => b.toLowerCase() === name.toLowerCase())) {
-            appState.brands.push(name);
-            appState.brands = sanitizeCompanies(appState.brands);
+          if (!ws.brands.some(b => b.toLowerCase() === name.toLowerCase())) {
+            ws.brands.push(name);
+            ws.brands = sanitizeCompanies(ws.brands);
             saveState(appState);
             renderCompanyManager();
             showToast(`Added "${name}"`);
@@ -3026,26 +4129,23 @@ if ("serviceWorker" in navigator) {
           inp.value = '';
         });
 
-        /* Manager Access Control Form */
+        /* Sub-User Tab Access Form */
         document.getElementById('managerAccessForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          if (activeRole !== 'owner') {
-            showToast('Only Owner can change permissions');
+          const u = getCurrentUser();
+          if (!u || (u.role !== 'owner' && !isCurrentUserAdmin())) {
+            showToast('শুধুমাত্র Owner বা Admin এই অনুমতি বদলাতে পারেন');
             return;
           }
-          const pinVal = document.getElementById('ownerPinInput').value.trim();
-          appState.access = {
-            ownerPin: pinVal || '1234',
-            manager: {
-              stock: document.getElementById('permStock').checked,
-              sale: document.getElementById('permSale').checked,
-              low: document.getElementById('permLow').checked,
-              settings: document.getElementById('permSettings').checked
-            }
+          const ws = getActiveWorkspace();
+          ws.subUserPermissions = {
+            stock: document.getElementById('permStock').checked,
+            sale: document.getElementById('permSale').checked,
+            low: document.getElementById('permLow').checked,
+            settings: document.getElementById('permSettings').checked
           };
           saveState(appState);
-          applyRolePermissions();
-          showToast('Manager permissions & PIN saved');
+          showToast('Sub-User Tab Access সংরক্ষিত হয়েছে');
         });
 
         /* Cloud Sync Form */
@@ -3066,11 +4166,12 @@ if ("serviceWorker" in navigator) {
 
         /* Shop Profile Form */
         document.getElementById('profLogoInput').addEventListener('change', (e) => {
+          const ws = getActiveWorkspace();
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
           reader.onload = (ev) => {
-            appState.profile.logoDataUrl = ev.target.result;
+            ws.profile.logoDataUrl = ev.target.result;
             saveState(appState);
             renderShopHeader();
             showToast('Shop logo updated');
@@ -3079,7 +4180,8 @@ if ("serviceWorker" in navigator) {
         });
 
         document.getElementById('removeLogoBtn').addEventListener('click', () => {
-          appState.profile.logoDataUrl = '';
+          const ws = getActiveWorkspace();
+          ws.profile.logoDataUrl = '';
           document.getElementById('profLogoInput').value = '';
           saveState(appState);
           renderShopHeader();
@@ -3088,20 +4190,22 @@ if ("serviceWorker" in navigator) {
 
         document.getElementById('shopProfileForm').addEventListener('submit', (e) => {
           e.preventDefault();
-          appState.profile.shopName = document.getElementById('profShopName').value.trim();
-          appState.profile.address = document.getElementById('profAddress').value.trim();
-          appState.profile.ownerName = document.getElementById('profOwnerName').value.trim();
-          appState.profile.whatsappId = document.getElementById('profWhatsappId').value.trim();
+          const ws = getActiveWorkspace();
+          ws.profile.shopName = document.getElementById('profShopName').value.trim();
+          ws.profile.address = document.getElementById('profAddress').value.trim();
+          ws.profile.ownerName = document.getElementById('profOwnerName').value.trim();
+          ws.profile.whatsappId = document.getElementById('profWhatsappId').value.trim();
           saveState(appState);
           renderShopHeader();
           showToast('Shop profile & WhatsApp ID saved');
         });
 
-        /* Rates Form (Buy & Sell per variant) */
+        /* Rates Form */
         document.getElementById('rateSettingsForm').addEventListener('submit', (e) => {
           e.preventDefault();
+          const ws = getActiveWorkspace();
           CATEGORIES.forEach(c => {
-            const def = normalizeCategoryRates(c.id, appState.pricing[c.id]);
+            const def = normalizeCategoryRates(c.id, ws.pricing[c.id]);
             const bBuy = parseFloat(document.getElementById(`rate_${c.id}_base_buy`).value);
             const bSell = parseFloat(document.getElementById(`rate_${c.id}_base_sell`).value);
             const mBuy = parseFloat(document.getElementById(`rate_${c.id}_moon_buy`).value);
@@ -3109,7 +4213,7 @@ if ("serviceWorker" in navigator) {
             const pBuy = parseFloat(document.getElementById(`rate_${c.id}_prog_buy`).value);
             const pSell = parseFloat(document.getElementById(`rate_${c.id}_prog_sell`).value);
 
-            appState.pricing[c.id] = {
+            ws.pricing[c.id] = {
               baseBuy: isNaN(bBuy) ? def.baseBuy : Math.max(0, bBuy),
               baseSell: isNaN(bSell) ? def.baseSell : Math.max(0, bSell),
               moonBuy: isNaN(mBuy) ? def.moonBuy : Math.max(0, mBuy),
@@ -3126,16 +4230,6 @@ if ("serviceWorker" in navigator) {
         /* Backup & Restore Controls */
         document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile);
         document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
-
-        function onIntervalChange(val) {
-          backupMeta.intervalHours = Number(val) || 24;
-          saveBackupMeta(backupMeta);
-          updateBackupStatusUI();
-          showToast(`Backup interval: ${backupMeta.intervalHours}h`);
-        }
-
-        document.getElementById('topBackupInterval').addEventListener('change', (e) => onIntervalChange(e.target.value));
-        document.getElementById('settingsBackupInterval').addEventListener('change', (e) => onIntervalChange(e.target.value));
 
         document.getElementById('restoreBackupInput').addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
@@ -3162,7 +4256,8 @@ if ("serviceWorker" in navigator) {
         document.getElementById('includeZeroToggle').addEventListener('change', renderLowStock);
 
         document.getElementById('restoreVanishedBtn').addEventListener('click', () => {
-          appState.vanishedLowStockKeys = [];
+          const ws = getActiveWorkspace();
+          ws.vanishedLowStockKeys = [];
           saveState(appState);
           renderLowStock();
           showToast('Restored all vanished items');
@@ -3182,6 +4277,11 @@ if ("serviceWorker" in navigator) {
         document.getElementById('printLowStockBtn').addEventListener('click', () => window.print());
 
         refreshAllViews();
+
+        setInterval(() => {
+          checkAndRunScheduled24hBackup();
+          updateBackupStatusUI();
+        }, 60000);
 
         pullStateFromCloud(true);
         setInterval(() => {
