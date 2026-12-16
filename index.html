@@ -19,7 +19,7 @@
   <meta name="apple-mobile-web-app-title" content="Lens Stock" />
   <link id="pwaManifestLink" rel="manifest" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <title>Lens Stock • Owner Approval • OTP Reset • Admin</title>
+  <title>Lens Stock • Auto Recovery • Owner Approval • OTP Reset</title>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -54,10 +54,7 @@
       min-height: 100vh;
     }
 
-    body {
-      padding-bottom: 74px;
-    }
-
+    body { padding-bottom: 74px; }
     .hidden { display: none !important; }
 
     /* Auth Screen */
@@ -107,20 +104,10 @@
       cursor: pointer;
     }
 
-    .auth-tab-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-    }
+    .auth-tab-btn.active { background: #0f172a; color: #ffffff; }
 
-    .password-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .password-wrap .ctrl {
-      padding-right: 44px;
-    }
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    .password-wrap .ctrl { padding-right: 44px; }
 
     .eye-toggle-btn {
       position: absolute;
@@ -137,11 +124,6 @@
       align-items: center;
       justify-content: center;
       border-radius: 6px;
-    }
-
-    .eye-toggle-btn:hover {
-      background: #f1f5f9;
-      color: #0f172a;
     }
 
     .inline-link-btn {
@@ -164,6 +146,17 @@
       font-size: 12.5px;
       font-weight: 800;
       margin-bottom: 10px;
+    }
+
+    .recovery-alert-box {
+      background: #ecfdf5;
+      border: 1px solid #34d399;
+      color: #065f46;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
     }
 
     /* Top Auto-Scrolling Summary Bar */
@@ -206,30 +199,9 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
-    .stat-card .cat-name {
-      font-size: 11.5px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    .stat-card .cat-pairs {
-      font-size: 17px;
-      font-weight: 900;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
-    }
-
-    .stat-card .cat-val {
-      font-size: 12px;
-      font-weight: 800;
-      margin-top: 2px;
-      opacity: 0.92;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-    }
+    .stat-card .cat-name { font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+    .stat-card .cat-pairs { font-size: 17px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .stat-card .cat-val { font-size: 12px; font-weight: 800; margin-top: 2px; opacity: 0.92; font-variant-numeric: tabular-nums; line-height: 1.1; }
 
     .card-white { background: #000000; color: #ffffff; border-color: #1e293b; }
     .card-bluecut { background: #1d4ed8; color: #ffffff; border-color: #1e40af; }
@@ -239,7 +211,6 @@
     .card-greencut_photosun { background: #06b6d4; color: #083344; border-color: #0891b2; }
     .card-total { background: #facc15; color: #0f172a; border-color: #eab308; }
 
-    /* Matrix Column Header & Cell Color Propagation */
     .lens-matrix thead th.mth-white { background: #0f172a; color: #ffffff; border-right-color: #1e293b; }
     .lens-matrix thead th.mth-bluecut { background: #1d4ed8; color: #ffffff; border-right-color: #1e40af; }
     .lens-matrix thead th.mth-greencut { background: #047857; color: #ffffff; border-right-color: #065f46; }
@@ -261,13 +232,7 @@
     .lens-matrix tbody tr.group-header-row td.mcell-bluecut_photosun { background: #fecaca; color: #dc2626; }
     .lens-matrix tbody tr.group-header-row td.mcell-greencut_photosun { background: rgba(15, 118, 110, 0.2); color: #0f766e; }
 
-    .main-wrap {
-      width: 100%;
-      max-width: 100vw;
-      margin: 0;
-      padding: 6px 4px 10px;
-      overflow-x: hidden;
-    }
+    .main-wrap { width: 100%; max-width: 100vw; margin: 0; padding: 6px 4px 10px; overflow-x: hidden; }
 
     .impersonate-banner {
       background: #fef3c7;
@@ -298,13 +263,7 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .shop-identity {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex: 1;
-    }
+    .shop-identity { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
 
     .shop-logo-thumb {
       width: 36px;
@@ -332,53 +291,18 @@
       text-overflow: ellipsis;
     }
 
-    .role-badge-row {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 2px;
-      flex-wrap: wrap;
-    }
-
-    .role-pill {
-      font-size: 11px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #0f172a;
-      color: #ffffff;
-    }
-
+    .role-badge-row { display: flex; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+    .role-pill { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: #0f172a; color: #ffffff; }
     .role-pill.admin { background: #dc2626; color: #ffffff; }
     .role-pill.owner { background: #047857; color: #ffffff; }
     .role-pill.sub { background: #1d4ed8; color: #ffffff; }
 
-    .sync-pill {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
-    }
-
+    .sync-pill { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; }
     .sync-pill.live { background: #dcfce7; color: #166534; }
     .sync-pill.err { background: #fee2e2; color: #991b1b; }
 
-    .backup-right-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .backup-due-hint {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-muted);
-      line-height: 1.05;
-    }
+    .backup-right-box { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .backup-due-hint { font-size: 11px; font-weight: 800; color: var(--text-muted); line-height: 1.05; }
 
     .view-panel { display: none; }
     .view-panel.active { display: block; }
@@ -395,64 +319,15 @@
       margin-bottom: 8px;
     }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
-      padding: 0 3px;
-      flex-wrap: wrap;
-    }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; padding: 0 3px; flex-wrap: wrap; }
+    .panel-title { margin: 0; font-size: 19px; font-weight: 900; color: var(--text-main); }
 
-    .panel-title {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 900;
-      color: var(--text-main);
-    }
-
-    .profit-strip {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .profit-pill {
-      border-radius: 9px;
-      padding: 5px 9px;
-      font-variant-numeric: tabular-nums;
-      display: flex;
-      flex-direction: column;
-      min-width: 96px;
-    }
-
-    .profit-pill.monthly {
-      background: #ecfdf5;
-      border: 1px solid #6ee7b7;
-      color: #065f46;
-    }
-
-    .profit-pill.lifetime {
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: #1e3a8a;
-    }
-
-    .profit-pill-lbl {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-
-    .profit-pill-val {
-      font-size: 14.5px;
-      font-weight: 900;
-      line-height: 1.2;
-      margin-top: 1px;
-    }
+    .profit-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .profit-pill { border-radius: 9px; padding: 5px 9px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; min-width: 96px; }
+    .profit-pill.monthly { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .profit-pill.lifetime { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
+    .profit-pill-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; line-height: 1.1; }
+    .profit-pill-val { font-size: 14.5px; font-weight: 900; line-height: 1.2; margin-top: 1px; }
 
     .ctrl {
       width: 100%;
@@ -490,57 +365,14 @@
     .btn-outline { background: #ffffff; color: var(--text-main); border: 1px solid var(--border-med); }
     .btn-sm { height: 32px; padding: 0 8px; font-size: 12.5px; }
 
-    .mode-switch-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .mode-switch-btn {
-      height: 36px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: #475569;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
+    .mode-switch-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 10px; margin-bottom: 10px; }
+    .mode-switch-btn { height: 36px; border: none; border-radius: 8px; background: transparent; color: #475569; font-size: 14px; font-weight: 900; cursor: pointer; }
     .mode-switch-btn.active-add { background: #0f172a; color: #ffffff; }
     .mode-switch-btn.active-sub { background: #dc2626; color: #ffffff; }
 
-    .stock-breakdown-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 10px;
-    }
-
-    .matrix-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      margin-bottom: 6px;
-      padding: 0 2px;
-    }
-
-    .jump-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      width: 100%;
-    }
+    .stock-breakdown-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 10px; }
+    .matrix-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; padding: 0 2px; }
+    .jump-pills { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
 
     .pill-btn {
       flex: 1 1 auto;
@@ -561,426 +393,74 @@
       line-height: 1.1;
     }
 
-    .pill-sub-tag {
-      font-size: 10px;
-      font-weight: 800;
-      opacity: 0.85;
-      margin-top: 2px;
-    }
+    .pill-sub-tag { font-size: 10px; font-weight: 800; opacity: 0.85; margin-top: 2px; }
+    .pill-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .search-box { height: 38px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-med); font-size: 15px; font-weight: 700; width: 100%; }
 
-    .pill-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
+    .quick-qty-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .qty-chip-btn { height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-med); background: #f8fafc; color: #0f172a; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .qty-chip-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
-    .search-box {
-      height: 38px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-med);
-      font-size: 15px;
-      font-weight: 700;
-      width: 100%;
-    }
-
-    .quick-qty-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 7px;
-    }
-
-    .qty-chip-btn {
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-med);
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .qty-chip-btn.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-
-    .matrix-scroll {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      max-height: 54vh;
-      overflow-y: auto;
-      border: 1px solid var(--border-med);
-      border-radius: var(--radius-md);
-      background: #ffffff;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table.lens-matrix {
-      width: 100%;
-      max-width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .lens-matrix thead th {
-      position: sticky;
-      top: 0;
-      z-index: 15;
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 900;
-      padding: 8px 1px;
-      text-align: center;
-      border-right: 1px solid #334155;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-
-    .lens-matrix thead th:first-child {
-      width: 19%;
-      background: #020617;
-      text-align: center;
-      padding: 8px 1px;
-      font-size: 13.5px;
-    }
-
+    .matrix-scroll { width: 100%; max-width: 100%; overflow-x: hidden; max-height: 54vh; overflow-y: auto; border: 1px solid var(--border-med); border-radius: var(--radius-md); background: #ffffff; -webkit-overflow-scrolling: touch; }
+    table.lens-matrix { width: 100%; max-width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+    .lens-matrix thead th { position: sticky; top: 0; z-index: 15; background: #0f172a; color: #ffffff; font-size: 13.5px; font-weight: 900; padding: 8px 1px; text-align: center; border-right: 1px solid #334155; line-height: 1.1; white-space: nowrap; }
+    .lens-matrix thead th:first-child { width: 19%; background: #020617; text-align: center; padding: 8px 1px; font-size: 13.5px; }
     .lens-matrix thead th:not(:first-child) { width: 13.5%; }
 
-    .lens-matrix tbody td {
-      padding: 10px 1px;
-      min-height: 46px;
-      height: 46px;
-      text-align: center;
-      font-size: 16px;
-      font-weight: 900;
-      border-bottom: 1px solid #e2e8f0;
-      border-right: 1px solid #e2e8f0;
-      cursor: pointer;
-      user-select: none;
-      vertical-align: middle;
-      overflow: hidden;
-      word-break: break-word;
-    }
-
-    .lens-matrix tbody td:first-child {
-      width: 19%;
-      background: #f8fafc;
-      color: #0f172a;
-      text-align: center;
-      padding: 8px 1px;
-      font-weight: 900;
-      font-size: 13.5px;
-      line-height: 1.12;
-      border-right: 1px solid var(--border-med);
-      cursor: default;
-      white-space: normal;
-    }
-
+    .lens-matrix tbody td { padding: 10px 1px; min-height: 46px; height: 46px; text-align: center; font-size: 16px; font-weight: 900; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; cursor: pointer; user-select: none; vertical-align: middle; overflow: hidden; word-break: break-word; }
+    .lens-matrix tbody td:first-child { width: 19%; background: #f8fafc; color: #0f172a; text-align: center; padding: 8px 1px; font-weight: 900; font-size: 13.5px; line-height: 1.12; border-right: 1px solid var(--border-med); cursor: default; white-space: normal; }
     .lens-matrix tbody td:not(:first-child) { width: 13.5%; }
 
-    .stacked-power {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: 36px;
-      padding: 1px 0;
-      gap: 2px;
-    }
+    .stacked-power { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 36px; padding: 1px 0; gap: 2px; }
+    .stacked-power-top, .stacked-power-bot { font-size: 12.5px; font-weight: 900; line-height: 1.08; color: #0f172a; white-space: nowrap; }
+    .stacked-power-divider { width: 84%; max-width: 48px; height: 1.5px; background: #475569; border-radius: 999px; margin: 1px 0; }
 
-    .stacked-power-top,
-    .stacked-power-bot {
-      font-size: 12.5px;
-      font-weight: 900;
-      line-height: 1.08;
-      color: #0f172a;
-      white-space: nowrap;
-    }
-
-    .stacked-power-divider {
-      width: 84%;
-      max-width: 48px;
-      height: 1.5px;
-      background: #475569;
-      border-radius: 999px;
-      margin: 1px 0;
-    }
-
-    .lens-matrix tbody tr.power-row:hover td:not(:first-child) { filter: brightness(0.96); }
-
-    .lens-matrix tbody tr.group-header-row td {
-      background: #e2e8f0;
-      font-weight: 900;
-      font-size: 13px;
-      padding: 7px 1px;
-      border-top: 2px solid #94a3b8;
-      border-bottom: 1.5px solid #94a3b8;
-      cursor: default;
-    }
-
-    .lens-matrix tbody tr.group-header-row td:first-child {
-      background: #cbd5e1;
-      color: #0f172a;
-      font-size: 12.5px;
-    }
-
-    .lens-matrix tbody tr.expand-group-row td {
-      background: #f8fafc;
-      color: #2563eb;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 8px 2px;
-      border-bottom: 2px solid #94a3b8;
-      cursor: default;
-    }
-
-    .expand-power-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px dashed #2563eb;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
+    .lens-matrix tbody tr.group-header-row td { background: #e2e8f0; font-weight: 900; font-size: 13px; padding: 7px 1px; border-top: 2px solid #94a3b8; border-bottom: 1.5px solid #94a3b8; cursor: default; }
+    .lens-matrix tbody tr.group-header-row td:first-child { background: #cbd5e1; color: #0f172a; font-size: 12.5px; }
+    .lens-matrix tbody tr.expand-group-row td { background: #f8fafc; color: #2563eb; font-size: 13px; font-weight: 800; padding: 8px 2px; border-bottom: 2px solid #94a3b8; cursor: default; }
+    .expand-power-btn { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 999px; border: 1px dashed #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 800; cursor: pointer; }
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
 
-    .recent-sales-wrap {
-      margin-top: 10px;
-      padding: 8px 4px 2px;
-      border-top: 1px solid var(--border-med);
-    }
+    .recent-sales-wrap { margin-top: 10px; padding: 8px 4px 2px; border-top: 1px solid var(--border-med); }
+    .recent-sales-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .recent-sales-title { margin: 0; font-size: 15px; font-weight: 900; color: var(--text-main); }
+    .sale-log-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 9px; border: 1px solid var(--border-light); border-radius: 9px; background: #f8fafc; margin-bottom: 6px; }
 
-    .recent-sales-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .recent-sales-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--text-main);
-    }
-
-    .sale-log-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 9px;
-      border: 1px solid var(--border-light);
-      border-radius: 9px;
-      background: #f8fafc;
-      margin-bottom: 6px;
-    }
-
-    .sale-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 10px;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      margin-bottom: 8px;
-      background: #f8fafc;
-      transition: opacity 0.16s ease, background 0.16s ease;
-    }
-
+    .sale-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-md); margin-bottom: 8px; background: #f8fafc; transition: opacity 0.16s ease, background 0.16s ease; }
     .low-stock-row { cursor: pointer; }
-    .low-stock-row.vanished {
-      opacity: 0.36;
-      background: #f1f5f9;
-      border-style: dashed;
-    }
-    .low-stock-row.vanished .low-stock-text {
-      text-decoration: line-through;
-      color: #94a3b8 !important;
-    }
-
-    .vanish-tag {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #475569;
-    }
-
-    .low-stock-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .low-stock-plus-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 8px;
-      font-size: 20px;
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .low-stock-restock-drawer {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #cbd5e1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .preset-pair-chip {
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border-med);
-      background: #ffffff;
-      color: var(--text-main);
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .preset-pair-chip.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
+    .low-stock-row.vanished { opacity: 0.36; background: #f1f5f9; border-style: dashed; }
+    .low-stock-row.vanished .low-stock-text { text-decoration: line-through; color: #94a3b8 !important; }
+    .vanish-tag { font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: #e2e8f0; color: #475569; }
+    .low-stock-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .low-stock-plus-btn { width: 36px; height: 36px; padding: 0; border-radius: 8px; font-size: 20px; font-weight: 900; line-height: 1; }
+    .low-stock-restock-drawer { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+    .preset-pair-chip { height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--border-med); background: #ffffff; color: var(--text-main); font-size: 14px; font-weight: 800; cursor: pointer; }
+    .preset-pair-chip.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
     .sale-meta { font-size: 16px; font-weight: 900; }
     .sale-sub { font-size: 13.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
 
-    .settings-box {
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
+    .settings-box { border: 1px solid var(--border-light); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
+    .settings-box-title { margin: 0 0 8px; font-size: 16px; font-weight: 900; color: var(--text-main); }
+    .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .field-group label { font-size: 13px; font-weight: 800; color: var(--text-muted); }
 
-    .settings-box-title {
-      margin: 0 0 8px;
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--text-main);
-    }
+    .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .perm-check { display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid var(--border-med); border-radius: 8px; padding: 9px 10px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .perm-check input { width: 17px; height: 17px; accent-color: #0f172a; }
 
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 8px;
-    }
+    .company-chip-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .company-row, .admin-item-card { background: #ffffff; border: 1px solid var(--border-med); border-radius: 9px; padding: 8px 9px; margin-bottom: 7px; }
+    .company-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 0; }
+    .company-name-label { font-size: 15px; font-weight: 800; color: var(--text-main); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .field-group label {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-muted);
-    }
-
-    .perm-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .perm-check {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-      border: 1px solid var(--border-med);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .perm-check input {
-      width: 17px;
-      height: 17px;
-      accent-color: #0f172a;
-    }
-
-    .company-chip-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .company-row, .admin-item-card {
-      background: #ffffff;
-      border: 1px solid var(--border-med);
-      border-radius: 9px;
-      padding: 8px 9px;
-      margin-bottom: 7px;
-    }
-
-    .company-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 0;
-    }
-
-    .company-name-label {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-main);
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .status-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
+    .status-badge { display: inline-block; font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
     .status-active { background: #dcfce7; color: #166534; }
     .status-locked { background: #fee2e2; color: #991b1b; }
     .status-pending { background: #fef3c7; color: #92400e; }
 
-    .rate-variant-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 4px;
-      margin-bottom: 6px;
-    }
+    .rate-variant-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; margin-bottom: 6px; }
 
     .bottom-nav {
       position: fixed;
@@ -1042,52 +522,13 @@
       text-align: center;
     }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-    }
-
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 10px; }
     .modal-backdrop.open { display: flex; }
 
-    .modal-box {
-      width: 100%;
-      max-width: 430px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 15px;
-      box-shadow: var(--shadow-md);
-      font-size: 15px;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border-light);
-      padding-bottom: 9px;
-      margin-bottom: 11px;
-    }
-
+    .modal-box { width: 100%; max-width: 430px; max-height: 88vh; overflow-y: auto; background: #ffffff; border-radius: 16px; padding: 15px; box-shadow: var(--shadow-md); font-size: 15px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 9px; margin-bottom: 11px; }
     .modal-title { margin: 0; font-size: 17px; font-weight: 900; }
-
-    .close-x {
-      border: none;
-      background: #f1f5f9;
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      font-size: 19px;
-      font-weight: 900;
-      cursor: pointer;
-    }
+    .close-x { border: none; background: #f1f5f9; width: 34px; height: 34px; border-radius: 8px; font-size: 19px; font-weight: 900; cursor: pointer; }
 
     .toast {
       position: fixed;
@@ -1109,10 +550,7 @@
       box-shadow: var(--shadow-md);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media print {
       body { background: #ffffff !important; padding-bottom: 0 !important; }
@@ -1137,6 +575,9 @@
           <div style="font-size:12.5px;font-weight:700;color:#64748b;">Login, Owner Request অথবা OTP Password Reset</div>
         </div>
       </div>
+
+      <!-- Legacy Stock Auto-Recovery Notice -->
+      <div class="recovery-alert-box hidden" id="legacyRecoveryBanner"></div>
 
       <div class="auth-tabs" id="authModeTabs">
         <button type="button" class="auth-tab-btn active" id="tabLoginBtn">Login</button>
@@ -1350,6 +791,17 @@
             <span class="status-badge status-active" id="autoBackupTimerBadge">২৪ ঘণ্টায় ১ বার অটো ব্যাকআপ চালু</span>
           </div>
 
+          <!-- Legacy Browser Storage Scanner -->
+          <div class="settings-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <div>
+                <h3 class="settings-box-title" style="margin:0;">পুরনো ব্রাউজার স্টক ডাটা রিকভারি (Legacy Scan)</h3>
+                <div style="font-size:12px;font-weight:700;color:#475569;">এই ব্রাউজারে থাকা পুরনো ভার্সনের স্টক স্ক্যান করে বর্তমান অ্যাকাউন্টে আনুন</div>
+              </div>
+              <button type="button" class="btn btn-success btn-sm" id="scanLegacyStorageBtn">Scan &amp; Recover Old Stock</button>
+            </div>
+          </div>
+
           <!-- Pending Owner Registration Requests -->
           <div class="settings-box">
             <h3 class="settings-box-title">Owner Registration রিকুয়েস্ট (Accept / বাতিল)</h3>
@@ -1510,13 +962,13 @@
 
           <!-- Backup & Restore File -->
           <div class="settings-box">
-            <h3 class="settings-box-title">File Backup &amp; Restore</h3>
+            <h3 class="settings-box-title">File Backup &amp; Restore (পুরনো ও নতুন JSON সাপোর্টেড)</h3>
             <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">24h Auto Backup status</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
               <button type="button" class="btn btn-primary" id="settingsBackupBtn">Download JSON Backup</button>
               <label class="btn btn-outline" style="cursor:pointer;margin:0;">
                 <span>Restore JSON File</span>
-                <input type="file" id="restoreBackupInput" accept=".json,application/json" style="display:none;" />
+                <input type="file" id="restoreBackupInput" accept=".json,application/json,text/plain" style="display:none;" />
               </label>
             </div>
           </div>
@@ -1575,6 +1027,7 @@
       'use strict';
 
       const STORAGE_KEY = 'optical_lens_owner_workspaces_v2';
+      const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v2';
       const SESSION_KEY = 'optical_lens_session_user_id_v2';
       const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v2';
       const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
@@ -1707,6 +1160,145 @@
       if (!Array.isArray(appState.autoBackups)) appState.autoBackups = [];
       if (!appState.lastAutoBackupAt) appState.lastAutoBackupAt = 0;
 
+      /* Legacy LocalStorage & Old JSON Format Auto-Converter */
+      function normalizeSingleWorkspaceObject(rawObj, fallbackTitle) {
+        const ws = createWorkspaceData(fallbackTitle || 'Optical Lens');
+        if (!rawObj || typeof rawObj !== 'object') return ws;
+
+        if (rawObj.profile && typeof rawObj.profile === 'object') {
+          ws.profile = { ...ws.profile, ...rawObj.profile };
+        }
+        if (rawObj.subUserPermissions && typeof rawObj.subUserPermissions === 'object') {
+          ws.subUserPermissions = { ...ws.subUserPermissions, ...rawObj.subUserPermissions };
+        }
+        if (rawObj.pricing && typeof rawObj.pricing === 'object') {
+          CATEGORIES.forEach(c => {
+            ws.pricing[c.id] = normalizeCategoryRates(c.id, rawObj.pricing[c.id]);
+          });
+        }
+        if (Array.isArray(rawObj.brands) && rawObj.brands.length) {
+          ws.brands = sanitizeCompanies(rawObj.brands);
+        }
+        if (rawObj.customPowersByGroup && typeof rawObj.customPowersByGroup === 'object') {
+          ws.customPowersByGroup = rawObj.customPowersByGroup;
+        }
+        if (rawObj.stock && typeof rawObj.stock === 'object') {
+          const cleanStock = {};
+          Object.entries(rawObj.stock).forEach(([k, val]) => {
+            if (!val) return;
+            if (typeof val === 'number') {
+              if (val > 0) cleanStock[k] = { Others: val };
+            } else if (typeof val === 'object') {
+              const entry = {};
+              Object.entries(val).forEach(([comp, q]) => {
+                const num = Number(q) || 0;
+                if (num > 0) entry[comp || 'Others'] = num;
+              });
+              if (Object.keys(entry).length > 0) cleanStock[k] = entry;
+            }
+          });
+          ws.stock = cleanStock;
+        }
+        if (Array.isArray(rawObj.sales)) {
+          ws.sales = rawObj.sales;
+        }
+        if (Array.isArray(rawObj.vanishedLowStockKeys)) {
+          ws.vanishedLowStockKeys = rawObj.vanishedLowStockKeys;
+        }
+        return ws;
+      }
+
+      function countStockEntriesInWorkspace(ws) {
+        if (!ws || !ws.stock || typeof ws.stock !== 'object') return 0;
+        let totalPairs = 0;
+        Object.values(ws.stock).forEach(bObj => {
+          if (bObj && typeof bObj === 'object') {
+            Object.values(bObj).forEach(n => { totalPairs += Number(n) || 0; });
+          }
+        });
+        return Math.round(totalPairs * 100) / 100;
+      }
+
+      function extractLegacyPayloadFromObject(parsed) {
+        if (!parsed || typeof parsed !== 'object') return null;
+        const inner = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+
+        if (inner.workspacesByOwnerId && typeof inner.workspacesByOwnerId === 'object') {
+          return {
+            type: 'v2',
+            workspacesByOwnerId: inner.workspacesByOwnerId,
+            users: Array.isArray(inner.users) ? inner.users : null,
+            ownerRegistrationRequests: Array.isArray(inner.ownerRegistrationRequests) ? inner.ownerRegistrationRequests : null
+          };
+        }
+
+        if (inner.stock && typeof inner.stock === 'object' && Object.keys(inner.stock).length > 0) {
+          return {
+            type: 'single_workspace',
+            workspace: normalizeSingleWorkspaceObject(inner, (inner.profile && inner.profile.shopName) || 'Recovered Shop')
+          };
+        }
+
+        return null;
+      }
+
+      function scanAndRecoverLegacyBrowserStorage(forceOverwrite) {
+        let recoveredPairs = 0;
+        let recoveredSourceKey = '';
+
+        try {
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (!k || k === STORAGE_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === LEGACY_MIGRATED_FLAG) continue;
+            const rawVal = window.localStorage.getItem(k);
+            if (!rawVal || rawVal.length < 10 || rawVal[0] !== '{') continue;
+
+            try {
+              const parsed = JSON.parse(rawVal);
+              const extracted = extractLegacyPayloadFromObject(parsed);
+              if (!extracted) continue;
+
+              if (extracted.type === 'v2') {
+                Object.entries(extracted.workspacesByOwnerId).forEach(([oid, wsObj]) => {
+                  const normWs = normalizeSingleWorkspaceObject(wsObj, oid);
+                  const pairs = countStockEntriesInWorkspace(normWs);
+                  if (pairs > 0) {
+                    const existingPairs = countStockEntriesInWorkspace(appState.workspacesByOwnerId[oid]);
+                    if (forceOverwrite || existingPairs === 0) {
+                      appState.workspacesByOwnerId[oid] = normWs;
+                      recoveredPairs += pairs;
+                      recoveredSourceKey = k;
+                    }
+                  }
+                });
+              } else if (extracted.type === 'single_workspace') {
+                const pairs = countStockEntriesInWorkspace(extracted.workspace);
+                if (pairs > 0) {
+                  const targetOwner = getActiveOwnerId() || 'admin_workspace';
+                  const existingPairs = countStockEntriesInWorkspace(appState.workspacesByOwnerId[targetOwner]);
+                  if (forceOverwrite || existingPairs === 0) {
+                    appState.workspacesByOwnerId[targetOwner] = extracted.workspace;
+                    recoveredPairs += pairs;
+                    recoveredSourceKey = k;
+                  }
+                }
+              }
+            } catch (e) {}
+          }
+        } catch (err) {}
+
+        if (recoveredPairs > 0) {
+          saveState(appState);
+          try { window.localStorage.setItem(LEGACY_MIGRATED_FLAG, '1'); } catch (e) {}
+          const banner = document.getElementById('legacyRecoveryBanner');
+          if (banner) {
+            banner.classList.remove('hidden');
+            banner.textContent = `আগের ব্রাউজার ডাটা (${recoveredSourceKey}) থেকে মোট ${recoveredPairs} জোড়া লেন্স স্বয়ংক্রিয়ভাবে রিকভার করা হয়েছে!`;
+          }
+        }
+        return recoveredPairs;
+      }
+
       let activeUserId = null;
       let impersonatorAdminId = null;
       let pendingOtpChallenge = null;
@@ -1734,14 +1326,17 @@
 
       function getActiveOwnerId() {
         const u = getCurrentUser();
-        if (!u) return null;
+        if (!u) {
+          const firstOwner = (appState.users || []).find(x => x.role === 'owner');
+          return firstOwner ? firstOwner.userId : 'admin_workspace';
+        }
         if (u.role === 'owner') return u.userId;
         if (u.role === 'subuser') return u.ownerId || null;
         if (u.role === 'admin') {
           const firstOwner = (appState.users || []).find(x => x.role === 'owner');
           return firstOwner ? firstOwner.userId : 'admin_workspace';
         }
-        return null;
+        return 'admin_workspace';
       }
 
       function getActiveWorkspace() {
@@ -1838,10 +1433,7 @@
       let pushTimer = null;
       async function pushStateToCloud() {
         const url = getFirebaseEndpoint();
-        if (!url) {
-          setSyncBadge('', 'Local');
-          return;
-        }
+        if (!url) { setSyncBadge('', 'Local'); return; }
         try {
           setSyncBadge('', 'Syncing...');
           const res = await fetch(url, {
@@ -1849,11 +1441,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(appState)
           });
-          if (res.ok) {
-            setSyncBadge('live', 'Synced');
-          } else {
-            setSyncBadge('err', 'Sync Err');
-          }
+          if (res.ok) setSyncBadge('live', 'Synced');
+          else setSyncBadge('err', 'Sync Err');
         } catch (err) {
           setSyncBadge('err', 'Offline');
         }
@@ -1861,16 +1450,10 @@
 
       async function pullStateFromCloud(silent) {
         const url = getFirebaseEndpoint();
-        if (!url) {
-          setSyncBadge('', 'Local');
-          return;
-        }
+        if (!url) { setSyncBadge('', 'Local'); return; }
         try {
           const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) {
-            setSyncBadge('err', 'Sync Err');
-            return;
-          }
+          if (!res.ok) { setSyncBadge('err', 'Sync Err'); return; }
           const remote = await res.json();
           setSyncBadge('live', 'Live Sync');
           if (remote && typeof remote === 'object' && Number(remote.updatedAt) > Number(appState.updatedAt || 0)) {
@@ -1923,9 +1506,7 @@
           snapshot: createDataSnapshotPayload()
         };
         appState.autoBackups.unshift(snap);
-        if (appState.autoBackups.length > 30) {
-          appState.autoBackups = appState.autoBackups.slice(0, 30);
-        }
+        if (appState.autoBackups.length > 30) appState.autoBackups = appState.autoBackups.slice(0, 30);
         appState.lastAutoBackupAt = now;
         saveState(appState);
         renderAdminPanel();
@@ -1941,16 +1522,24 @@
       }
 
       function applySnapshotToAppState(snapObj) {
-        if (!snapObj || typeof snapObj !== 'object') return false;
-        if (snapObj.workspacesByOwnerId && typeof snapObj.workspacesByOwnerId === 'object') {
-          appState.workspacesByOwnerId = JSON.parse(JSON.stringify(snapObj.workspacesByOwnerId));
+        const extracted = extractLegacyPayloadFromObject(snapObj);
+        if (!extracted) return false;
+
+        if (extracted.type === 'v2') {
+          Object.entries(extracted.workspacesByOwnerId).forEach(([oid, wsObj]) => {
+            appState.workspacesByOwnerId[oid] = normalizeSingleWorkspaceObject(wsObj, oid);
+          });
+          if (Array.isArray(extracted.users) && extracted.users.length > 0) {
+            appState.users = JSON.parse(JSON.stringify(extracted.users));
+          }
+          if (Array.isArray(extracted.ownerRegistrationRequests)) {
+            appState.ownerRegistrationRequests = JSON.parse(JSON.stringify(extracted.ownerRegistrationRequests));
+          }
+        } else if (extracted.type === 'single_workspace') {
+          const targetOwner = getActiveOwnerId() || 'admin_workspace';
+          appState.workspacesByOwnerId[targetOwner] = extracted.workspace;
         }
-        if (Array.isArray(snapObj.users) && snapObj.users.length > 0) {
-          appState.users = JSON.parse(JSON.stringify(snapObj.users));
-        }
-        if (Array.isArray(snapObj.ownerRegistrationRequests)) {
-          appState.ownerRegistrationRequests = JSON.parse(JSON.stringify(snapObj.ownerRegistrationRequests));
-        }
+
         saveState(appState);
         rebuildCatalog();
         syncAuthAndShellVisibility();
@@ -2022,9 +1611,7 @@
         }
 
         const adminNav = document.getElementById('adminNavBtn');
-        if (adminNav) {
-          adminNav.classList.toggle('hidden-tab', !isCurrentUserAdmin());
-        }
+        if (adminNav) adminNav.classList.toggle('hidden-tab', !isCurrentUserAdmin());
 
         const tabs = ['stock', 'sale', 'low', 'settings'];
         let firstAllowed = 'stock';
@@ -2040,16 +1627,11 @@
 
         const activePanel = document.querySelector('.view-panel.active');
         const currentView = activePanel ? activePanel.id.replace('view-', '') : 'stock';
-        if (!canAccessTab(currentView)) {
-          switchMainView(firstAllowed);
-        }
+        if (!canAccessTab(currentView)) switchMainView(firstAllowed);
       }
 
       function switchMainView(viewName) {
-        if (!canAccessTab(viewName)) {
-          showToast('এই সেকশনের অনুমতি নেই');
-          return;
-        }
+        if (!canAccessTab(viewName)) { showToast('এই সেকশনের অনুমতি নেই'); return; }
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
         document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
         if (viewName === 'admin') renderAdminPanel();
@@ -2100,7 +1682,7 @@
         setupPwaManifestAndIcon();
       }
 
-      /* Owner Sub-Users Management (Up to 2 Sub-Users per Owner) */
+      /* Owner Sub-Users Management */
       function getSubUsersOfOwner(ownerId) {
         return (appState.users || []).filter(u => u.role === 'subuser' && u.ownerId === ownerId);
       }
@@ -2447,25 +2029,17 @@
           const nextId = (document.getElementById('editUserIdInput').value || '').trim();
           const nextName = (document.getElementById('editUsernameInput').value || '').trim();
           const nextPass = (document.getElementById('editUserPassInput').value || '').trim();
-          if (!nextId || !nextName || !nextPass) {
-            showToast('সব তথ্য সঠিকভাবে দিন');
-            return;
-          }
+          if (!nextId || !nextName || !nextPass) { showToast('সব তথ্য সঠিকভাবে দিন'); return; }
 
           const duplicate = appState.users.some(u => u !== target && u.userId.toLowerCase() === nextId.toLowerCase());
-          if (duplicate) {
-            showToast('এই User ID ইতিমধ্যে ব্যবহৃত হয়েছে');
-            return;
-          }
+          if (duplicate) { showToast('এই User ID ইতিমধ্যে ব্যবহৃত হয়েছে'); return; }
 
           const oldId = target.userId;
           if (target.role === 'owner' && appState.workspacesByOwnerId[oldId] && nextId !== oldId) {
             appState.workspacesByOwnerId[nextId] = appState.workspacesByOwnerId[oldId];
             delete appState.workspacesByOwnerId[oldId];
           }
-          appState.users.forEach(u => {
-            if (u.ownerId === oldId) u.ownerId = nextId;
-          });
+          appState.users.forEach(u => { if (u.ownerId === oldId) u.ownerId = nextId; });
 
           const wasCurrent = activeUserId === oldId;
           const wasImpersonator = impersonatorAdminId === oldId;
@@ -2596,7 +2170,6 @@
           return `
             <div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#ffffff;">
               <div style="font-size:14.5px;font-weight:900;color:${c.color};margin-bottom:4px;">${c.label} (${c.short})</div>
-
               <div style="font-size:12px;font-weight:800;color:#475569;">Base (SPH / CYL / Comp)</div>
               <div class="rate-variant-row">
                 <div class="field-group" style="margin-bottom:0;">
@@ -2608,7 +2181,6 @@
                   <input class="ctrl" type="number" step="any" id="rate_${c.id}_base_sell" min="0" value="${pr.baseSell}" style="height:36px;font-size:14px;" />
                 </div>
               </div>
-
               <div style="font-size:12px;font-weight:800;color:#475569;">Moon</div>
               <div class="rate-variant-row">
                 <div class="field-group" style="margin-bottom:0;">
@@ -2620,7 +2192,6 @@
                   <input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_sell" min="0" value="${pr.moonSell}" style="height:36px;font-size:14px;" />
                 </div>
               </div>
-
               <div style="font-size:12px;font-weight:800;color:#475569;">VLX</div>
               <div class="rate-variant-row" style="margin-bottom:0;">
                 <div class="field-group" style="margin-bottom:0;">
@@ -2786,9 +2357,7 @@
           lifetime += tradeProfit;
 
           const d = new Date(Number(s.timestamp) || 0);
-          if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
-            monthly += tradeProfit;
-          }
+          if (d.getFullYear() === curYear && d.getMonth() === curMonth) monthly += tradeProfit;
         });
 
         return {
@@ -2834,11 +2403,8 @@
           brandsObj[actualKey] = Math.round((currentCompQty + deltaQty) * 1000) / 1000;
         }
 
-        if (Object.keys(brandsObj).length === 0) {
-          delete ws.stock[k];
-        } else {
-          ws.stock[k] = brandsObj;
-        }
+        if (Object.keys(brandsObj).length === 0) delete ws.stock[k];
+        else ws.stock[k] = brandsObj;
 
         saveState(appState);
         return { ok: true, company: actualKey };
@@ -2852,17 +2418,11 @@
         const actualKey = findCompanyKeyCaseInsensitive(brandsObj, targetComp) || targetComp;
         const cleanQty = Math.max(0, Math.round((Number(exactQty) || 0) * 1000) / 1000);
 
-        if (cleanQty <= 1e-9) {
-          delete brandsObj[actualKey];
-        } else {
-          brandsObj[actualKey] = cleanQty;
-        }
+        if (cleanQty <= 1e-9) delete brandsObj[actualKey];
+        else brandsObj[actualKey] = cleanQty;
 
-        if (Object.keys(brandsObj).length === 0) {
-          delete ws.stock[k];
-        } else {
-          ws.stock[k] = brandsObj;
-        }
+        if (Object.keys(brandsObj).length === 0) delete ws.stock[k];
+        else ws.stock[k] = brandsObj;
 
         saveState(appState);
         return { ok: true, company: actualKey, qty: cleanQty };
@@ -2906,16 +2466,13 @@
           takeFromName('Opticon');
           takeFromName('PRO UV 420');
           const restKeys = Object.keys(brandsObj).filter(b => (Number(brandsObj[b]) || 0) > 0);
-          for (const b of restKeys) {
-            takeFromName(b);
-          }
+          for (const b of restKeys) takeFromName(b);
         } else {
           takeFromName(chosen);
           if (remaining > 1e-9) return null;
         }
 
         if (remaining > 1e-9) return null;
-
         if (Object.keys(brandsObj).length === 0) delete ws.stock[k];
         saveState(appState);
         return deductedFrom;
@@ -3073,9 +2630,7 @@
               track.scrollLeft += 0.5;
               if (track.scrollLeft >= maxScroll - 0.5) {
                 pauseUntil = Date.now() + 1400;
-                setTimeout(() => {
-                  if (!isDragging) track.scrollLeft = 0;
-                }, 1350);
+                setTimeout(() => { if (!isDragging) track.scrollLeft = 0; }, 1350);
               }
             }
           }
@@ -3090,7 +2645,7 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
       function updateBackupStatusUI() {
@@ -3135,16 +2690,16 @@
         const reader = new FileReader();
         reader.onload = (ev) => {
           try {
-            const parsed = JSON.parse(ev.target.result);
-            const candidate = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
-            if (candidate && typeof candidate === 'object' && applySnapshotToAppState(candidate)) {
+            const rawText = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+            const parsed = JSON.parse(rawText);
+            if (applySnapshotToAppState(parsed)) {
               populateSettingsForms();
               showToast('Backup restored successfully');
             } else {
-              showToast('Invalid backup file');
+              showToast('JSON ফাইলের ভেতরে stock ডাটা পাওয়া যায়নি');
             }
           } catch (err) {
-            showToast('Could not read backup file');
+            showToast('Invalid JSON backup file');
           }
         };
         reader.readAsText(file);
@@ -3557,10 +3112,7 @@
               const qty = Math.min(currentStock, Math.max(0.5, rawQty));
               const chosenCompany = document.getElementById('modalSaleCompany').value;
               const deducted = deductStockPairs(catId, groupId, power, chosenCompany, qty);
-              if (!deducted) {
-                showToast(`Not enough stock in ${chosenCompany}`);
-                return;
-              }
+              if (!deducted) { showToast(`Not enough stock in ${chosenCompany}`); return; }
               const unitProfit = prices.sell - prices.buy;
               ws.sales.unshift({
                 id: 'S' + Date.now(),
@@ -3856,6 +3408,7 @@
       }
 
       function initApp() {
+        scanAndRecoverLegacyBrowserStorage(false);
         checkAndRunScheduled24hBackup();
         syncAuthAndShellVisibility();
         populateSettingsForms();
@@ -3863,6 +3416,21 @@
         bindPasswordEyeToggles(document);
         renderJumpPills('entryJumpPills', 'entryMatrixScroll');
         renderJumpPills('saleJumpPills', 'saleMatrixScroll');
+
+        /* Manual Legacy Scan button in Admin */
+        const scanLegacyBtn = document.getElementById('scanLegacyStorageBtn');
+        if (scanLegacyBtn) {
+          scanLegacyBtn.addEventListener('click', () => {
+            const recovered = scanAndRecoverLegacyBrowserStorage(true);
+            rebuildCatalog();
+            refreshAllViews();
+            if (recovered > 0) {
+              showToast(`সফলভাবে ${recovered} জোড়া পুরনো স্টক রিকভার হয়েছে!`);
+            } else {
+              showToast('এই ব্রাউজারে অতিরিক্ত কোনো পুরনো স্টক কী পাওয়া যায়নি');
+            }
+          });
+        }
 
         /* Auth Tabs & Forgot Password Flow */
         document.getElementById('tabLoginBtn').addEventListener('click', () => showAuthPanel('login'));
@@ -3872,17 +3440,11 @@
 
         function triggerEmailOtpChallenge() {
           const emailVal = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase();
-          if (!emailVal) {
-            showToast('রেজিস্টার্ড Email লিখুন');
-            return;
-          }
+          if (!emailVal) { showToast('রেজিস্টার্ড Email লিখুন'); return; }
           const matchedUser = (appState.users || []).find(
             u => (u.email || '').trim().toLowerCase() === emailVal && (u.role === 'owner' || u.role === 'admin')
           );
-          if (!matchedUser) {
-            showToast('এই Email দিয়ে কোনো Owner অ্যাকাউন্ট পাওয়া যায়নি');
-            return;
-          }
+          if (!matchedUser) { showToast('এই Email দিয়ে কোনো Owner অ্যাকাউন্ট পাওয়া যায়নি'); return; }
 
           const code = String(Math.floor(100000 + Math.random() * 900000));
           pendingOtpChallenge = {
@@ -3920,10 +3482,7 @@
           }
 
           const targetUser = (appState.users || []).find(u => u.userId === pendingOtpChallenge.userId);
-          if (!targetUser) {
-            showToast('অ্যাকাউন্ট পাওয়া যায়নি');
-            return;
-          }
+          if (!targetUser) { showToast('অ্যাকাউন্ট পাওয়া যায়নি'); return; }
 
           targetUser.password = newPass;
           pendingOtpChallenge = null;
@@ -3961,13 +3520,11 @@
             showToast('ভুল User ID/Email/Phone অথবা Password');
             return;
           }
-          if (foundUser.locked) {
-            showToast('এই অ্যাকাউন্টটি Lock করা হয়েছে');
-            return;
-          }
+          if (foundUser.locked) { showToast('এই অ্যাকাউন্টটি Lock করা হয়েছে'); return; }
 
           setSessionUser(foundUser.userId, null);
           document.getElementById('loginPasswordInput').value = '';
+          scanAndRecoverLegacyBrowserStorage(false);
           rebuildCatalog();
           syncAuthAndShellVisibility();
           populateSettingsForms();
@@ -3975,7 +3532,7 @@
           showToast(`স্বাগতম, ${foundUser.userId} (${foundUser.role})`);
         });
 
-        /* Owner Registration sends Request to Admin (not activated until Admin accepts) */
+        /* Owner Registration Request */
         document.getElementById('registerRequestForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const username = (document.getElementById('regUsernameInput').value || '').trim();
@@ -3983,10 +3540,7 @@
           const phone = (document.getElementById('regPhoneInput').value || '').trim();
           const password = (document.getElementById('regPasswordInput').value || '').trim();
 
-          if (!username || !email || !phone || !password) {
-            showToast('সবগুলো ঘর পূরণ করুন');
-            return;
-          }
+          if (!username || !email || !phone || !password) { showToast('সবগুলো ঘর পূরণ করুন'); return; }
 
           const baseSlug = username.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'owner';
           let desiredId = baseSlug;
@@ -4016,7 +3570,7 @@
           showToast('Owner Registration রিকুয়েস্ট Admin-এর কাছে পাঠানো হয়েছে');
         });
 
-        /* Create Sub-User (Max 2 under an Owner, sharing Stock & Sale) */
+        /* Create Sub-User */
         document.getElementById('createSubUserForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const cur = getCurrentUser();
@@ -4036,10 +3590,7 @@
           const pass = (document.getElementById('subUserPassInput').value || '').trim();
           const phone = (document.getElementById('subUserPhoneInput').value || '').trim();
 
-          if (!rawId || !pass) {
-            showToast('Sub-User ID এবং Password দিন');
-            return;
-          }
+          if (!rawId || !pass) { showToast('Sub-User ID এবং Password দিন'); return; }
 
           const cleanId = rawId.replace(/\s+/g, '_');
           if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) {
