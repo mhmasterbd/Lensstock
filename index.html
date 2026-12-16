@@ -379,6 +379,49 @@ if ("serviceWorker" in navigator) {
     .btn-outline { background: #ffffff; color: var(--text-main); border: 1px solid var(--border-med); }
     .btn-sm { height: 32px; padding: 0 8px; font-size: 12.5px; }
 
+    /* Mode Switcher inside Stock Modal */
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mode-switch-btn {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .mode-switch-btn.active-add {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .mode-switch-btn.active-sub {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .stock-breakdown-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
     .matrix-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -467,7 +510,7 @@ if ("serviceWorker" in navigator) {
       width: 100%;
       max-width: 100%;
       overflow-x: hidden;
-      max-height: 60vh;
+      max-height: 56vh;
       overflow-y: auto;
       border: 1px solid var(--border-med);
       border-radius: var(--radius-md);
@@ -616,6 +659,39 @@ if ("serviceWorker" in navigator) {
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
 
+    /* Recent Sales List */
+    .recent-sales-wrap {
+      margin-top: 10px;
+      padding: 8px 4px 2px;
+      border-top: 1px solid var(--border-med);
+    }
+
+    .recent-sales-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .recent-sales-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .sale-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 9px;
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      background: #f8fafc;
+      margin-bottom: 6px;
+    }
+
     /* Low Stock List Items */
     .sale-item {
       display: flex;
@@ -696,8 +772,8 @@ if ("serviceWorker" in navigator) {
       border-color: #0f172a;
     }
 
-    .sale-meta { font-size: 17px; font-weight: 900; }
-    .sale-sub { font-size: 14.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+    .sale-meta { font-size: 16px; font-weight: 900; }
+    .sale-sub { font-size: 13.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
 
     /* Settings View Cards */
     .settings-box {
@@ -1017,6 +1093,15 @@ if ("serviceWorker" in navigator) {
         <div class="matrix-scroll" id="saleMatrixScroll">
           <table class="lens-matrix" id="saleMatrixTable"></table>
         </div>
+
+        <!-- Recent Sales & Undo / Reverse Section -->
+        <div class="recent-sales-wrap">
+          <div class="recent-sales-head">
+            <h3 class="recent-sales-title">সাম্প্রতিক বিক্রয় (ভুল এন্ট্রি Undo / রিভার্স)</h3>
+            <span style="font-size:12px;font-weight:800;color:#64748b;" id="recentSalesCount">0 টি</span>
+          </div>
+          <div id="recentSalesList"></div>
+        </div>
       </div>
     </section>
 
@@ -1163,7 +1248,7 @@ if ("serviceWorker" in navigator) {
           </div>
         </div>
 
-        <!-- Lens Price Settings: Buy & Sell Rates (৳ / Pair) -->
+        <!-- Lens Price Settings: Buy & Sell (৳ / Pair) -->
         <div class="settings-box">
           <h3 class="settings-box-title">Lens Price Settings — Buy &amp; Sell (৳ / Pair)</h3>
           <form id="rateSettingsForm">
@@ -1803,6 +1888,13 @@ if ("serviceWorker" in navigator) {
         return Object.values(entry).reduce((sum, n) => sum + (Number(n) || 0), 0);
       }
 
+      function getCompanyCellStock(catId, groupId, power, companyName) {
+        const entry = appState.stock[stockKey(catId, groupId, power)];
+        if (!entry) return 0;
+        const found = findCompanyKeyCaseInsensitive(entry, companyName);
+        return found ? (Number(entry[found]) || 0) : 0;
+      }
+
       function getGroupCategoryTotal(catId, groupId) {
         const grp = CATALOG.groups.find(g => g.id === groupId);
         if (!grp) return 0;
@@ -1818,15 +1910,15 @@ if ("serviceWorker" in navigator) {
           if (k.startsWith(catId + '|')) {
             const parts = k.split('|');
             const grpId = parts[1] || 'minus_sph';
-            const unitRate = getVariantPrices(catId, grpId).sell;
+            const unitBuyRate = getVariantPrices(catId, grpId).buy;
             Object.values(appState.stock[k]).forEach(v => {
               const qty = Number(v) || 0;
               pairs += qty;
-              value += qty * unitRate;
+              value += qty * unitBuyRate;
             });
           }
         });
-        return { pairs, value };
+        return { pairs, value: Math.round(value * 100) / 100 };
       }
 
       function computeProfitStats() {
@@ -1871,8 +1963,60 @@ if ("serviceWorker" in navigator) {
         const k = stockKey(catId, groupId, power);
         if (!appState.stock[k]) appState.stock[k] = {};
         const cName = companyName || getDefaultCompanyName();
-        appState.stock[k][cName] = (Number(appState.stock[k][cName]) || 0) + qty;
+        appState.stock[k][cName] = Math.round(((Number(appState.stock[k][cName]) || 0) + qty) * 1000) / 1000;
         saveState(appState);
+      }
+
+      function adjustStockPairsDirect(catId, groupId, power, companyName, deltaQty) {
+        const k = stockKey(catId, groupId, power);
+        const brandsObj = appState.stock[k] || {};
+        const targetComp = companyName || getDefaultCompanyName();
+        const actualKey = findCompanyKeyCaseInsensitive(brandsObj, targetComp) || targetComp;
+        const currentCompQty = Number(brandsObj[actualKey]) || 0;
+
+        if (deltaQty < 0) {
+          const removeAmt = Math.abs(deltaQty);
+          if (currentCompQty + 1e-9 < removeAmt) {
+            return { ok: false, available: currentCompQty, company: actualKey };
+          }
+          const nextQty = Math.max(0, Math.round((currentCompQty - removeAmt) * 1000) / 1000);
+          if (nextQty <= 1e-9) delete brandsObj[actualKey];
+          else brandsObj[actualKey] = nextQty;
+        } else {
+          brandsObj[actualKey] = Math.round((currentCompQty + deltaQty) * 1000) / 1000;
+        }
+
+        if (Object.keys(brandsObj).length === 0) {
+          delete appState.stock[k];
+        } else {
+          appState.stock[k] = brandsObj;
+        }
+
+        saveState(appState);
+        return { ok: true, company: actualKey };
+      }
+
+      function setCompanyExactStock(catId, groupId, power, companyName, exactQty) {
+        const k = stockKey(catId, groupId, power);
+        const brandsObj = appState.stock[k] || {};
+        const targetComp = companyName || getDefaultCompanyName();
+        const actualKey = findCompanyKeyCaseInsensitive(brandsObj, targetComp) || targetComp;
+        const cleanQty = Math.max(0, Math.round((Number(exactQty) || 0) * 1000) / 1000);
+
+        if (cleanQty <= 1e-9) {
+          delete brandsObj[actualKey];
+        } else {
+          brandsObj[actualKey] = cleanQty;
+        }
+
+        if (Object.keys(brandsObj).length === 0) {
+          delete appState.stock[k];
+        } else {
+          appState.stock[k] = brandsObj;
+        }
+
+        saveState(appState);
+        return { ok: true, company: actualKey, qty: cleanQty };
       }
 
       function findCompanyKeyCaseInsensitive(brandsObj, targetName) {
@@ -1925,6 +2069,86 @@ if ("serviceWorker" in navigator) {
         if (Object.keys(brandsObj).length === 0) delete appState.stock[k];
         saveState(appState);
         return deductedFrom;
+      }
+
+      /* Reverse / Undo a mistaken Sale entry */
+      function reverseSaleEntry(saleId) {
+        const idx = (appState.sales || []).findIndex(s => s.id === saleId);
+        if (idx === -1) return false;
+        const saleObj = appState.sales[idx];
+
+        const k = stockKey(saleObj.catId, saleObj.groupId, saleObj.power);
+        if (!appState.stock[k]) appState.stock[k] = {};
+
+        if (Array.isArray(saleObj.deductedFrom) && saleObj.deductedFrom.length > 0) {
+          saleObj.deductedFrom.forEach(item => {
+            const bName = item.brand || getDefaultCompanyName();
+            const restoreQty = Number(item.qty) || 0;
+            appState.stock[k][bName] = Math.round(((Number(appState.stock[k][bName]) || 0) + restoreQty) * 1000) / 1000;
+          });
+        } else {
+          const defComp = getDefaultCompanyName();
+          const restoreQty = Number(saleObj.qty) || 0;
+          appState.stock[k][defComp] = Math.round(((Number(appState.stock[k][defComp]) || 0) + restoreQty) * 1000) / 1000;
+        }
+
+        appState.sales.splice(idx, 1);
+        saveState(appState);
+        refreshAllViews();
+        const cat = getCategory(saleObj.catId);
+        showToast(`রিভার্স সফল: ${cat.short} ${saleObj.power} (${saleObj.qty} pr) স্টকে ফেরত গেছে`);
+        return true;
+      }
+
+      function renderRecentSales() {
+        const listEl = document.getElementById('recentSalesList');
+        const countEl = document.getElementById('recentSalesCount');
+        if (!listEl) return;
+
+        const sales = appState.sales || [];
+        if (countEl) countEl.textContent = `${sales.length} টি`;
+
+        if (sales.length === 0) {
+          listEl.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:4px 2px;">এখনো কোনো বিক্রয় এন্ট্রি নেই।</div>`;
+          return;
+        }
+
+        listEl.innerHTML = sales.slice(0, 40).map(s => {
+          const cat = getCategory(s.catId);
+          const qty = Number(s.qty) || 0;
+          const rates = getVariantPrices(s.catId, s.groupId);
+          const uProfit = isNaN(Number(s.unitProfit)) ? (rates.sell - rates.buy) : Number(s.unitProfit);
+          const totalProfit = Math.round(uProfit * qty * 100) / 100;
+          const compLabel = Array.isArray(s.deductedFrom) && s.deductedFrom.length > 0
+            ? s.deductedFrom.map(d => `${d.brand}: ${d.qty}`).join(', ')
+            : getDefaultCompanyName();
+          const timeStr = s.timestamp
+            ? new Date(Number(s.timestamp)).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            : '';
+
+          return `
+            <div class="sale-log-row">
+              <div style="min-width:0;flex:1;">
+                <div class="sale-meta" style="color:${cat.color};font-size:14.5px;">
+                  ${cat.short} &bull; ${s.power} &mdash; <span>${qty} pr</span>
+                </div>
+                <div class="sale-sub" style="font-size:12.5px;">
+                  ${compLabel} &bull; লাভ: <strong>৳${totalProfit}</strong> ${timeStr ? `&bull; ${timeStr}` : ''}
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" data-undo-sale-id="${s.id}" style="flex-shrink:0;">
+                ↩ Undo
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-undo-sale-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sId = btn.getAttribute('data-undo-sale-id');
+            reverseSaleEntry(sId);
+          });
+        });
       }
 
       function renderMarquee() {
@@ -2086,7 +2310,7 @@ if ("serviceWorker" in navigator) {
                 pricing: mergedPricing,
                 profile: { ...buildDefaultState().profile, ...(candidate.profile || {}) },
                 access: { ...buildDefaultState().access, ...(candidate.access || {}) },
-                cloudSync: { ...buildDefaultState().cloudSync, ...(candidate.cloudSync || {}) },
+                cloudSync: { ...appState.cloudSync, ...(candidate.cloudSync || {}) },
                 stock: candidate.stock || {},
                 sales: Array.isArray(candidate.sales) ? candidate.sales : [],
                 vanishedLowStockKeys: Array.isArray(candidate.vanishedLowStockKeys) ? candidate.vanishedLowStockKeys : [],
@@ -2318,52 +2542,173 @@ if ("serviceWorker" in navigator) {
         const defComp = getDefaultCompanyName();
 
         if (mode === 'entry') {
-          titleEl.textContent = 'Stock — Add Pairs';
+          let stockOp = 'add';
+          titleEl.textContent = 'Stock — Add / Subtract / Fix';
+          const entryObj = appState.stock[stockKey(catId, groupId, power)] || {};
+          const brandBreakdown = Object.entries(entryObj)
+            .filter(([, n]) => (Number(n) || 0) > 0)
+            .map(([b, n]) => `${b}: ${n}`)
+            .join(', ');
           const brandOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
+
           bodyEl.innerHTML = `
-            <div style="margin-bottom:10px;font-size:16px;font-weight:900;color:${cat.color};">
+            <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">
               ${cat.label} (${cat.short}) &bull; ${power} <span style="color:#64748b;font-weight:700;">(${currentStock} prs)</span>
             </div>
+            <div class="stock-breakdown-box">
+              বর্তমান স্টক: <strong>${currentStock} pairs</strong> (${brandBreakdown || 'খালি'})
+            </div>
+
+            <div class="mode-switch-bar" role="tablist">
+              <button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ যোগ (Add)</button>
+              <button type="button" class="mode-switch-btn" id="stockOpSubBtn">- বিয়োগ (Remove)</button>
+            </div>
+
             <div class="field-group">
-              <label>Company (Default: Others)</label>
+              <label>Company (কোম্পানি)</label>
               <select class="ctrl" id="modalBrandSelect">${brandOpts}</select>
             </div>
-            <div class="field-group" style="margin-bottom:12px;">
-              <label>Pairs</label>
+
+            <div class="field-group" style="margin-bottom:10px;">
+              <label id="modalStockQtyLabel">Pairs to Add</label>
               <input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" />
               <div class="quick-qty-chips" id="modalAddQtyChips"></div>
+              <div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;">
-              <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
-              <button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="modalSetExactBtn">সরাসরি সংখ্যা সেট করুন</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button>
+              </div>
             </div>
           `;
           modal.classList.add('open');
           bindQuickQtyChips('modalQtyInput', 'modalAddQtyChips', 1);
 
+          const addBtn = document.getElementById('stockOpAddBtn');
+          const subBtn = document.getElementById('stockOpSubBtn');
+          const qtyLbl = document.getElementById('modalStockQtyLabel');
+          const confirmBtn = document.getElementById('modalConfirmAddBtn');
+          const brandSel = document.getElementById('modalBrandSelect');
+          const hintEl = document.getElementById('modalCompStockHint');
+
+          function refreshCompHint() {
+            const compName = brandSel.value;
+            const compQty = getCompanyCellStock(catId, groupId, power, compName);
+            hintEl.textContent = `${compName} কোম্পানিতে আছে: ${compQty} pairs`;
+          }
+          refreshCompHint();
+          brandSel.addEventListener('change', refreshCompHint);
+
+          function setOp(nextOp) {
+            stockOp = nextOp;
+            if (stockOp === 'add') {
+              addBtn.className = 'mode-switch-btn active-add';
+              subBtn.className = 'mode-switch-btn';
+              qtyLbl.textContent = 'Pairs to Add';
+              confirmBtn.className = 'btn btn-primary';
+              confirmBtn.textContent = '+ Add Pairs';
+            } else {
+              addBtn.className = 'mode-switch-btn';
+              subBtn.className = 'mode-switch-btn active-sub';
+              qtyLbl.textContent = 'Pairs to Subtract (ভুল এন্ট্রি বিয়োগ)';
+              confirmBtn.className = 'btn btn-danger';
+              confirmBtn.textContent = '- Remove Pairs';
+            }
+          }
+
+          addBtn.onclick = () => setOp('add');
+          subBtn.onclick = () => setOp('sub');
+
+          document.getElementById('modalSetExactBtn').onclick = () => {
+            const compName = brandSel.value;
+            const curCompQty = getCompanyCellStock(catId, groupId, power, compName);
+            bodyEl.innerHTML = `
+              <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">
+                ${cat.label} (${cat.short}) &bull; ${power}
+              </div>
+              <div class="stock-breakdown-box">
+                কোম্পানি: <strong>${compName}</strong> &bull; বর্তমান স্টক: <strong>${curCompQty} pairs</strong>
+              </div>
+              <div class="field-group" style="margin-bottom:12px;">
+                <label>নতুন সঠিক পেয়ার সংখ্যা (Exact Pairs)</label>
+                <input class="ctrl" type="number" step="any" id="modalExactQtyInput" min="0" max="500" value="${curCompQty}" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-outline" id="backToStockModalBtn">Back</button>
+                <button type="button" class="btn btn-primary" id="saveExactQtyBtn">Save Stock</button>
+              </div>
+            `;
+            document.getElementById('backToStockModalBtn').onclick = () => openQuickActionModal('entry', catId, groupId, power);
+            document.getElementById('saveExactQtyBtn').onclick = () => {
+              const nextExact = Math.max(0, parseFloat(document.getElementById('modalExactQtyInput').value) || 0);
+              setCompanyExactStock(catId, groupId, power, compName, nextExact);
+              modal.classList.remove('open');
+              refreshAllViews();
+              showToast(`Set ${compName} (${cat.short} ${power}) to ${nextExact} pr`);
+            };
+          };
+
           document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
-          document.getElementById('modalConfirmAddBtn').onclick = () => {
-            const b = document.getElementById('modalBrandSelect').value;
+          confirmBtn.onclick = () => {
+            const b = brandSel.value;
             const q = Math.max(0.5, parseFloat(document.getElementById('modalQtyInput').value) || 1);
-            addStockPairs(catId, groupId, power, b, q);
-            modal.classList.remove('open');
-            refreshAllViews();
-            showToast(`Added ${q} pr (${b})`);
+            if (stockOp === 'add') {
+              addStockPairs(catId, groupId, power, b, q);
+              modal.classList.remove('open');
+              refreshAllViews();
+              showToast(`Added ${q} pr (${b})`);
+            } else {
+              const res = adjustStockPairsDirect(catId, groupId, power, b, -q);
+              if (!res.ok) {
+                showToast(`${res.company} এ মাত্র ${res.available} pr আছে`);
+                return;
+              }
+              modal.classList.remove('open');
+              refreshAllViews();
+              showToast(`Removed ${q} pr (${res.company})`);
+            }
           };
         } else {
-          if (currentStock <= 0) { showToast(`Out of stock: ${cat.short} ${power}`); return; }
-          titleEl.textContent = 'Sale';
+          const matchingSales = (appState.sales || []).filter(
+            s => s.catId === catId && s.groupId === groupId && s.power === power
+          );
+
+          if (currentStock <= 0 && matchingSales.length === 0) {
+            showToast(`Out of stock: ${cat.short} ${power}`);
+            return;
+          }
+
+          titleEl.textContent = 'Sale / Reverse';
           const entryObj = appState.stock[stockKey(catId, groupId, power)] || {};
           const brandBreakdown = Object.entries(entryObj).map(([b, n]) => `${b}: ${n}`).join(', ');
           const prices = getVariantPrices(catId, groupId);
           const saleCompOpts = appState.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('');
 
-          bodyEl.innerHTML = `
-            <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">${cat.label} (${cat.short}) &bull; ${power}</div>
-            <div style="font-size:13.5px;color:#475569;margin-bottom:8px;">
-              Available: <strong>${currentStock} pairs</strong> (${brandBreakdown || 'None'})<br/>
-              Sell Rate: <strong>৳${prices.sell}/pair</strong> &bull; Buy Rate: <strong>৳${prices.buy}/pair</strong>
+          const pastSalesHtml = matchingSales.length > 0 ? `
+            <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+              <div style="font-size:13px;font-weight:900;color:#dc2626;margin-bottom:6px;">
+                এই পাওয়ারের পূর্বের বিক্রয় (ভুল এন্ট্রি রিভার্স করুন):
+              </div>
+              ${matchingSales.slice(0, 5).map(ms => {
+                const cTxt = Array.isArray(ms.deductedFrom) && ms.deductedFrom.length
+                  ? ms.deductedFrom.map(d => `${d.brand}: ${d.qty}`).join(', ')
+                  : getDefaultCompanyName();
+                return `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;margin-bottom:5px;">
+                    <div style="font-size:12.5px;font-weight:800;color:#7f1d1d;">
+                      ${ms.qty} pr (${cTxt})
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" data-modal-undo-sale="${ms.id}">↩ রিভার্স</button>
+                  </div>
+                `;
+              }).join('')}
             </div>
+          ` : '';
+
+          const newSaleFormHtml = currentStock > 0 ? `
             <div class="field-group">
               <label>Company (Optional — Others: Others → Opticon → PRO UV 420)</label>
               <select class="ctrl" id="modalSaleCompany">${saleCompOpts}</select>
@@ -2377,35 +2722,63 @@ if ("serviceWorker" in navigator) {
               <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
               <button type="button" class="btn btn-success" id="modalConfirmSaleBtn">Confirm Sale</button>
             </div>
+          ` : `
+            <div style="font-size:13.5px;font-weight:800;color:#dc2626;margin-bottom:8px;">
+              বর্তমানে নতুন স্টক নেই (০ পেয়ার)। নিচ থেকে ভুল বিক্রয় রিভার্স করলে স্টকে ফেরত আসবে।
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" id="modalCancelBtn">Close</button>
+            </div>
+          `;
+
+          bodyEl.innerHTML = `
+            <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">${cat.label} (${cat.short}) &bull; ${power}</div>
+            <div style="font-size:13.5px;color:#475569;margin-bottom:8px;">
+              Available: <strong>${currentStock} pairs</strong> (${brandBreakdown || 'None'})<br/>
+              Sell Rate: <strong>৳${prices.sell}/pair</strong> &bull; Buy Rate: <strong>৳${prices.buy}/pair</strong>
+            </div>
+            ${newSaleFormHtml}
+            ${pastSalesHtml}
           `;
           modal.classList.add('open');
-          bindQuickQtyChips('modalSaleQty', 'modalSaleQtyChips', 1);
+
+          if (currentStock > 0) {
+            bindQuickQtyChips('modalSaleQty', 'modalSaleQtyChips', 1);
+            document.getElementById('modalConfirmSaleBtn').onclick = () => {
+              const rawQty = parseFloat(document.getElementById('modalSaleQty').value) || 1;
+              const qty = Math.min(currentStock, Math.max(0.5, rawQty));
+              const chosenCompany = document.getElementById('modalSaleCompany').value;
+              const deducted = deductStockPairs(catId, groupId, power, chosenCompany, qty);
+              if (!deducted) {
+                showToast(`Not enough stock in ${chosenCompany}`);
+                return;
+              }
+              const unitProfit = prices.sell - prices.buy;
+              appState.sales.unshift({
+                id: 'S' + Date.now(),
+                timestamp: Date.now(),
+                catId, groupId, power, qty,
+                amount: Math.round(qty * prices.sell * 100) / 100,
+                unitProfit,
+                deductedFrom: deducted
+              });
+              saveState(appState);
+              modal.classList.remove('open');
+              refreshAllViews();
+              const summaryText = deducted.map(d => `${d.brand} -${d.qty}`).join(', ');
+              showToast(`Sold ${qty} pr (${summaryText})`);
+            };
+          }
 
           document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
-          document.getElementById('modalConfirmSaleBtn').onclick = () => {
-            const rawQty = parseFloat(document.getElementById('modalSaleQty').value) || 1;
-            const qty = Math.min(currentStock, Math.max(0.5, rawQty));
-            const chosenCompany = document.getElementById('modalSaleCompany').value;
-            const deducted = deductStockPairs(catId, groupId, power, chosenCompany, qty);
-            if (!deducted) {
-              showToast(`Not enough stock in ${chosenCompany}`);
-              return;
-            }
-            const unitProfit = prices.sell - prices.buy;
-            appState.sales.unshift({
-              id: 'S' + Date.now(),
-              timestamp: Date.now(),
-              catId, groupId, power, qty,
-              amount: Math.round(qty * prices.sell * 100) / 100,
-              unitProfit,
-              deductedFrom: deducted
+
+          bodyEl.querySelectorAll('[data-modal-undo-sale]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const sId = btn.getAttribute('data-modal-undo-sale');
+              modal.classList.remove('open');
+              reverseSaleEntry(sId);
             });
-            saveState(appState);
-            modal.classList.remove('open');
-            refreshAllViews();
-            const summaryText = deducted.map(d => `${d.brand} -${d.qty}`).join(', ');
-            showToast(`Sold ${qty} pr (${summaryText})`);
-          };
+          });
         }
       }
 
@@ -2613,6 +2986,7 @@ if ("serviceWorker" in navigator) {
         renderProfitHeader();
         renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry');
         renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale');
+        renderRecentSales();
         renderLowStock();
         updateBackupStatusUI();
       }
