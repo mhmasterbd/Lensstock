@@ -421,8 +421,12 @@
 
     .lens-matrix tbody tr.group-header-row td { background: #e2e8f0; font-weight: 900; font-size: 13px; padding: 7px 1px; border-top: 2px solid #94a3b8; border-bottom: 1.5px solid #94a3b8; cursor: default; }
     .lens-matrix tbody tr.group-header-row td:first-child { background: #cbd5e1; color: #0f172a; font-size: 12.5px; }
-    .lens-matrix tbody tr.expand-group-row td { background: #f8fafc; color: #2563eb; font-size: 13px; font-weight: 800; padding: 8px 2px; border-bottom: 2px solid #94a3b8; cursor: default; }
-    .expand-power-btn { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 999px; border: 1px dashed #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .lens-matrix tbody tr.expand-group-row td { background: #f8fafc; color: #2563eb; font-size: 13px; font-weight: 800; padding: 8px 4px; border-bottom: 2px solid #94a3b8; cursor: default; }
+    .group-row-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+    .expand-power-btn { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 999px; border: 1px dashed #2563eb; background: #eff6ff; color: #1d4ed8; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .remove-power-btn { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 999px; border: 1px dashed #dc2626; background: #fef2f2; color: #b91c1c; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .removable-row-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; background: #f8fafc; }
+    .removable-row-item label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; cursor: pointer; flex: 1; margin: 0; }
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
 
@@ -1123,7 +1127,7 @@
         return Array.from(new Set(cleaned));
       }
 
-      function createWorkspaceData(shopTitle) {
+      function createWorkspaceData(shopTitle, ownerName) {
         const pricing = {};
         CATEGORIES.forEach(c => { pricing[c.id] = { ...c.rates }; });
         return {
@@ -1131,18 +1135,19 @@
             shopName: shopTitle || 'Optical Lens',
             logoDataUrl: '',
             address: '',
-            ownerName: '',
+            ownerName: ownerName || '',
             whatsappId: ''
           },
           subUserPermissions: {
             stock: true,
             sale: true,
             low: true,
-            settings: false
+            settings: true
           },
           pricing,
           brands: [...DEFAULT_COMPANIES],
           customPowersByGroup: {},
+          removedPowersByGroup: {},
           stock: {},
           sales: [],
           vanishedLowStockKeys: []
@@ -1193,6 +1198,7 @@
         }
         if (Array.isArray(rawObj.brands) && rawObj.brands.length) ws.brands = sanitizeCompanies(rawObj.brands);
         if (rawObj.customPowersByGroup && typeof rawObj.customPowersByGroup === 'object') ws.customPowersByGroup = rawObj.customPowersByGroup;
+        if (rawObj.removedPowersByGroup && typeof rawObj.removedPowersByGroup === 'object') ws.removedPowersByGroup = rawObj.removedPowersByGroup;
         if (rawObj.stock && typeof rawObj.stock === 'object') {
           const cleanStock = {};
           Object.entries(rawObj.stock).forEach(([k, val]) => {
@@ -1343,15 +1349,20 @@
         const ownerId = getActiveOwnerId();
         if (!ownerId) return createWorkspaceData('Optical Lens');
         if (!appState.workspacesByOwnerId[ownerId]) {
-          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(`${ownerId} Shop`);
+          const ownerUser = (appState.users || []).find(x => x.userId === ownerId);
+          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(
+            ownerUser ? `${ownerUser.username} Shop` : `${ownerId} Shop`,
+            ownerUser ? ownerUser.username : ''
+          );
         }
         const ws = appState.workspacesByOwnerId[ownerId];
         if (!ws.profile) ws.profile = createWorkspaceData(ownerId).profile;
-        if (!ws.subUserPermissions) ws.subUserPermissions = { stock: true, sale: true, low: true, settings: false };
+        if (!ws.subUserPermissions) ws.subUserPermissions = { stock: true, sale: true, low: true, settings: true };
         if (!ws.pricing) ws.pricing = {};
         CATEGORIES.forEach(c => { ws.pricing[c.id] = normalizeCategoryRates(c.id, ws.pricing[c.id]); });
         ws.brands = sanitizeCompanies(ws.brands);
         if (!ws.customPowersByGroup) ws.customPowersByGroup = {};
+        if (!ws.removedPowersByGroup) ws.removedPowersByGroup = {};
         if (!ws.stock) ws.stock = {};
         if (!Array.isArray(ws.sales)) ws.sales = [];
         if (!Array.isArray(ws.vanishedLowStockKeys)) ws.vanishedLowStockKeys = [];
@@ -1541,7 +1552,7 @@
         if (isCurrentUserAdmin() || u.role === 'owner') return true;
         if (tabName === 'admin') return false;
         const ws = getActiveWorkspace();
-        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: false };
+        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: true };
         return !!perms[tabName];
       }
 
@@ -1596,22 +1607,29 @@
         const adminNav = document.getElementById('adminNavBtn');
         if (adminNav) adminNav.classList.toggle('hidden-tab', !isCurrentUserAdmin());
 
+        const pendingOwnerReqs = (appState.ownerRegistrationRequests || []).filter(r => r.status === 'pending');
+        const pendingRes = (appState.restoreRequests || []).filter(r => r.status === 'pending');
+        const adminBadge = document.getElementById('adminPendingBadge');
+        if (adminBadge) adminBadge.textContent = String(pendingOwnerReqs.length + pendingRes.length);
+
         const tabs = ['stock', 'sale', 'low', 'settings'];
-        let firstAllowed = 'stock';
+        let firstAllowed = null;
         tabs.forEach(t => {
           const allowed = canAccessTab(t);
+          if (allowed && !firstAllowed) firstAllowed = t;
           const navBtn = document.querySelector(`.nav-btn[data-view="${t}"]`);
           if (navBtn) navBtn.classList.toggle('hidden-tab', !allowed);
         });
+        if (!firstAllowed) firstAllowed = 'stock';
 
-        ['stock', 'sale', 'low', 'settings'].forEach(t => { if (canAccessTab(t)) firstAllowed = firstAllowed || t; });
         const activePanel = document.querySelector('.view-panel.active');
         const currentView = activePanel ? activePanel.id.replace('view-', '') : 'stock';
-        if (!canAccessTab(currentView)) switchMainView(firstAllowed);
+        if (currentView !== 'admin' && !canAccessTab(currentView)) switchMainView(firstAllowed);
       }
 
       function switchMainView(viewName) {
-        if (!canAccessTab(viewName)) { showToast('এই সেকশনের অনুমতি নেই'); return; }
+        if (viewName === 'admin' && !isCurrentUserAdmin()) { showToast('Admin access required'); return; }
+        if (viewName !== 'admin' && !canAccessTab(viewName)) { showToast('এই সেকশনের অনুমতি নেই'); return; }
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
         document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
         if (viewName === 'admin') renderAdminPanel();
@@ -1866,12 +1884,15 @@
           userId: finalOwnerId, username: reqObj.username, email: reqObj.email, phone: reqObj.phone, password: reqObj.password,
           role: 'owner', ownerId: null, locked: false, createdAt: Date.now()
         });
-        if (!appState.workspacesByOwnerId[finalOwnerId]) appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`);
+        if (!appState.workspacesByOwnerId[finalOwnerId]) {
+          appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`, reqObj.username);
+        }
         reqObj.status = 'accepted';
         reqObj.assignedOwnerId = finalOwnerId;
         saveState(appState);
+        syncAuthAndShellVisibility();
         renderAdminPanel();
-        showToast(`Owner ID "${finalOwnerId}" অনুমোদন করা হয়েছে`);
+        showToast(`Owner ID "${finalOwnerId}" অনুমোদন করা হয়েছে — এখন শপের হিসাব ব্যবহার করতে পারবে`);
       }
 
       function rejectOwnerRegistrationRequest(reqId) {
@@ -1879,6 +1900,7 @@
         if (!reqObj) return;
         reqObj.status = 'rejected';
         saveState(appState);
+        syncAuthAndShellVisibility();
         renderAdminPanel();
         showToast('Owner Registration রিকুয়েস্ট বাতিল করা হয়েছে');
       }
@@ -2037,7 +2059,7 @@
         document.getElementById('profOwnerName').value = p.ownerName || '';
         document.getElementById('profWhatsappId').value = p.whatsappId || '';
 
-        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: false };
+        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: true };
         document.getElementById('permStock').checked = !!perms.stock;
         document.getElementById('permSale').checked = !!perms.sale;
         document.getElementById('permLow').checked = !!perms.low;
@@ -2077,18 +2099,24 @@
         const ws = getActiveWorkspace();
         const groups = [];
         const allItems = [];
-        function appendExtras(groupId, list) {
+        const removedMap = (ws.removedPowersByGroup && typeof ws.removedPowersByGroup === 'object') ? ws.removedPowersByGroup : {};
+
+        function applyCustomAndRemoved(groupId, baseList) {
+          const removedSet = new Set((Array.isArray(removedMap[groupId]) ? removedMap[groupId] : []).map(x => String(x)));
+          const filtered = baseList.filter(p => !removedSet.has(p.power));
           const extras = (ws.customPowersByGroup && ws.customPowersByGroup[groupId]) || [];
           extras.forEach(ex => {
-            if (ex && ex.power && !list.some(p => p.power === ex.power)) {
-              list.push({ power: ex.power, dividerAfter: !!ex.dividerAfter, isCustom: true });
+            if (ex && ex.power && !removedSet.has(ex.power) && !filtered.some(p => p.power === ex.power)) {
+              filtered.push({ power: ex.power, dividerAfter: !!ex.dividerAfter, isCustom: true });
             }
           });
+          return filtered;
         }
+
         function addGroup(id, title, jumpLabel, jumpSub, powersList) {
-          appendExtras(id, powersList);
-          groups.push({ id, title, jumpLabel, jumpSub, powers: powersList });
-          powersList.forEach(p => { allItems.push({ groupId: id, groupTitle: title, power: p.power, dividerAfter: !!p.dividerAfter }); });
+          const finalPowers = applyCustomAndRemoved(id, powersList);
+          groups.push({ id, title, jumpLabel, jumpSub, powers: finalPowers });
+          finalPowers.forEach(p => { allItems.push({ groupId: id, groupTitle: title, power: p.power, dividerAfter: !!p.dividerAfter }); });
         }
         const minusSph = [{ power: 'plano', dividerAfter: false }];
         for (let v = 25; v <= 600; v += 25) minusSph.push({ power: `-${v}`, dividerAfter: v === 600 });
@@ -2357,7 +2385,6 @@
         return true;
       }
 
-      /* Edit Sale History Modal (Everything editable EXCEPT 'byUser') */
       function openEditSaleHistoryModal(saleId) {
         const ws = getActiveWorkspace();
         const saleObj = (ws.sales || []).find(s => s.id === saleId);
@@ -2478,7 +2505,6 @@
         };
       }
 
-      /* Render Detailed Sales History Table with Totals at the Bottom */
       function renderSalesHistoryTable() {
         const ws = getActiveWorkspace();
         const container = document.getElementById('salesHistoryContainer');
@@ -2782,11 +2808,101 @@
           });
 
           if (!q) {
-            tbodyHtml += `<tr class="expand-group-row"><td colspan="${CATEGORIES.length + 1}"><button type="button" class="expand-power-btn" data-expand-grp="${grp.id}"><span>+ Add Power (${grp.title})</span></button></td></tr>`;
+            tbodyHtml += `
+              <tr class="expand-group-row">
+                <td colspan="${CATEGORIES.length + 1}">
+                  <div class="group-row-actions">
+                    <button type="button" class="expand-power-btn" data-expand-grp="${grp.id}"><span>+ Add Power (${grp.title})</span></button>
+                    <button type="button" class="remove-power-btn" data-remove-grp="${grp.id}"><span>&minus; Remove Row</span></button>
+                  </div>
+                </td>
+              </tr>
+            `;
           }
         });
         tbodyHtml += '</tbody>';
         table.innerHTML = theadHtml + tbodyHtml;
+      }
+
+      function openRemoveRowModal(groupId) {
+        if (!canAccessTab('stock') && !canAccessTab('sale')) { showToast('Access disabled'); return; }
+        const ws = getActiveWorkspace();
+        const grp = CATALOG.groups.find(g => g.id === groupId);
+        if (!grp) return;
+
+        if (!grp.powers || grp.powers.length === 0) {
+          showToast(`${grp.title} গ্রুপে কোনো সারি নেই`);
+          return;
+        }
+
+        const modal = document.getElementById('actionModal');
+        const itemsHtml = grp.powers.map((pObj, idx) => {
+          let totalPairs = 0;
+          CATEGORIES.forEach(c => { totalPairs += getCellTotal(c.id, groupId, pObj.power); });
+          return `
+            <div class="removable-row-item">
+              <label>
+                <input type="checkbox" class="rem-row-chk" value="${pObj.power}" style="width:17px;height:17px;accent-color:#dc2626;" />
+                <span>${pObj.power}</span>
+              </label>
+              <span style="font-size:12px;font-weight:800;color:#475569;">${totalPairs > 0 ? `${totalPairs} pr` : '0 pr'}</span>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('actionModalTitle').textContent = `সারি রিমুভ করুন (${grp.title})`;
+        document.getElementById('actionModalBody').innerHTML = `
+          <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;">যে সারি বা পাওয়ার রিমুভ করতে চান তা সিলেক্ট করুন:</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <button type="button" class="btn btn-outline btn-xs" id="selectAllRemRowsBtn">সব সিলেক্ট</button>
+            <button type="button" class="btn btn-outline btn-xs" id="clearAllRemRowsBtn">আনসিলেক্ট</button>
+          </div>
+          <div style="max-height:280px;overflow-y:auto;margin-bottom:12px;">
+            ${itemsHtml}
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-danger" id="modalConfirmRemoveRowsBtn">Remove Selected</button>
+          </div>
+        `;
+        modal.classList.add('open');
+
+        document.getElementById('selectAllRemRowsBtn').onclick = () => {
+          modal.querySelectorAll('.rem-row-chk').forEach(ch => { ch.checked = true; });
+        };
+        document.getElementById('clearAllRemRowsBtn').onclick = () => {
+          modal.querySelectorAll('.rem-row-chk').forEach(ch => { ch.checked = false; });
+        };
+        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+
+        document.getElementById('modalConfirmRemoveRowsBtn').onclick = () => {
+          const selectedPowers = Array.from(modal.querySelectorAll('.rem-row-chk:checked')).map(ch => ch.value);
+          if (selectedPowers.length === 0) {
+            showToast('অন্তত একটি সারি সিলেক্ট করুন');
+            return;
+          }
+
+          if (!ws.removedPowersByGroup) ws.removedPowersByGroup = {};
+          const existingRemoved = Array.isArray(ws.removedPowersByGroup[groupId]) ? ws.removedPowersByGroup[groupId] : [];
+          ws.removedPowersByGroup[groupId] = Array.from(new Set([...existingRemoved, ...selectedPowers]));
+
+          if (ws.customPowersByGroup && Array.isArray(ws.customPowersByGroup[groupId])) {
+            ws.customPowersByGroup[groupId] = ws.customPowersByGroup[groupId].filter(ex => !selectedPowers.includes(ex.power));
+          }
+
+          selectedPowers.forEach(pwr => {
+            CATEGORIES.forEach(c => {
+              const k = stockKey(c.id, groupId, pwr);
+              if (ws.stock[k]) delete ws.stock[k];
+            });
+          });
+
+          saveState(appState);
+          rebuildCatalog();
+          modal.classList.remove('open');
+          refreshAllViews();
+          showToast(`${selectedPowers.length}টি সারি (${grp.title}) রিমুভ করা হয়েছে`);
+        };
       }
 
       function bindQuickQtyChips(inputId, containerId, defaultVal) {
@@ -2842,6 +2958,9 @@
         document.getElementById('modalSavePowerBtn').onclick = () => {
           const pwrStr = (document.getElementById('newPowerLabelInput').value || '').trim();
           if (!pwrStr) { showToast('Enter a power value.'); return; }
+          if (ws.removedPowersByGroup && Array.isArray(ws.removedPowersByGroup[groupId])) {
+            ws.removedPowersByGroup[groupId] = ws.removedPowersByGroup[groupId].filter(x => x !== pwrStr);
+          }
           if (!ws.customPowersByGroup[groupId]) ws.customPowersByGroup[groupId] = [];
           if (!ws.customPowersByGroup[groupId].some(x => x.power === pwrStr)) ws.customPowersByGroup[groupId].push({ power: pwrStr, dividerAfter: true });
           const qty = Math.max(0, parseFloat(document.getElementById('newPowerQtyInput').value) || 0);
@@ -2854,7 +2973,6 @@
         };
       }
 
-      /* Stock & Sale Modal (Sale cancel option REMOVED from here and kept ONLY in Sales History table!) */
       function openQuickActionModal(mode, catId, groupId, power) {
         if (mode === 'entry' && !canAccessTab('stock')) { showToast('Stock access disabled'); return; }
         if (mode === 'sale' && !canAccessTab('sale')) { showToast('Sale access disabled'); return; }
@@ -3373,6 +3491,7 @@
           }
           appState.ownerRegistrationRequests.unshift({ id: 'OREG_' + Date.now(), desiredUserId: desiredId, username, email, phone, password, status: 'pending', requestedAt: Date.now() });
           saveState(appState);
+          syncAuthAndShellVisibility();
           document.getElementById('registerRequestForm').reset();
           showAuthPanel('login');
           showToast('Owner Registration রিকুয়েস্ট Admin-এর কাছে পাঠানো হয়েছে');
@@ -3504,6 +3623,8 @@
           document.getElementById(tId).addEventListener('click', (e) => {
             const expandBtn = e.target.closest('[data-expand-grp]');
             if (expandBtn) { openExpandPowerModal(expandBtn.getAttribute('data-expand-grp')); return; }
+            const removeBtn = e.target.closest('[data-remove-grp]');
+            if (removeBtn) { openRemoveRowModal(removeBtn.getAttribute('data-remove-grp')); return; }
             const td = e.target.closest('td[data-cat]');
             if (!td) return;
             openQuickActionModal(td.dataset.mode, td.dataset.cat, td.dataset.grp, td.dataset.pwr);
