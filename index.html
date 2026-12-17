@@ -2836,7 +2836,7 @@
         }
 
         const modal = document.getElementById('actionModal');
-        const itemsHtml = grp.powers.map((pObj, idx) => {
+        const itemsHtml = grp.powers.map((pObj) => {
           let totalPairs = 0;
           CATEGORIES.forEach(c => { totalPairs += getCellTotal(c.id, groupId, pObj.power); });
           return `
