@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#111111">
@@ -338,15 +338,62 @@
       margin-bottom: 8px;
     }
 
-    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; padding: 0 3px; flex-wrap: wrap; }
+    .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 0 3px; flex-wrap: wrap; }
     .panel-title { margin: 0; font-size: 19px; font-weight: 900; color: var(--text-main); }
 
-    .profit-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .profit-pill { border-radius: 9px; padding: 5px 9px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; min-width: 96px; }
+    /* Profit Strip: Daily -> Monthly -> Lifetime (Own & Others stacked) */
+    .profit-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(128px, 1fr));
+      gap: 6px;
+      flex: 1 1 auto;
+      max-width: 560px;
+    }
+
+    .profit-pill {
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .profit-pill.daily { background: #fefce8; border: 1px solid #facc15; color: #713f12; }
     .profit-pill.monthly { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
     .profit-pill.lifetime { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
-    .profit-pill-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; line-height: 1.1; }
-    .profit-pill-val { font-size: 14.5px; font-weight: 900; line-height: 1.2; margin-top: 1px; }
+
+    .profit-pill-lbl {
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+      padding-bottom: 2px;
+    }
+
+    .profit-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .profit-sub-tag {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .profit-sub-tag.own { background: #dbeafe; color: #1d4ed8; }
+    .profit-sub-tag.others { background: #fef3c7; color: #92400e; }
+    .profit-sub-val { font-weight: 900; font-size: 12.5px; }
 
     .ctrl {
       width: 100%;
@@ -465,7 +512,7 @@
 
     table.sales-history-table {
       width: 100%;
-      min-width: 760px;
+      min-width: 820px;
       border-collapse: collapse;
       font-size: 12.5px;
       font-variant-numeric: tabular-nums;
@@ -483,7 +530,7 @@
 
     .sales-history-table tbody td {
       padding: 8px 7px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
       border-right: 1px solid #e2e8f0;
       font-weight: 700;
       color: #0f172a;
@@ -491,7 +538,41 @@
       white-space: nowrap;
     }
 
-    .sales-history-table tbody tr:nth-child(even) { background: #f8fafc; }
+    /* Distinct row shades for own vs others */
+    .sales-history-table tbody tr.sale-row-others td {
+      background: #fffbeb;
+    }
+    .sales-history-table tbody tr.sale-row-others:hover td {
+      background: #fef3c7;
+    }
+
+    .sales-history-table tbody tr.sale-row-own td {
+      background: #eff6ff;
+    }
+    .sales-history-table tbody tr.sale-row-own:hover td {
+      background: #dbeafe;
+    }
+
+    .sale-for-toggle-btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
+    .sale-for-toggle-btn.others {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .sale-for-toggle-btn.own {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #3b82f6;
+    }
 
     .sales-history-total-bar {
       display: flex;
@@ -656,13 +737,13 @@
         <div class="shop-logo-thumb" id="authShopLogo" style="width:44px;height:44px;"></div>
         <div>
           <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Live Cloud Auth • Login, Owner Request ও OTP Reset</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Live Cloud Auth • Login, Owner Request &amp; OTP Reset</div>
         </div>
       </div>
 
       <div class="auth-cloud-box">
         <div class="auth-cloud-head">
-          <span>Cloud Sync (সব ফোনে একসাথে)</span>
+          <span>Cloud Sync (All Devices)</span>
           <span class="sync-pill" id="authCloudStatus">Local</span>
         </div>
         <div style="display:grid;grid-template-columns:1.5fr 1fr auto;gap:6px;">
@@ -682,12 +763,12 @@
       <form id="loginForm">
         <div class="field-group">
           <label for="loginIdentifierInput">User ID / Username / Email / Phone</label>
-          <input class="ctrl" type="text" id="loginIdentifierInput" placeholder="User ID, Email বা Phone লিখুন" required />
+          <input class="ctrl" type="text" id="loginIdentifierInput" placeholder="Enter User ID, Email or Phone" required />
         </div>
         <div class="field-group" style="margin-bottom:8px;">
           <label for="loginPasswordInput">Password</label>
           <div class="password-wrap">
-            <input class="ctrl" type="password" id="loginPasswordInput" placeholder="পাসওয়ার্ড লিখুন" required />
+            <input class="ctrl" type="password" id="loginPasswordInput" placeholder="Enter password" required />
             <button type="button" class="eye-toggle-btn" data-toggle-pass="loginPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
           </div>
         </div>
@@ -700,20 +781,20 @@
       <form id="registerRequestForm" class="hidden">
         <div class="field-group">
           <label for="regUsernameInput">Username / Desired Owner ID</label>
-          <input class="ctrl" type="text" id="regUsernameInput" placeholder="যেমন: shop_owner_1" required />
+          <input class="ctrl" type="text" id="regUsernameInput" placeholder="e.g. shop_owner_1" required />
         </div>
         <div class="field-group">
-          <label for="regEmailInput">Email (মেইল — OTP রিসেটের জন্য প্রয়োজন)</label>
+          <label for="regEmailInput">Email (Required for OTP reset)</label>
           <input class="ctrl" type="email" id="regEmailInput" placeholder="example@mail.com" required />
         </div>
         <div class="field-group">
-          <label for="regPhoneInput">Phone Number (ফোন নাম্বার)</label>
+          <label for="regPhoneInput">Phone Number</label>
           <input class="ctrl" type="tel" id="regPhoneInput" placeholder="01XXXXXXXXX" required />
         </div>
         <div class="field-group" style="margin-bottom:12px;">
-          <label for="regPasswordInput">Password (পাসওয়ার্ড)</label>
+          <label for="regPasswordInput">Password</label>
           <div class="password-wrap">
-            <input class="ctrl" type="password" id="regPasswordInput" placeholder="পাসওয়ার্ড দিন" minlength="4" required />
+            <input class="ctrl" type="password" id="regPasswordInput" placeholder="Create password" minlength="4" required />
             <button type="button" class="eye-toggle-btn" data-toggle-pass="regPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
           </div>
         </div>
@@ -729,14 +810,14 @@
         <div id="forgotStep1SendOtp">
           <div class="field-group" style="margin-bottom:12px;">
             <label for="forgotEmailInput">Registered Email Address</label>
-            <input class="ctrl" type="email" id="forgotEmailInput" placeholder="রেজিস্টার্ড ইমেইল লিখুন" required />
+            <input class="ctrl" type="email" id="forgotEmailInput" placeholder="Enter registered email" required />
           </div>
           <button type="button" class="btn btn-primary" id="sendOtpBtn" style="width:100%;height:40px;">Send OTP to Email</button>
         </div>
 
         <div id="forgotStep2VerifyOtp" class="hidden">
           <div class="otp-preview-banner" id="otpDemoNotice">
-            OTP পাঠানো হয়েছে। নিচে 6-digit OTP কোড ও নতুন পাসওয়ার্ড দিন।
+            OTP sent. Enter the 6-digit OTP code and new password below.
           </div>
           <div class="field-group">
             <label for="otpCodeInput">6-Digit OTP Code</label>
@@ -745,7 +826,7 @@
           <div class="field-group" style="margin-bottom:12px;">
             <label for="newResetPasswordInput">New Password</label>
             <div class="password-wrap">
-              <input class="ctrl" type="password" id="newResetPasswordInput" placeholder="নতুন পাসওয়ার্ড দিন" minlength="4" />
+              <input class="ctrl" type="password" id="newResetPasswordInput" placeholder="Enter new password" minlength="4" />
               <button type="button" class="eye-toggle-btn" data-toggle-pass="newResetPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
             </div>
           </div>
@@ -768,7 +849,7 @@
     <main class="main-wrap">
 
       <div class="impersonate-banner hidden no-print" id="impersonateBanner">
-        <span id="impersonateBannerText">Admin হিসেবে অ্যাকাউন্ট অ্যাক্সেস করা হয়েছে</span>
+        <span id="impersonateBannerText">Account accessed by Admin</span>
         <button type="button" class="btn btn-primary btn-sm" id="exitImpersonateBtn">↩ Back to Admin</button>
       </div>
 
@@ -799,7 +880,7 @@
         <div class="panel-card" id="stockContentBox">
           <div class="panel-header">
             <h2 class="panel-title">Stock</h2>
-            <span style="font-size:12px;font-weight:800;color:#475569;">সেলে চাপলে কোম্পানি ও পেয়ার এডিট করা যাবে</span>
+            <span style="font-size:12px;font-weight:800;color:#475569;">Tap a cell to edit company &amp; pairs</span>
           </div>
 
           <div class="matrix-toolbar">
@@ -819,13 +900,38 @@
           <div class="panel-header">
             <h2 class="panel-title">Sale</h2>
             <div class="profit-strip" aria-label="Profit summary">
+              <div class="profit-pill daily">
+                <span class="profit-pill-lbl">Daily Profit</span>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag own">own</span>
+                  <span class="profit-sub-val" id="dailyProfitOwnVal">৳0</span>
+                </div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag others">others</span>
+                  <span class="profit-sub-val" id="dailyProfitOthersVal">৳0</span>
+                </div>
+              </div>
               <div class="profit-pill monthly">
                 <span class="profit-pill-lbl">Monthly Profit</span>
-                <span class="profit-pill-val" id="monthlyProfitVal">৳0</span>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag own">own</span>
+                  <span class="profit-sub-val" id="monthlyProfitOwnVal">৳0</span>
+                </div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag others">others</span>
+                  <span class="profit-sub-val" id="monthlyProfitOthersVal">৳0</span>
+                </div>
               </div>
               <div class="profit-pill lifetime">
                 <span class="profit-pill-lbl">Lifetime Profit</span>
-                <span class="profit-pill-val" id="lifetimeProfitVal">৳0</span>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag own">own</span>
+                  <span class="profit-sub-val" id="lifetimeProfitOwnVal">৳0</span>
+                </div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag others">others</span>
+                  <span class="profit-sub-val" id="lifetimeProfitOthersVal">৳0</span>
+                </div>
               </div>
             </div>
           </div>
@@ -842,8 +948,8 @@
           <!-- Detailed Sales History Table -->
           <div class="recent-sales-wrap">
             <div class="recent-sales-head">
-              <h3 class="recent-sales-title">বিক্রয়ের হিস্টোরি (Sales History)</h3>
-              <span style="font-size:12px;font-weight:800;color:#64748b;" id="recentSalesCount">0 টি এন্ট্রি</span>
+              <h3 class="recent-sales-title">Sales History</h3>
+              <span style="font-size:12px;font-weight:800;color:#64748b;" id="recentSalesCount">0 entries</span>
             </div>
             <div id="salesHistoryContainer"></div>
           </div>
@@ -875,38 +981,38 @@
         <div class="panel-card">
           <div class="panel-header">
             <h2 class="panel-title">Admin Panel</h2>
-            <span class="status-badge status-active" id="autoBackupTimerBadge">২৪ ঘণ্টায় ১ বার অটো ব্যাকআপ চালু</span>
+            <span class="status-badge status-active" id="autoBackupTimerBadge">24h Auto Backup Active</span>
           </div>
 
           <div class="settings-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
               <div>
-                <h3 class="settings-box-title" style="margin:0;">পুরনো ব্রাউজার স্টক ডাটা রিকভারি (Legacy Scan)</h3>
-                <div style="font-size:12px;font-weight:700;color:#475569;">এই ব্রাউজারে থাকা পুরনো ভার্সনের স্টক স্ক্যান করে বর্তমান অ্যাকাউন্টে আনুন</div>
+                <h3 class="settings-box-title" style="margin:0;">Legacy Browser Stock Recovery</h3>
+                <div style="font-size:12px;font-weight:700;color:#475569;">Scan old browser storage and recover stock into active workspace</div>
               </div>
               <button type="button" class="btn btn-success btn-sm" id="scanLegacyStorageBtn">Scan &amp; Recover Old Stock</button>
             </div>
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">Owner Registration রিকুয়েস্ট (Accept / বাতিল)</h3>
+            <h3 class="settings-box-title">Owner Registration Requests (Accept / Reject)</h3>
             <div id="regRequestsList"></div>
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">সকল Owner ও Sub-User তালিকা (Access Account / Lock / Edit)</h3>
+            <h3 class="settings-box-title">All Owners &amp; Sub-Users (Access / Lock / Edit)</h3>
             <div id="allUsersManageList"></div>
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">ব্যাকআপ রিস্টোর রিকুয়েস্ট (Accept / বাতিল)</h3>
+            <h3 class="settings-box-title">Backup Restore Requests (Accept / Reject)</h3>
             <div id="restoreRequestsList"></div>
           </div>
 
           <div class="settings-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-              <h3 class="settings-box-title" style="margin:0;">২৪-ঘণ্টার অটো ব্যাকআপ সমূহ (Direct Restore)</h3>
-              <button type="button" class="btn btn-primary btn-sm" id="runAutoBackupNowBtn">এখনই Auto Snapshot নিন</button>
+              <h3 class="settings-box-title" style="margin:0;">24h Auto Backup Snapshots (Direct Restore)</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="runAutoBackupNowBtn">Take Auto Snapshot Now</button>
             </div>
             <div id="autoBackupSnapshotsList"></div>
           </div>
@@ -921,7 +1027,7 @@
           </div>
 
           <div class="settings-box" id="ownerSubUsersSection">
-            <h3 class="settings-box-title">Sub-User Access (সর্বোচ্চ ২ জন — Shared Stock &amp; Sale)</h3>
+            <h3 class="settings-box-title">Sub-User Access (Max 2 — Shared Stock &amp; Sale)</h3>
             <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="subUserQuotaLabel">
               Owner Workspace: — (0 / 2 Sub-Users)
             </div>
@@ -936,7 +1042,7 @@
                 <div class="field-group">
                   <label for="subUserPassInput">Password</label>
                   <div class="password-wrap">
-                    <input class="ctrl" type="password" id="subUserPassInput" placeholder="পাসওয়ার্ড দিন" required />
+                    <input class="ctrl" type="password" id="subUserPassInput" placeholder="Enter password" required />
                     <button type="button" class="eye-toggle-btn" data-toggle-pass="subUserPassInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
                   </div>
                 </div>
@@ -984,7 +1090,7 @@
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">Live Cloud Sync (দুই ফোনে রিয়েল-টাইম সিংক)</h3>
+            <h3 class="settings-box-title">Live Cloud Sync (Real-Time Multi-Device)</h3>
             <form id="cloudSyncForm">
               <div class="field-group">
                 <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
@@ -1038,7 +1144,7 @@
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">File Backup &amp; Restore (পুরনো ও নতুন JSON সাপোর্টেড)</h3>
+            <h3 class="settings-box-title">File Backup &amp; Restore (Legacy &amp; V2 JSON Supported)</h3>
             <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">24h Auto Backup status</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
               <button type="button" class="btn btn-primary" id="settingsBackupBtn">Download JSON Backup</button>
@@ -1102,6 +1208,10 @@
       const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
       const MAX_SUB_USERS_PER_OWNER = 2;
       let memoryStore = null;
+
+      function normalizeSaleFor(val) {
+        return String(val || '').trim().toLowerCase() === 'own' ? 'own' : 'others';
+      }
 
       function loadCloudConfig() {
         try {
@@ -1242,7 +1352,9 @@
           });
           ws.stock = cleanStock;
         }
-        if (Array.isArray(rawObj.sales)) ws.sales = rawObj.sales;
+        if (Array.isArray(rawObj.sales)) {
+          ws.sales = rawObj.sales.map(s => ({ ...s, saleFor: normalizeSaleFor(s.saleFor) }));
+        }
         if (Array.isArray(rawObj.vanishedLowStockKeys)) ws.vanishedLowStockKeys = rawObj.vanishedLowStockKeys;
         return ws;
       }
@@ -1315,7 +1427,7 @@
           const banner = document.getElementById('legacyRecoveryBanner');
           if (banner) {
             banner.classList.remove('hidden');
-            banner.textContent = `আগের ব্রাউজার ডাটা (${recoveredSourceKey}) থেকে মোট ${recoveredPairs} জোড়া লেন্স স্বয়ংক্রিয়ভাবে রিকভার করা হয়েছে!`;
+            banner.textContent = `Recovered ${recoveredPairs} lens pairs from previous browser data (${recoveredSourceKey}).`;
           }
         }
         return recoveredPairs;
@@ -1378,6 +1490,7 @@
         if (!ws.removedPowersByGroup) ws.removedPowersByGroup = {};
         if (!ws.stock) ws.stock = {};
         if (!Array.isArray(ws.sales)) ws.sales = [];
+        else ws.sales.forEach(s => { s.saleFor = normalizeSaleFor(s.saleFor); });
         if (!Array.isArray(ws.vanishedLowStockKeys)) ws.vanishedLowStockKeys = [];
         return ws;
       }
@@ -1395,15 +1508,15 @@
 
       function accessUserAccountByAdmin(targetUserId) {
         const adminActor = getCurrentUser();
-        if (!adminActor || adminActor.role !== 'admin' || adminActor.locked) { showToast('শুধুমাত্র Admin যেকোনো অ্যাকাউন্টে প্রবেশ করতে পারেন'); return; }
+        if (!adminActor || adminActor.role !== 'admin' || adminActor.locked) { showToast('Only Admin can access accounts'); return; }
         const targetUser = (appState.users || []).find(u => u.userId === targetUserId);
-        if (!targetUser) { showToast('ইউজার পাওয়া যায়নি'); return; }
+        if (!targetUser) { showToast('User not found'); return; }
         if (targetUser.userId === adminActor.userId) {
           setSessionUser(targetUser.userId, null); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); return;
         }
         setSessionUser(targetUser.userId, adminActor.userId);
         rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('stock');
-        showToast(`${targetUser.userId} (${targetUser.role}) অ্যাকাউন্টে প্রবেশ করেছেন`);
+        showToast(`Accessed ${targetUser.userId} (${targetUser.role})`);
       }
 
       function exitImpersonationToAdmin() {
@@ -1411,7 +1524,7 @@
         if (!adminActor) return;
         setSessionUser(adminActor.userId, null);
         rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('admin');
-        showToast('Admin অ্যাকাউন্টে ফিরে এসেছেন');
+        showToast('Returned to Admin account');
       }
 
       function getDefaultCompanyName() {
@@ -1515,7 +1628,7 @@
           rebuildCatalog();
           syncAuthAndShellVisibility();
           refreshAllViews();
-          if (!silent) showToast('Cloud থেকে সর্বশেষ ডাটা সিংক হয়েছে');
+          if (!silent) showToast('Synced latest data from Cloud');
           return true;
         } catch (err) {
           setSyncBadge('err', 'Offline'); return false;
@@ -1548,7 +1661,7 @@
         saveState(appState);
         renderAdminPanel();
         updateBackupStatusUI();
-        if (!silentToast) showToast('২৪-ঘণ্টার অটো ব্যাকআপ স্ন্যাপশট সেভ হয়েছে');
+        if (!silentToast) showToast('24h auto backup snapshot saved');
       }
 
       function checkAndRunScheduled24hBackup() {
@@ -1600,7 +1713,7 @@
           setSessionUser(null, null);
           authScreen.classList.remove('hidden');
           mainShell.classList.add('hidden');
-          showToast('আপনার অ্যাকাউন্ট Lock করা হয়েছে');
+          showToast('Your account is locked');
           return;
         }
 
@@ -1612,7 +1725,7 @@
         if (banner) {
           if (impAdmin) {
             banner.classList.remove('hidden');
-            if (bannerText) bannerText.textContent = `Admin (${impAdmin.userId}) এখন ${u.userId} (${u.role}) অ্যাকাউন্টে কাজ করছেন`;
+            if (bannerText) bannerText.textContent = `Admin (${impAdmin.userId}) is acting as ${u.userId} (${u.role})`;
           } else banner.classList.add('hidden');
         }
 
@@ -1657,7 +1770,7 @@
 
       function switchMainView(viewName) {
         if (viewName === 'admin' && !isCurrentUserAdmin()) { showToast('Admin access required'); return; }
-        if (viewName !== 'admin' && !canAccessTab(viewName)) { showToast('এই সেকশনের অনুমতি নেই'); return; }
+        if (viewName !== 'admin' && !canAccessTab(viewName)) { showToast('Access disabled for this tab'); return; }
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
         document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
         if (viewName === 'admin') renderAdminPanel();
@@ -1718,7 +1831,7 @@
         if (quotaLabel) quotaLabel.textContent = `Owner ID: ${ownerId} • Sub-Users: ${subs.length} / ${MAX_SUB_USERS_PER_OWNER} (Shared Stock & Sale)`;
 
         if (subs.length === 0) {
-          listEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">এই Owner-এর অধীনে এখনো কোনো Sub-User নেই।</div>`;
+          listEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No sub-users under this owner yet.</div>`;
         } else {
           listEl.innerHTML = subs.map(s => `
             <div class="admin-item-card">
@@ -1740,13 +1853,13 @@
             const target = appState.users.find(x => x.userId === sid);
             if (!target) return;
             target.locked = !target.locked; saveState(appState); renderOwnerSubUsersUI(); renderAdminPanel();
-            showToast(`${target.userId} অ্যাকাউন্ট ${target.locked ? 'Lock' : 'Unlock'} করা হয়েছে`);
+            showToast(`${target.userId} ${target.locked ? 'locked' : 'unlocked'}`);
           }));
         }
         if (addBtn && formEl) {
           const isFull = subs.length >= MAX_SUB_USERS_PER_OWNER;
           addBtn.disabled = isFull;
-          addBtn.textContent = isFull ? 'সর্বোচ্চ ২ জন Sub-User পূর্ণ হয়েছে' : '+ Add Sub-User Access';
+          addBtn.textContent = isFull ? 'Maximum 2 sub-users reached' : '+ Add Sub-User Access';
         }
       }
 
@@ -1759,7 +1872,7 @@
         const regReqEl = document.getElementById('regRequestsList');
         if (regReqEl) {
           if (pendingOwnerReqs.length === 0) {
-            regReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">কোনো পেন্ডিং Owner Registration রিকুয়েস্ট নেই।</div>`;
+            regReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No pending owner registration requests.</div>`;
           } else {
             regReqEl.innerHTML = pendingOwnerReqs.map(req => {
               const timeStr = new Date(Number(req.requestedAt) || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1772,7 +1885,7 @@
                     </div>
                     <div style="display:flex;gap:6px;">
                       <button type="button" class="btn btn-success btn-sm" data-accept-owner-req="${req.id}">Accept</button>
-                      <button type="button" class="btn btn-danger btn-sm" data-reject-owner-req="${req.id}">বাতিল</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-reject-owner-req="${req.id}">Reject</button>
                     </div>
                   </div>
                 </div>
@@ -1814,22 +1927,22 @@
             const target = appState.users.find(x => x.userId === uid);
             if (!target || target.userId === 'admin') return;
             target.locked = !target.locked; saveState(appState); renderAdminPanel(); renderOwnerSubUsersUI();
-            showToast(`${target.userId} অ্যাকাউন্ট ${target.locked ? 'Lock' : 'Unlock'} করা হয়েছে`);
+            showToast(`${target.userId} ${target.locked ? 'locked' : 'unlocked'}`);
           }));
         }
 
         const resReqEl = document.getElementById('restoreRequestsList');
         if (resReqEl) {
           if (pendingRes.length === 0) {
-            resReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">কোনো ব্যাকআপ রিস্টোর রিকুয়েস্ট নেই।</div>`;
+            resReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No pending restore requests.</div>`;
           } else {
             resReqEl.innerHTML = pendingRes.map(rr => {
               const timeStr = new Date(Number(rr.requestedAt) || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
               return `
                 <div class="admin-item-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <div><div style="font-size:14.5px;font-weight:900;">User: ${rr.requestedBy} <span class="status-badge status-pending">Restore Req</span></div><div style="font-size:12px;color:#475569;font-weight:700;">সময়: ${timeStr}</div></div>
-                    <div style="display:flex;gap:6px;"><button type="button" class="btn btn-success btn-sm" data-accept-restore="${rr.id}">Accept</button><button type="button" class="btn btn-danger btn-sm" data-reject-restore="${rr.id}">বাতিল</button></div>
+                    <div><div style="font-size:14.5px;font-weight:900;">User: ${rr.requestedBy} <span class="status-badge status-pending">Restore Req</span></div><div style="font-size:12px;color:#475569;font-weight:700;">Time: ${timeStr}</div></div>
+                    <div style="display:flex;gap:6px;"><button type="button" class="btn btn-success btn-sm" data-accept-restore="${rr.id}">Accept</button><button type="button" class="btn btn-danger btn-sm" data-reject-restore="${rr.id}">Reject</button></div>
                   </div>
                 </div>
               `;
@@ -1843,7 +1956,7 @@
         if (snapsEl) {
           const snaps = appState.autoBackups || [];
           if (snaps.length === 0) {
-            snapsEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">এখনো কোনো Auto Backup স্ন্যাপশট তৈরি হয়নি।</div>`;
+            snapsEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No auto backup snapshots yet.</div>`;
           } else {
             snapsEl.innerHTML = snaps.slice(0, 12).map(b => {
               const dt = new Date(Number(b.createdAt) || Date.now()).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1851,7 +1964,7 @@
             }).join('');
             snapsEl.querySelectorAll('[data-direct-restore]').forEach(btn => btn.addEventListener('click', () => {
               const found = (appState.autoBackups || []).find(x => x.id === btn.getAttribute('data-direct-restore'));
-              if (found && applySnapshotToAppState(found.snapshot)) showToast('ব্যাকআপ ডাটা সফলভাবে Restore হয়েছে');
+              if (found && applySnapshotToAppState(found.snapshot)) showToast('Backup restored successfully');
             }));
           }
         }
@@ -1866,30 +1979,30 @@
         if (!appState.workspacesByOwnerId[finalOwnerId]) appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`, reqObj.username);
         reqObj.status = 'accepted'; reqObj.assignedOwnerId = finalOwnerId;
         saveState(appState); syncAuthAndShellVisibility(); renderAdminPanel();
-        showToast(`Owner ID "${finalOwnerId}" অনুমোদন করা হয়েছে`);
+        showToast(`Owner ID "${finalOwnerId}" approved`);
       }
 
       function rejectOwnerRegistrationRequest(reqId) {
         const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
         if (!reqObj) return;
         reqObj.status = 'rejected'; saveState(appState); syncAuthAndShellVisibility(); renderAdminPanel();
-        showToast('Owner Registration রিকুয়েস্ট বাতিল করা হয়েছে');
+        showToast('Owner registration request rejected');
       }
 
       function acceptRestoreRequest(rrId) {
         const rr = (appState.restoreRequests || []).find(x => x.id === rrId);
         if (!rr) return;
         const latestBackup = (appState.autoBackups || [])[0];
-        if (!latestBackup || !latestBackup.snapshot) { showToast('Restore করার মতো কোনো ব্যাকআপ পাওয়া যায়নি'); return; }
+        if (!latestBackup || !latestBackup.snapshot) { showToast('No backup snapshot available'); return; }
         rr.status = 'accepted'; applySnapshotToAppState(latestBackup.snapshot); renderAdminPanel();
-        showToast('ব্যাকআপ রিস্টোর রিকুয়েস্ট Accept ও ডাটা Restore হয়েছে');
+        showToast('Restore request accepted & restored');
       }
 
       function rejectRestoreRequest(rrId) {
         const rr = (appState.restoreRequests || []).find(x => x.id === rrId);
         if (!rr) return;
         rr.status = 'rejected'; saveState(appState); renderAdminPanel();
-        showToast('ব্যাকআপ রিস্টোর রিকুয়েস্ট বাতিল করা হয়েছে');
+        showToast('Restore request rejected');
       }
 
       function openEditUserModal(targetUserId) {
@@ -1910,8 +2023,8 @@
           const nextId = (document.getElementById('editUserIdInput').value || '').trim();
           const nextName = (document.getElementById('editUsernameInput').value || '').trim();
           const nextPass = (document.getElementById('editUserPassInput').value || '').trim();
-          if (!nextId || !nextName || !nextPass) { showToast('সব তথ্য সঠিকভাবে দিন'); return; }
-          if (appState.users.some(u => u !== target && u.userId.toLowerCase() === nextId.toLowerCase())) { showToast('এই User ID ইতিমধ্যে ব্যবহৃত হয়েছে'); return; }
+          if (!nextId || !nextName || !nextPass) { showToast('Fill all fields properly'); return; }
+          if (appState.users.some(u => u !== target && u.userId.toLowerCase() === nextId.toLowerCase())) { showToast('User ID already in use'); return; }
           const oldId = target.userId;
           if (target.role === 'owner' && appState.workspacesByOwnerId[oldId] && nextId !== oldId) { appState.workspacesByOwnerId[nextId] = appState.workspacesByOwnerId[oldId]; delete appState.workspacesByOwnerId[oldId]; }
           appState.users.forEach(u => { if (u.ownerId === oldId) u.ownerId = nextId; });
@@ -1921,7 +2034,7 @@
           if (wasCurrent) setSessionUser(nextId, impersonatorAdminId);
           if (wasImpersonator) setSessionUser(activeUserId, nextId);
           saveState(appState); modal.classList.remove('open'); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel();
-          showToast('User ID ও Password আপডেট হয়েছে');
+          showToast('User ID & password updated');
         };
       }
 
@@ -2077,22 +2190,62 @@
         });
         return { pairs: Math.round(pairs * 100) / 100, value: Math.round(value * 100) / 100 };
       }
+
       function computeProfitStats() {
-        const ws = getActiveWorkspace(); const now = new Date(); const curYear = now.getFullYear(); const curMonth = now.getMonth();
-        let lifetime = 0; let monthly = 0;
+        const ws = getActiveWorkspace();
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth();
+        const curDay = now.getDate();
+
+        const stats = {
+          daily: { own: 0, others: 0 },
+          monthly: { own: 0, others: 0 },
+          lifetime: { own: 0, others: 0 }
+        };
+
         (ws.sales || []).forEach(s => {
-          const qty = Number(s.qty) || 0; let unitProfit = Number(s.unitProfit);
-          if (isNaN(unitProfit)) { const rates = getVariantPrices(s.catId, s.groupId); unitProfit = ((Number(s.amount) > 0 && qty > 0) ? (Number(s.amount) / qty) : rates.sell) - rates.buy; }
-          const tradeProfit = unitProfit * qty; lifetime += tradeProfit;
-          const d = new Date(Number(s.timestamp) || 0); if (d.getFullYear() === curYear && d.getMonth() === curMonth) monthly += tradeProfit;
+          const qty = Number(s.qty) || 0;
+          const rates = getVariantPrices(s.catId, s.groupId);
+          const sellUnit = (Number(s.amount) > 0 && qty > 0) ? (Number(s.amount) / qty) : rates.sell;
+          const tradeProfit = (sellUnit - rates.buy) * qty;
+          const bucket = normalizeSaleFor(s.saleFor);
+
+          stats.lifetime[bucket] += tradeProfit;
+
+          const d = new Date(Number(s.timestamp) || 0);
+          if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
+            stats.monthly[bucket] += tradeProfit;
+            if (d.getDate() === curDay) {
+              stats.daily[bucket] += tradeProfit;
+            }
+          }
         });
-        return { monthly: Math.round(monthly * 100) / 100, lifetime: Math.round(lifetime * 100) / 100 };
+
+        ['daily', 'monthly', 'lifetime'].forEach(period => {
+          stats[period].own = Math.round(stats[period].own * 100) / 100;
+          stats[period].others = Math.round(stats[period].others * 100) / 100;
+        });
+
+        return stats;
       }
+
       function renderProfitHeader() {
         const stats = computeProfitStats();
-        const mEl = document.getElementById('monthlyProfitVal'); const lEl = document.getElementById('lifetimeProfitVal');
-        if (mEl) mEl.textContent = `৳${stats.monthly.toLocaleString()}`; if (lEl) lEl.textContent = `৳${stats.lifetime.toLocaleString()}`;
+        const map = [
+          ['dailyProfitOwnVal', stats.daily.own],
+          ['dailyProfitOthersVal', stats.daily.others],
+          ['monthlyProfitOwnVal', stats.monthly.own],
+          ['monthlyProfitOthersVal', stats.monthly.others],
+          ['lifetimeProfitOwnVal', stats.lifetime.own],
+          ['lifetimeProfitOthersVal', stats.lifetime.others]
+        ];
+        map.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = `৳${val.toLocaleString()}`;
+        });
       }
+
       function addStockPairs(catId, groupId, power, companyName, qty) {
         const ws = getActiveWorkspace(); const k = stockKey(catId, groupId, power);
         if (!ws.stock[k]) ws.stock[k] = {};
@@ -2156,7 +2309,17 @@
       function reverseSaleEntry(saleId) {
         const ws = getActiveWorkspace(); const idx = (ws.sales || []).findIndex(s => s.id === saleId); if (idx === -1) return false;
         const saleObj = ws.sales[idx]; restoreStockFromSaleObject(saleObj); ws.sales.splice(idx, 1); saveState(appState); refreshAllViews();
-        showToast(`বিক্রয় বাতিল সফল: ${getCategory(saleObj.catId).label} ${saleObj.power} (${saleObj.qty} pr)`); return true;
+        showToast(`Sale cancelled: ${getCategory(saleObj.catId).label} ${saleObj.power} (${saleObj.qty} pr)`); return true;
+      }
+      function toggleSaleForEntry(saleId) {
+        const ws = getActiveWorkspace();
+        const saleObj = (ws.sales || []).find(s => s.id === saleId);
+        if (!saleObj) return;
+        saleObj.saleFor = normalizeSaleFor(saleObj.saleFor) === 'others' ? 'own' : 'others';
+        saveState(appState);
+        renderSalesHistoryTable();
+        renderProfitHeader();
+        showToast(`Sale For set to ${saleObj.saleFor}`);
       }
       function openEditSaleHistoryModal(saleId) {
         const ws = getActiveWorkspace(); const saleObj = (ws.sales || []).find(s => s.id === saleId); if (!saleObj) return;
@@ -2165,33 +2328,35 @@
         const timeVal = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         const curQty = Number(saleObj.qty) || 1; const rates = getVariantPrices(saleObj.catId, saleObj.groupId);
         const curAmount = Number(saleObj.amount) > 0 ? Number(saleObj.amount) : Math.round(curQty * rates.sell * 100) / 100;
+        const curSaleFor = normalizeSaleFor(saleObj.saleFor);
         const modal = document.getElementById('actionModal');
-        document.getElementById('actionModalTitle').textContent = 'বিক্রয়ের হিস্টোরি এডিট করুন';
+        document.getElementById('actionModalTitle').textContent = 'Edit Sale History';
         document.getElementById('actionModalBody').innerHTML = `
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>তারিখ</label><input class="ctrl" type="date" id="editSaleDate" value="${dateVal}" required /></div><div class="field-group"><label>সময়</label><input class="ctrl" type="time" id="editSaleTime" value="${timeVal}" required /></div></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>লেন্স</label><select class="ctrl" id="editSaleCat">${CATEGORIES.map(c => `<option value="${c.id}" ${c.id === saleObj.catId ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div><div class="field-group"><label>ভিশন</label><select class="ctrl" id="editSaleVision">${CATALOG.groups.map(g => `<option value="${g.id}" ${g.id === saleObj.groupId ? 'selected' : ''}>${g.title}</option>`).join('')}</select></div></div>
-          <div class="field-group"><label>পাওয়ার</label><input class="ctrl" type="text" id="editSalePower" value="${saleObj.power}" required /></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>পেয়ার</label><input class="ctrl" type="number" step="any" min="0.5" max="9999" id="editSaleQty" value="${curQty}" required /></div><div class="field-group"><label>বিক্রয় মূল্য (৳)</label><input class="ctrl" type="number" step="any" min="0" id="editSaleAmount" value="${curAmount}" required /></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Date</label><input class="ctrl" type="date" id="editSaleDate" value="${dateVal}" required /></div><div class="field-group"><label>Time</label><input class="ctrl" type="time" id="editSaleTime" value="${timeVal}" required /></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Sale For</label><select class="ctrl" id="editSaleFor"><option value="others" ${curSaleFor === 'others' ? 'selected' : ''}>others</option><option value="own" ${curSaleFor === 'own' ? 'selected' : ''}>own</option></select></div><div class="field-group"><label>Lens</label><select class="ctrl" id="editSaleCat">${CATEGORIES.map(c => `<option value="${c.id}" ${c.id === saleObj.catId ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Vision</label><select class="ctrl" id="editSaleVision">${CATALOG.groups.map(g => `<option value="${g.id}" ${g.id === saleObj.groupId ? 'selected' : ''}>${g.title}</option>`).join('')}</select></div><div class="field-group"><label>Power</label><input class="ctrl" type="text" id="editSalePower" value="${saleObj.power}" required /></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Pairs</label><input class="ctrl" type="number" step="any" min="0.5" max="9999" id="editSaleQty" value="${curQty}" required /></div><div class="field-group"><label>Sale Amount (৳)</label><input class="ctrl" type="number" step="any" min="0" id="editSaleAmount" value="${curAmount}" required /></div></div>
           <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-success" id="saveEditedSaleBtn">Save Changes</button></div>
         `;
         modal.classList.add('open');
         document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('saveEditedSaleBtn').onclick = () => {
           const nextDate = document.getElementById('editSaleDate').value; const nextTime = document.getElementById('editSaleTime').value || '00:00';
+          const nextSaleFor = normalizeSaleFor(document.getElementById('editSaleFor').value);
           const nextCatId = document.getElementById('editSaleCat').value; const nextGroupId = document.getElementById('editSaleVision').value;
           const nextPower = (document.getElementById('editSalePower').value || '').trim();
           const nextQty = Math.max(0.5, parseFloat(document.getElementById('editSaleQty').value) || curQty);
           const nextAmount = Math.max(0, parseFloat(document.getElementById('editSaleAmount').value) || 0);
-          if (!nextDate || !nextPower) { showToast('তারিখ ও পাওয়ার সঠিকভাবে দিন'); return; }
+          if (!nextDate || !nextPower) { showToast('Enter valid date and power'); return; }
           const newTs = new Date(`${nextDate}T${nextTime}:00`).getTime();
           if (nextCatId !== saleObj.catId || nextGroupId !== saleObj.groupId || nextPower !== saleObj.power || Math.abs(nextQty - curQty) > 1e-9) {
             restoreStockFromSaleObject(saleObj);
             saleObj.deductedFrom = deductStockPairs(nextCatId, nextGroupId, nextPower, getDefaultCompanyName(), nextQty) || [];
           }
-          saleObj.timestamp = isNaN(newTs) ? saleObj.timestamp : newTs; saleObj.catId = nextCatId; saleObj.groupId = nextGroupId; saleObj.power = nextPower; saleObj.qty = nextQty; saleObj.amount = Math.round(nextAmount * 100) / 100;
+          saleObj.timestamp = isNaN(newTs) ? saleObj.timestamp : newTs; saleObj.saleFor = nextSaleFor; saleObj.catId = nextCatId; saleObj.groupId = nextGroupId; saleObj.power = nextPower; saleObj.qty = nextQty; saleObj.amount = Math.round(nextAmount * 100) / 100;
           const newRates = getVariantPrices(nextCatId, nextGroupId);
           saleObj.unitProfit = Math.round(((nextQty > 0 ? saleObj.amount / nextQty : newRates.sell) - newRates.buy) * 100) / 100;
-          saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast('বিক্রয়ের তথ্য আপডেট হয়েছে');
+          saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast('Sale record updated');
         };
       }
 
@@ -2199,17 +2364,19 @@
         const ws = getActiveWorkspace(); const container = document.getElementById('salesHistoryContainer'); const countEl = document.getElementById('recentSalesCount');
         if (!container) return;
         const sales = (ws.sales || []).slice().sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
-        if (countEl) countEl.textContent = `${sales.length} টি এন্ট্রি`;
-        if (sales.length === 0) { container.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:8px 4px;">এখনো কোনো বিক্রয়ের হিস্টোরি নেই।</div>`; return; }
+        if (countEl) countEl.textContent = `${sales.length} ${sales.length === 1 ? 'entry' : 'entries'}`;
+        if (sales.length === 0) { container.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:8px 4px;">No sales history yet.</div>`; return; }
         let totalPairs = 0; let totalAmount = 0;
         const rowsHtml = sales.map(s => {
           const cat = getCategory(s.catId); const qty = Number(s.qty) || 0; const rates = getVariantPrices(s.catId, s.groupId);
           const amount = Number(s.amount) > 0 ? Number(s.amount) : Math.round(qty * rates.sell * 100) / 100;
+          const saleFor = normalizeSaleFor(s.saleFor);
           totalPairs = Math.round((totalPairs + qty) * 1000) / 1000; totalAmount = Math.round((totalAmount + amount) * 100) / 100;
           const dt = new Date(Number(s.timestamp) || Date.now());
-          return `<tr><td>${dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td><td>${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td><td style="color:${cat.color};font-weight:900;">${cat.label}</td><td>${getVisionTitleByGroupId(s.groupId)}</td><td style="font-weight:900;">${s.power}</td><td>${qty} pr</td><td>৳${amount.toLocaleString()}</td><td style="color:#475569;">${s.byUser || '-'}</td><td><div style="display:flex;gap:5px;"><button type="button" class="btn btn-outline btn-xs" data-edit-sale-id="${s.id}">Edit</button><button type="button" class="btn btn-danger btn-xs" data-cancel-sale-id="${s.id}">বাতিল</button></div></td></tr>`;
+          return `<tr class="sale-row-${saleFor}"><td>${dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td><td>${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td><td><button type="button" class="sale-for-toggle-btn ${saleFor}" data-toggle-sale-for="${s.id}" title="Click to toggle own / others">${saleFor}</button></td><td style="color:${cat.color};font-weight:900;">${cat.label}</td><td>${getVisionTitleByGroupId(s.groupId)}</td><td style="font-weight:900;">${s.power}</td><td>${qty} pr</td><td>৳${amount.toLocaleString()}</td><td style="color:#475569;">${s.byUser || '-'}</td><td><div style="display:flex;gap:5px;"><button type="button" class="btn btn-outline btn-xs" data-edit-sale-id="${s.id}">Edit</button><button type="button" class="btn btn-danger btn-xs" data-cancel-sale-id="${s.id}">Cancel</button></div></td></tr>`;
         }).join('');
-        container.innerHTML = `<div class="sales-history-scroll"><table class="sales-history-table"><thead><tr><th>তারিখ</th><th>সময়</th><th>লেন্স</th><th>ভিশন</th><th>পাওয়ার</th><th>পেয়ার</th><th>বিক্রয় মূল্য</th><th>এন্ট্রি</th><th>অ্যাকশন</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div class="sales-history-total-bar"><div>মোট পরিমাণ: <span class="hl-val">${totalPairs} Pairs</span></div><div>মোট বিক্রয় মূল্য: <span class="hl-val">৳${totalAmount.toLocaleString()}</span></div></div>`;
+        container.innerHTML = `<div class="sales-history-scroll"><table class="sales-history-table"><thead><tr><th>Date</th><th>Time</th><th>Sale For</th><th>Lens</th><th>Vision</th><th>Power</th><th>Pairs</th><th>Sale Price</th><th>Entry</th><th>Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div class="sales-history-total-bar"><div>Total Pairs: <span class="hl-val">${totalPairs} Pairs</span></div><div>Total Sale Value: <span class="hl-val">৳${totalAmount.toLocaleString()}</span></div></div>`;
+        container.querySelectorAll('[data-toggle-sale-for]').forEach(btn => btn.addEventListener('click', () => toggleSaleForEntry(btn.getAttribute('data-toggle-sale-for'))));
         container.querySelectorAll('[data-edit-sale-id]').forEach(btn => btn.addEventListener('click', () => openEditSaleHistoryModal(btn.getAttribute('data-edit-sale-id'))));
         container.querySelectorAll('[data-cancel-sale-id]').forEach(btn => btn.addEventListener('click', () => reverseSaleEntry(btn.getAttribute('data-cancel-sale-id'))));
       }
@@ -2247,7 +2414,7 @@
       function updateBackupStatusUI() {
         const dueLabel = document.getElementById('backupDueLabel'); const summaryEl = document.getElementById('settingsBackupSummary');
         const lastAt = Number(appState.lastAutoBackupAt) || 0; const count = (appState.autoBackups || []).length;
-        if (!lastAt) { if (dueLabel) dueLabel.textContent = '24h Auto Ready'; if (summaryEl) summaryEl.textContent = `Auto Backup Snapshots: ${count} টি`; return; }
+        if (!lastAt) { if (dueLabel) dueLabel.textContent = '24h Auto Ready'; if (summaryEl) summaryEl.textContent = `Auto Backup Snapshots: ${count}`; return; }
         const hoursLeft = Math.max(0, Math.ceil((lastAt + AUTO_BACKUP_INTERVAL_MS - Date.now()) / (60 * 60 * 1000)));
         if (dueLabel) dueLabel.textContent = `Next Auto: ~${hoursLeft}h`;
         if (summaryEl) summaryEl.textContent = `Last 24h Auto Backup: ${new Date(lastAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (Total: ${count})`;
@@ -2266,7 +2433,7 @@
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
-            if (applySnapshotToAppState(parsed)) { populateSettingsForms(); showToast('Backup restored successfully'); } else showToast('JSON ফাইলের ভেতরে stock ডাটা পাওয়া যায়নি');
+            if (applySnapshotToAppState(parsed)) { populateSettingsForms(); showToast('Backup restored successfully'); } else showToast('No stock data found in JSON file');
           } catch (err) { showToast('Invalid JSON backup file'); }
         };
         reader.readAsText(file);
@@ -2327,9 +2494,9 @@
         if (!canAccessTab('stock') && !canAccessTab('sale')) { showToast('Access disabled'); return; }
         const ws = getActiveWorkspace(); const grp = CATALOG.groups.find(g => g.id === groupId); if (!grp || !grp.powers.length) return;
         const modal = document.getElementById('actionModal');
-        document.getElementById('actionModalTitle').textContent = `সারি রিমুভ করুন (${grp.title})`;
+        document.getElementById('actionModalTitle').textContent = `Remove Rows (${grp.title})`;
         document.getElementById('actionModalBody').innerHTML = `
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><button type="button" class="btn btn-outline btn-xs" id="selectAllRemRowsBtn">সব সিলেক্ট</button><button type="button" class="btn btn-outline btn-xs" id="clearAllRemRowsBtn">আনসিলেক্ট</button></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><button type="button" class="btn btn-outline btn-xs" id="selectAllRemRowsBtn">Select All</button><button type="button" class="btn btn-outline btn-xs" id="clearAllRemRowsBtn">Clear All</button></div>
           <div style="max-height:280px;overflow-y:auto;margin-bottom:12px;">${grp.powers.map(pObj => {
             let totalPairs = 0; CATEGORIES.forEach(c => { totalPairs += getCellTotal(c.id, groupId, pObj.power); });
             return `<div class="removable-row-item"><label><input type="checkbox" class="rem-row-chk" value="${pObj.power}" style="width:17px;height:17px;accent-color:#dc2626;" /><span>${pObj.power}</span></label><span style="font-size:12px;font-weight:800;color:#475569;">${totalPairs > 0 ? `${totalPairs} pr` : '0 pr'}</span></div>`;
@@ -2342,12 +2509,12 @@
         document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('modalConfirmRemoveRowsBtn').onclick = () => {
           const selectedPowers = Array.from(modal.querySelectorAll('.rem-row-chk:checked')).map(ch => ch.value);
-          if (!selectedPowers.length) { showToast('অন্তত একটি সারি সিলেক্ট করুন'); return; }
+          if (!selectedPowers.length) { showToast('Select at least one row'); return; }
           if (!ws.removedPowersByGroup) ws.removedPowersByGroup = {};
           ws.removedPowersByGroup[groupId] = Array.from(new Set([...(ws.removedPowersByGroup[groupId] || []), ...selectedPowers]));
           if (ws.customPowersByGroup && Array.isArray(ws.customPowersByGroup[groupId])) ws.customPowersByGroup[groupId] = ws.customPowersByGroup[groupId].filter(ex => !selectedPowers.includes(ex.power));
           selectedPowers.forEach(pwr => CATEGORIES.forEach(c => { const k = stockKey(c.id, groupId, pwr); if (ws.stock[k]) delete ws.stock[k]; }));
-          saveState(appState); rebuildCatalog(); modal.classList.remove('open'); refreshAllViews(); showToast(`${selectedPowers.length}টি সারি রিমুভ হয়েছে`);
+          saveState(appState); rebuildCatalog(); modal.classList.remove('open'); refreshAllViews(); showToast(`Removed ${selectedPowers.length} rows`);
         };
       }
 
@@ -2394,12 +2561,12 @@
           const entryObj = ws.stock[stockKey(catId, groupId, power)] || {};
           const activeEntries = Object.entries(entryObj).filter(([, n]) => (Number(n) || 0) > 0);
           document.getElementById('actionModalBody').innerHTML = `
-            <div class="stock-breakdown-box">বর্তমান স্টক: <strong>${currentStock} pairs</strong> (${activeEntries.map(([b, n]) => `${b}: ${n}`).join(', ') || 'খালি'})</div>
+            <div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong> (${activeEntries.map(([b, n]) => `${b}: ${n}`).join(', ') || 'Empty'})</div>
             <div class="comp-edit-card">
               <div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${b}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${b}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${compQty}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div>
-              <div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ কোম্পানি লাইন</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div>
+              <div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div>
             </div>
-            <div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ দ্রুত যোগ</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- দ্রুত বিয়োগ</button></div>
+            <div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ Quick Add</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- Quick Subtract</button></div>
             <div class="field-group"><label>Company</label><select class="ctrl" id="modalBrandSelect">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
             <div class="field-group" style="margin-bottom:10px;"><label id="modalStockQtyLabel">Pairs to Add</label><input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" /><div class="quick-qty-chips" id="modalAddQtyChips"></div><div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div></div>
             <div style="display:flex;justify-content:flex-end;gap:6px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button></div>
@@ -2415,10 +2582,10 @@
           document.getElementById('saveEditedCompaniesBtn').addEventListener('click', () => {
             const collected = [];
             rowsContainer.querySelectorAll('.comp-edit-row').forEach(r => { const compVal = (r.querySelector('[data-row-comp]').value || '').trim(); const qtyVal = Math.max(0, parseFloat(r.querySelector('[data-row-qty]').value) || 0); if (compVal && qtyVal > 0) collected.push({ company: compVal, qty: qtyVal }); });
-            replaceCellCompaniesMap(catId, groupId, power, collected); modal.classList.remove('open'); refreshAllViews(); showToast('স্টক আপডেট হয়েছে');
+            replaceCellCompaniesMap(catId, groupId, power, collected); modal.classList.remove('open'); refreshAllViews(); showToast('Stock updated');
           });
           const addBtn = document.getElementById('stockOpAddBtn'), subBtn = document.getElementById('stockOpSubBtn'), qtyLbl = document.getElementById('modalStockQtyLabel'), confirmBtn = document.getElementById('modalConfirmAddBtn'), brandSel = document.getElementById('modalBrandSelect'), hintEl = document.getElementById('modalCompStockHint');
-          const refreshCompHint = () => { hintEl.textContent = `${brandSel.value} কোম্পানিতে আছে: ${getCompanyCellStock(catId, groupId, power, brandSel.value)} pairs`; };
+          const refreshCompHint = () => { hintEl.textContent = `${brandSel.value} available: ${getCompanyCellStock(catId, groupId, power, brandSel.value)} pairs`; };
           refreshCompHint(); brandSel.addEventListener('change', refreshCompHint);
           addBtn.onclick = () => { stockOp = 'add'; addBtn.className = 'mode-switch-btn active-add'; subBtn.className = 'mode-switch-btn'; qtyLbl.textContent = 'Pairs to Add'; confirmBtn.className = 'btn btn-primary'; confirmBtn.textContent = '+ Add Pairs'; };
           subBtn.onclick = () => { stockOp = 'sub'; addBtn.className = 'mode-switch-btn'; subBtn.className = 'mode-switch-btn active-sub'; qtyLbl.textContent = 'Pairs to Subtract'; confirmBtn.className = 'btn btn-danger'; confirmBtn.textContent = '- Remove Pairs'; };
@@ -2426,7 +2593,7 @@
           confirmBtn.onclick = () => {
             const b = brandSel.value, q = Math.max(0.5, parseFloat(document.getElementById('modalQtyInput').value) || 1);
             if (stockOp === 'add') { addStockPairs(catId, groupId, power, b, q); modal.classList.remove('open'); refreshAllViews(); showToast(`Added ${q} pr (${b})`); }
-            else { const res = adjustStockPairsDirect(catId, groupId, power, b, -q); if (!res.ok) { showToast(`${res.company} এ মাত্র ${res.available} pr আছে`); return; } modal.classList.remove('open'); refreshAllViews(); showToast(`Removed ${q} pr (${res.company})`); }
+            else { const res = adjustStockPairsDirect(catId, groupId, power, b, -q); if (!res.ok) { showToast(`${res.company} has only ${res.available} pr`); return; } modal.classList.remove('open'); refreshAllViews(); showToast(`Removed ${q} pr (${res.company})`); }
           };
         } else {
           if (currentStock <= 0) { showToast(`Out of stock: ${cat.short} ${power}`); return; }
@@ -2434,19 +2601,23 @@
           document.getElementById('actionModalTitle').textContent = 'Sale';
           document.getElementById('actionModalBody').innerHTML = `
             <div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">${cat.label} (${cat.short}) &bull; ${power}</div>
-            <div style="font-size:13.5px;color:#475569;margin-bottom:10px;">Available: <strong>${currentStock} pairs</strong> &bull; Sell: <strong>৳${prices.sell}/pair</strong></div>
-            <div class="field-group"><label>Company</label><select class="ctrl" id="modalSaleCompany">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
+            <div style="font-size:13.5px;color:#475569;margin-bottom:10px;">Available: <strong>${currentStock} pairs</strong> &bull; Buy: <strong>৳${prices.buy}/pr</strong> &bull; Sell: <strong>৳${prices.sell}/pr</strong></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="field-group"><label>Company</label><select class="ctrl" id="modalSaleCompany">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div>
+              <div class="field-group"><label>Sale For</label><select class="ctrl" id="modalSaleFor"><option value="others" selected>others</option><option value="own">own</option></select></div>
+            </div>
             <div class="field-group" style="margin-bottom:12px;"><label>Pairs</label><input class="ctrl" type="number" step="any" id="modalSaleQty" min="0.5" max="${currentStock}" value="1" /><div class="quick-qty-chips" id="modalSaleQtyChips"></div></div>
             <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-success" id="modalConfirmSaleBtn">Confirm Sale</button></div>
           `;
           modal.classList.add('open'); bindQuickQtyChips('modalSaleQty', 'modalSaleQtyChips', 1);
           document.getElementById('modalConfirmSaleBtn').onclick = () => {
             const qty = Math.min(currentStock, Math.max(0.5, parseFloat(document.getElementById('modalSaleQty').value) || 1));
+            const saleFor = normalizeSaleFor(document.getElementById('modalSaleFor').value);
             const deducted = deductStockPairs(catId, groupId, power, document.getElementById('modalSaleCompany').value, qty);
             if (!deducted) { showToast('Not enough stock'); return; }
             const saleTs = Date.now();
-            ws.sales.unshift({ id: 'S' + saleTs + '_' + Math.random().toString(36).slice(2, 5), timestamp: saleTs, byUser: actorId, catId, groupId, power, qty, amount: Math.round(qty * prices.sell * 100) / 100, unitProfit: prices.sell - prices.buy, deductedFrom: deducted });
-            saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast(`Sold ${qty} pr`);
+            ws.sales.unshift({ id: 'S' + saleTs + '_' + Math.random().toString(36).slice(2, 5), timestamp: saleTs, byUser: actorId, saleFor, catId, groupId, power, qty, amount: Math.round(qty * prices.sell * 100) / 100, unitProfit: prices.sell - prices.buy, deductedFrom: deducted });
+            saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast(`Sold ${qty} pr (${saleFor})`);
           };
           document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         }
@@ -2562,13 +2733,13 @@
         document.getElementById('authCloudSyncBtn').addEventListener('click', async () => {
           applyCloudConfigFromAuthInputs();
           const ok = await pullStateFromCloud(false);
-          if (!ok) showToast('Firebase URL চেক করুন (Local মোডে আছে)');
+          if (!ok) showToast('Check Firebase URL (running in Local mode)');
         });
 
         document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => {
           const recovered = scanAndRecoverLegacyBrowserStorage(true);
           rebuildCatalog(); refreshAllViews();
-          showToast(recovered > 0 ? `সফলভাবে ${recovered} জোড়া পুরনো স্টক রিকভার হয়েছে!` : 'অতিরিক্ত কোনো পুরনো স্টক কী পাওয়া যায়নি');
+          showToast(recovered > 0 ? `Recovered ${recovered} legacy pairs!` : 'No additional legacy stock keys found');
         });
 
         document.getElementById('tabLoginBtn').addEventListener('click', () => showAuthPanel('login'));
@@ -2580,14 +2751,14 @@
           applyCloudConfigFromAuthInputs();
           await pullStateFromCloud(true);
           const emailVal = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase();
-          if (!emailVal) { showToast('রেজিস্টার্ড Email লিখুন'); return; }
+          if (!emailVal) { showToast('Enter registered email'); return; }
           const matchedUser = (appState.users || []).find(u => (u.email || '').trim().toLowerCase() === emailVal && (u.role === 'owner' || u.role === 'admin'));
-          if (!matchedUser) { showToast('এই Email দিয়ে কোনো Owner অ্যাকাউন্ট পাওয়া যায়নি'); return; }
+          if (!matchedUser) { showToast('No owner account found with this email'); return; }
           const code = String(Math.floor(100000 + Math.random() * 900000));
           pendingOtpChallenge = { email: emailVal, userId: matchedUser.userId, code, expiresAt: Date.now() + 10 * 60 * 1000 };
           document.getElementById('forgotStep1SendOtp').classList.add('hidden');
           document.getElementById('forgotStep2VerifyOtp').classList.remove('hidden');
-          document.getElementById('otpDemoNotice').innerHTML = `<strong>${matchedUser.email}</strong> ইমেইলে OTP পাঠানো হয়েছে।<br/>Verification OTP: <strong>${code}</strong>`;
+          document.getElementById('otpDemoNotice').innerHTML = `OTP sent to <strong>${matchedUser.email}</strong>.<br/>Verification OTP: <strong>${code}</strong>`;
         }
 
         document.getElementById('sendOtpBtn').addEventListener('click', triggerEmailOtpChallenge);
@@ -2595,14 +2766,14 @@
         document.getElementById('verifyOtpAndResetBtn').addEventListener('click', async () => {
           const enteredOtp = (document.getElementById('otpCodeInput').value || '').trim();
           const newPass = (document.getElementById('newResetPasswordInput').value || '').trim();
-          if (!pendingOtpChallenge || Date.now() > pendingOtpChallenge.expiresAt) { showToast('OTP মেয়াদোত্তীর্ণ'); return; }
-          if (enteredOtp !== pendingOtpChallenge.code) { showToast('ভুল OTP কোড'); return; }
-          if (newPass.length < 4) { showToast('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন'); return; }
+          if (!pendingOtpChallenge || Date.now() > pendingOtpChallenge.expiresAt) { showToast('OTP expired'); return; }
+          if (enteredOtp !== pendingOtpChallenge.code) { showToast('Invalid OTP code'); return; }
+          if (newPass.length < 4) { showToast('Password must be at least 4 characters'); return; }
           const targetUser = (appState.users || []).find(u => u.userId === pendingOtpChallenge.userId);
           if (!targetUser) return;
           targetUser.password = newPass; pendingOtpChallenge = null;
           saveState(appState); await pushStateToCloud(true);
-          showAuthPanel('login'); showToast('নতুন পাসওয়ার্ড সেভ হয়েছে');
+          showAuthPanel('login'); showToast('New password saved');
         });
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -2614,13 +2785,13 @@
           const foundUser = (appState.users || []).find(u => (u.userId.toLowerCase() === ident || (u.username || '').toLowerCase() === ident || (u.email || '').toLowerCase() === ident || (u.phone || '').toLowerCase() === ident) && u.password === pass);
           if (!foundUser) {
             const pendingMatch = (appState.ownerRegistrationRequests || []).find(r => r.status === 'pending' && (r.desiredUserId.toLowerCase() === ident || r.username.toLowerCase() === ident || r.email.toLowerCase() === ident));
-            showToast(pendingMatch ? 'আপনার Owner Registration রিকুয়েস্ট এখনো Admin অনুমোদনের অপেক্ষায় আছে' : 'ভুল User ID/Email/Phone অথবা Password (Cloud URL & Shop Code ঠিক আছে কি না দেখুন)');
+            showToast(pendingMatch ? 'Your owner registration request is awaiting Admin approval' : 'Invalid credentials (check Cloud URL & Shop Code)');
             return;
           }
-          if (foundUser.locked) { showToast('এই অ্যাকাউন্টটি Lock করা হয়েছে'); return; }
+          if (foundUser.locked) { showToast('This account is locked'); return; }
           setSessionUser(foundUser.userId, null); document.getElementById('loginPasswordInput').value = '';
           rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews();
-          showToast(`স্বাগতম, ${foundUser.userId} (${foundUser.role})`);
+          showToast(`Welcome, ${foundUser.userId} (${foundUser.role})`);
         });
 
         document.getElementById('registerRequestForm').addEventListener('submit', async (e) => {
@@ -2631,7 +2802,7 @@
           const email = (document.getElementById('regEmailInput').value || '').trim();
           const phone = (document.getElementById('regPhoneInput').value || '').trim();
           const password = (document.getElementById('regPasswordInput').value || '').trim();
-          if (!username || !email || !phone || !password) { showToast('সবগুলো ঘর পূরণ করুন'); return; }
+          if (!username || !email || !phone || !password) { showToast('Fill all required fields'); return; }
           const baseSlug = username.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'owner';
           let desiredId = baseSlug, counter = 1;
           while ((appState.users || []).some(u => u.userId.toLowerCase() === desiredId.toLowerCase()) || (appState.ownerRegistrationRequests || []).some(r => r.status === 'pending' && r.desiredUserId.toLowerCase() === desiredId.toLowerCase())) {
@@ -2643,20 +2814,20 @@
           syncAuthAndShellVisibility();
           document.getElementById('registerRequestForm').reset();
           showAuthPanel('login');
-          showToast(synced ? 'Owner Registration রিকুয়েস্ট Cloud-এ Admin Panel-এ পাঠানো হয়েছে' : 'রিকুয়েস্ট লোকালি সেভ হয়েছে — Firebase URL যুক্ত করলে Admin Panel-এ যাবে');
+          showToast(synced ? 'Owner request sent to Cloud Admin Panel' : 'Request saved locally — add Firebase URL to sync');
         });
 
         document.getElementById('createSubUserForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const cur = getCurrentUser(); const ownerId = (cur && cur.role === 'owner') ? cur.userId : getActiveOwnerId();
           if (!cur || (cur.role !== 'owner' && !isCurrentUserAdmin()) || !ownerId) return;
-          if (getSubUsersOfOwner(ownerId).length >= MAX_SUB_USERS_PER_OWNER) { showToast('সর্বোচ্চ ২ জন Sub-User রাখা যাবে'); return; }
+          if (getSubUsersOfOwner(ownerId).length >= MAX_SUB_USERS_PER_OWNER) { showToast('Maximum 2 sub-users allowed'); return; }
           const rawId = (document.getElementById('subUserIdInput').value || '').trim(); const pass = (document.getElementById('subUserPassInput').value || '').trim(); const phone = (document.getElementById('subUserPhoneInput').value || '').trim();
           if (!rawId || !pass) return;
           const cleanId = rawId.replace(/\s+/g, '_');
-          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) { showToast('এই User ID ইতিমধ্যে আছে'); return; }
+          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) { showToast('User ID already exists'); return; }
           appState.users.push({ userId: cleanId, username: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId, locked: false, createdAt: Date.now() });
-          saveState(appState); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel(); showToast(`Sub-User "${cleanId}" যুক্ত হয়েছে`);
+          saveState(appState); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel(); showToast(`Sub-user "${cleanId}" added`);
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => { setSessionUser(null, null); showAuthPanel('login'); syncAuthAndShellVisibility(); showToast('Logged out'); });
@@ -2665,7 +2836,7 @@
           const u = getCurrentUser(); if (!u) return;
           if (isCurrentUserAdmin()) { switchMainView('admin'); return; }
           appState.restoreRequests.unshift({ id: 'RES_' + Date.now(), requestedBy: u.userId, status: 'pending', requestedAt: Date.now() });
-          saveState(appState); showToast('ব্যাকআপ রিস্টোর রিকুয়েস্ট পাঠানো হয়েছে');
+          saveState(appState); showToast('Backup restore request sent');
         });
         document.getElementById('runAutoBackupNowBtn').addEventListener('click', () => runAutoBackupNow('Manual Admin Auto Snapshot', false));
         document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchMainView(btn.dataset.view)));
@@ -2680,7 +2851,7 @@
         document.getElementById('managerAccessForm').addEventListener('submit', (e) => {
           e.preventDefault(); const ws = getActiveWorkspace();
           ws.subUserPermissions = { stock: document.getElementById('permStock').checked, sale: document.getElementById('permSale').checked, low: document.getElementById('permLow').checked, settings: document.getElementById('permSettings').checked };
-          saveState(appState); showToast('Sub-User Tab Access সংরক্ষিত হয়েছে');
+          saveState(appState); showToast('Sub-user tab access saved');
         });
 
         document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => {
