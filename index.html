@@ -5,15 +5,32 @@
   <meta name="theme-color" content="#111111">
   <script>
     if ("serviceWorker" in navigator) {
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+          reg.update();
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                nw.postMessage({ type: "SKIP_WAITING" });
+              }
+            });
+          });
+        }).catch(() => {});
       });
     }
   </script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lens Stock" />
@@ -539,19 +556,10 @@
     }
 
     /* Distinct row shades for own vs others */
-    .sales-history-table tbody tr.sale-row-others td {
-      background: #fffbeb;
-    }
-    .sales-history-table tbody tr.sale-row-others:hover td {
-      background: #fef3c7;
-    }
-
-    .sales-history-table tbody tr.sale-row-own td {
-      background: #eff6ff;
-    }
-    .sales-history-table tbody tr.sale-row-own:hover td {
-      background: #dbeafe;
-    }
+    .sales-history-table tbody tr.sale-row-others td { background: #fffbeb; }
+    .sales-history-table tbody tr.sale-row-others:hover td { background: #fef3c7; }
+    .sales-history-table tbody tr.sale-row-own td { background: #eff6ff; }
+    .sales-history-table tbody tr.sale-row-own:hover td { background: #dbeafe; }
 
     .sale-for-toggle-btn {
       border: 1px solid transparent;
@@ -563,16 +571,8 @@
       cursor: pointer;
       letter-spacing: 0.03em;
     }
-    .sale-for-toggle-btn.others {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #f59e0b;
-    }
-    .sale-for-toggle-btn.own {
-      background: #dbeafe;
-      color: #1e40af;
-      border-color: #3b82f6;
-    }
+    .sale-for-toggle-btn.others { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .sale-for-toggle-btn.own { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
 
     .sales-history-total-bar {
       display: flex;
