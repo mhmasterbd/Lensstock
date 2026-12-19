@@ -339,7 +339,6 @@
     .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 0 3px; flex-wrap: wrap; }
     .panel-title { margin: 0; font-size: 19px; font-weight: 900; color: var(--text-main); }
 
-    /* Profit Strip: Daily -> Monthly -> Lifetime (Own & Others stacked) */
     .profit-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(128px, 1fr));
@@ -536,7 +535,6 @@
       white-space: nowrap;
     }
 
-    /* Distinct row shades for own vs others */
     .sales-history-table tbody tr.sale-row-others td { background: #fffbeb; }
     .sales-history-table tbody tr.sale-row-others:hover td { background: #fef3c7; }
     .sales-history-table tbody tr.sale-row-own td { background: #eff6ff; }
@@ -711,7 +709,7 @@
 </head>
 <body>
 
-  <!-- Login, Owner Registration Request & Forgot Password OTP Gate (Clean: No manual Cloud URL input) -->
+  <!-- Login, Owner Registration Request & Forgot Password OTP Gate -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
       <div class="auth-brand">
@@ -753,7 +751,7 @@
       <form id="registerRequestForm" class="hidden">
         <div class="field-group">
           <label for="regUsernameInput">Username / Desired Owner ID</label>
-          <input class="ctrl" type="text" id="regUsernameInput" placeholder="e.g. shop_owner_1" required />
+          <input class="ctrl" type="text" id="regUsernameInput" placeholder="e.g. kakoly" required />
         </div>
         <div class="field-group">
           <label for="regEmailInput">Email (Required for OTP reset)</label>
@@ -917,7 +915,6 @@
             <table class="lens-matrix" id="saleMatrixTable"></table>
           </div>
 
-          <!-- Detailed Sales History Table -->
           <div class="recent-sales-wrap">
             <div class="recent-sales-head">
               <h3 class="recent-sales-title">Sales History</h3>
@@ -1173,6 +1170,7 @@
 
       const DEFAULT_FIREBASE_URL = 'https://lensstock-8ae74-default-rtdb.asia-southeast1.firebasedatabase.app';
       const DEFAULT_ROOM_CODE = 'default_shop';
+      const ADMIN_WORKSPACE_ID = 'admin_workspace';
 
       const STORAGE_KEY = 'optical_lens_owner_workspaces_v2';
       const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v2';
@@ -1286,7 +1284,9 @@
             { userId: 'admin', username: 'admin', email: 'admin@shop.local', phone: '01700000000', password: 'admin123', role: 'admin', ownerId: null, locked: false, createdAt: Date.now() }
           ],
           ownerRegistrationRequests: [],
-          workspacesByOwnerId: {},
+          workspacesByOwnerId: {
+            [ADMIN_WORKSPACE_ID]: createWorkspaceData('Optical Lens', 'Admin')
+          },
           restoreRequests: [],
           autoBackups: [],
           lastAutoBackupAt: 0
@@ -1302,6 +1302,7 @@
       if (!Array.isArray(appState.users) || appState.users.length === 0) appState.users = buildDefaultState().users;
       if (!Array.isArray(appState.ownerRegistrationRequests)) appState.ownerRegistrationRequests = [];
       if (!appState.workspacesByOwnerId || typeof appState.workspacesByOwnerId !== 'object') appState.workspacesByOwnerId = {};
+      if (!appState.workspacesByOwnerId[ADMIN_WORKSPACE_ID]) appState.workspacesByOwnerId[ADMIN_WORKSPACE_ID] = createWorkspaceData('Optical Lens', 'Admin');
       if (!Array.isArray(appState.restoreRequests)) appState.restoreRequests = [];
       if (!Array.isArray(appState.autoBackups)) appState.autoBackups = [];
       if (!appState.lastAutoBackupAt) appState.lastAutoBackupAt = 0;
@@ -1391,7 +1392,7 @@
                 });
               } else if (extracted.type === 'single_workspace') {
                 const pairs = countStockEntriesInWorkspace(extracted.workspace);
-                const targetOwner = getActiveOwnerId() || 'admin_workspace';
+                const targetOwner = getActiveOwnerId() || ADMIN_WORKSPACE_ID;
                 if (pairs > 0 && (forceOverwrite || countStockEntriesInWorkspace(appState.workspacesByOwnerId[targetOwner]) === 0)) {
                   appState.workspacesByOwnerId[targetOwner] = extracted.workspace;
                   recoveredPairs += pairs;
@@ -1441,25 +1442,21 @@
 
       function getActiveOwnerId() {
         const u = getCurrentUser();
-        if (!u) {
-          const firstOwner = (appState.users || []).find(x => x.role === 'owner');
-          return firstOwner ? firstOwner.userId : 'admin_workspace';
-        }
+        if (!u) return ADMIN_WORKSPACE_ID;
         if (u.role === 'owner') return u.userId;
         if (u.role === 'subuser') return u.ownerId || null;
-        if (u.role === 'admin') {
-          const firstOwner = (appState.users || []).find(x => x.role === 'owner');
-          return firstOwner ? firstOwner.userId : 'admin_workspace';
-        }
-        return 'admin_workspace';
+        if (u.role === 'admin') return ADMIN_WORKSPACE_ID;
+        return ADMIN_WORKSPACE_ID;
       }
 
       function getActiveWorkspace() {
-        const ownerId = getActiveOwnerId();
-        if (!ownerId) return createWorkspaceData('Optical Lens');
+        const ownerId = getActiveOwnerId() || ADMIN_WORKSPACE_ID;
         if (!appState.workspacesByOwnerId[ownerId]) {
           const ownerUser = (appState.users || []).find(x => x.userId === ownerId);
-          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(ownerUser ? `${ownerUser.username} Shop` : `${ownerId} Shop`, ownerUser ? ownerUser.username : '');
+          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(
+            ownerId === ADMIN_WORKSPACE_ID ? 'Optical Lens' : (ownerUser ? `${ownerUser.username} Shop` : `${ownerId} Shop`),
+            ownerUser ? ownerUser.username : 'Admin'
+          );
         }
         const ws = appState.workspacesByOwnerId[ownerId];
         if (!ws.profile) ws.profile = createWorkspaceData(ownerId).profile;
@@ -1537,8 +1534,8 @@
 
       function mergeUsersList(localUsers, remoteUsers) {
         const map = new Map();
-        (Array.isArray(localUsers) ? localUsers : []).forEach(u => { if (u && u.userId) map.set(u.userId, { ...u }); });
-        (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => {
+        (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => { if (u && u.userId) map.set(u.userId, { ...u }); });
+        (Array.isArray(localUsers) ? localUsers : []).forEach(u => {
           if (!u || !u.userId) return;
           const prev = map.get(u.userId);
           if (!prev || (Number(u.createdAt) || 0) >= (Number(prev.createdAt) || 0)) map.set(u.userId, { ...prev, ...u });
@@ -1548,11 +1545,17 @@
 
       function mergeRequestsById(localList, remoteList) {
         const map = new Map();
-        (Array.isArray(localList) ? localList : []).forEach(r => { if (r && r.id) map.set(r.id, { ...r }); });
-        (Array.isArray(remoteList) ? remoteList : []).forEach(r => {
+        (Array.isArray(remoteList) ? remoteList : []).forEach(r => { if (r && r.id) map.set(r.id, { ...r }); });
+        (Array.isArray(localList) ? localList : []).forEach(r => {
           if (!r || !r.id) return;
           const prev = map.get(r.id);
-          if (!prev || prev.status === 'pending' || r.status !== 'pending') map.set(r.id, { ...prev, ...r });
+          if (!prev) {
+            map.set(r.id, { ...r });
+          } else if (prev.status !== 'pending' && r.status === 'pending') {
+            map.set(r.id, { ...prev });
+          } else {
+            map.set(r.id, { ...prev, ...r });
+          }
         });
         return Array.from(map.values()).sort((a, b) => (Number(b.requestedAt) || 0) - (Number(a.requestedAt) || 0));
       }
@@ -1591,8 +1594,14 @@
           const localUpdated = Number(appState.updatedAt) || 0;
 
           Object.entries(remoteWs).forEach(([oid, rWs]) => {
-            if (!mergedWs[oid] || remoteUpdated >= localUpdated) {
+            if (!mergedWs[oid]) {
               mergedWs[oid] = normalizeSingleWorkspaceObject(rWs, oid);
+            } else if (remoteUpdated > localUpdated) {
+              const localPairs = countStockEntriesInWorkspace(mergedWs[oid]);
+              const remotePairs = countStockEntriesInWorkspace(rWs);
+              if (remotePairs > 0 || localPairs === 0) {
+                mergedWs[oid] = normalizeSingleWorkspaceObject(rWs, oid);
+              }
             }
           });
 
@@ -1654,11 +1663,17 @@
         const extracted = extractLegacyPayloadFromObject(snapObj);
         if (!extracted) return false;
         if (extracted.type === 'v2') {
-          Object.entries(extracted.workspacesByOwnerId).forEach(([oid, wsObj]) => { appState.workspacesByOwnerId[oid] = normalizeSingleWorkspaceObject(wsObj, oid); });
-          if (Array.isArray(extracted.users) && extracted.users.length > 0) appState.users = JSON.parse(JSON.stringify(extracted.users));
-          if (Array.isArray(extracted.ownerRegistrationRequests)) appState.ownerRegistrationRequests = JSON.parse(JSON.stringify(extracted.ownerRegistrationRequests));
+          Object.entries(extracted.workspacesByOwnerId).forEach(([oid, wsObj]) => {
+            appState.workspacesByOwnerId[oid] = normalizeSingleWorkspaceObject(wsObj, oid);
+          });
+          if (Array.isArray(extracted.users) && extracted.users.length > 0) {
+            appState.users = mergeUsersList(appState.users, extracted.users);
+          }
+          if (Array.isArray(extracted.ownerRegistrationRequests)) {
+            appState.ownerRegistrationRequests = mergeRequestsById(appState.ownerRegistrationRequests, extracted.ownerRegistrationRequests);
+          }
         } else if (extracted.type === 'single_workspace') {
-          const targetOwner = getActiveOwnerId() || 'admin_workspace';
+          const targetOwner = getActiveOwnerId() || ADMIN_WORKSPACE_ID;
           appState.workspacesByOwnerId[targetOwner] = extracted.workspace;
         }
         saveState(appState); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews();
@@ -1942,22 +1957,44 @@
         }
       }
 
-      function acceptOwnerRegistrationRequest(reqId) {
+      async function acceptOwnerRegistrationRequest(reqId) {
         const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
         if (!reqObj || reqObj.status !== 'pending') return;
         let finalOwnerId = reqObj.desiredUserId; let counter = 1;
-        while ((appState.users || []).some(u => u.userId.toLowerCase() === finalOwnerId.toLowerCase())) { finalOwnerId = `${reqObj.desiredUserId}_${counter}`; counter += 1; }
-        appState.users.push({ userId: finalOwnerId, username: reqObj.username, email: reqObj.email, phone: reqObj.phone, password: reqObj.password, role: 'owner', ownerId: null, locked: false, createdAt: Date.now() });
-        if (!appState.workspacesByOwnerId[finalOwnerId]) appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`, reqObj.username);
-        reqObj.status = 'accepted'; reqObj.assignedOwnerId = finalOwnerId;
-        saveState(appState); syncAuthAndShellVisibility(); renderAdminPanel();
-        showToast(`Owner ID "${finalOwnerId}" approved`);
+        while ((appState.users || []).some(u => u.userId.toLowerCase() === finalOwnerId.toLowerCase())) {
+          finalOwnerId = `${reqObj.desiredUserId}_${counter}`; counter += 1;
+        }
+        appState.users.push({
+          userId: finalOwnerId,
+          username: reqObj.username,
+          email: reqObj.email,
+          phone: reqObj.phone,
+          password: reqObj.password,
+          role: 'owner',
+          ownerId: null,
+          locked: false,
+          createdAt: Date.now()
+        });
+        if (!appState.workspacesByOwnerId[finalOwnerId]) {
+          appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`, reqObj.username);
+        }
+        reqObj.status = 'accepted';
+        reqObj.assignedOwnerId = finalOwnerId;
+        saveState(appState);
+        await pushStateToCloud(true);
+        syncAuthAndShellVisibility();
+        renderAdminPanel();
+        showToast(`Separate account created for Owner "${finalOwnerId}"`);
       }
 
-      function rejectOwnerRegistrationRequest(reqId) {
+      async function rejectOwnerRegistrationRequest(reqId) {
         const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
         if (!reqObj) return;
-        reqObj.status = 'rejected'; saveState(appState); syncAuthAndShellVisibility(); renderAdminPanel();
+        reqObj.status = 'rejected';
+        saveState(appState);
+        await pushStateToCloud(true);
+        syncAuthAndShellVisibility();
+        renderAdminPanel();
         showToast('Owner registration request rejected');
       }
 
