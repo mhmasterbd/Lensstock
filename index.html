@@ -97,26 +97,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .auth-cloud-box {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 12px;
-    }
-
-    .auth-cloud-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 900;
-      color: #0f172a;
-      margin-bottom: 6px;
+      margin-bottom: 14px;
     }
 
     .auth-tabs {
@@ -730,26 +711,17 @@
 </head>
 <body>
 
-  <!-- Login, Owner Registration Request & Forgot Password OTP Gate -->
+  <!-- Login, Owner Registration Request & Forgot Password OTP Gate (Clean: No manual Cloud URL input) -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
       <div class="auth-brand">
         <div class="shop-logo-thumb" id="authShopLogo" style="width:44px;height:44px;"></div>
-        <div>
-          <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Live Cloud Auth • Login, Owner Request &amp; OTP Reset</div>
-        </div>
-      </div>
-
-      <div class="auth-cloud-box">
-        <div class="auth-cloud-head">
-          <span>Cloud Sync (All Devices)</span>
-          <span class="sync-pill" id="authCloudStatus">Local</span>
-        </div>
-        <div style="display:grid;grid-template-columns:1.5fr 1fr auto;gap:6px;">
-          <input class="ctrl" type="url" id="authCloudUrlInput" placeholder="https://...firebaseio.com" style="height:34px;font-size:12.5px;" />
-          <input class="ctrl" type="text" id="authCloudRoomInput" placeholder="Shop Code" style="height:34px;font-size:12.5px;" />
-          <button type="button" class="btn btn-outline btn-sm" id="authCloudSyncBtn">Sync</button>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
+            <span class="sync-pill" id="authCloudStatus">Connecting</span>
+          </div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Login, Owner Request &amp; OTP Reset</div>
         </div>
       </div>
 
@@ -1090,7 +1062,7 @@
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">Live Cloud Sync (Real-Time Multi-Device)</h3>
+            <h3 class="settings-box-title">Live Cloud Sync (Auto-Configured)</h3>
             <form id="cloudSyncForm">
               <div class="field-group">
                 <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
@@ -1098,7 +1070,7 @@
               </div>
               <div class="field-group">
                 <label for="cloudRoomCodeInput">Shop Sync Code</label>
-                <input class="ctrl" type="text" id="cloudRoomCodeInput" placeholder="e.g. shop_dhaka_01" />
+                <input class="ctrl" type="text" id="cloudRoomCodeInput" placeholder="e.g. default_shop" />
               </div>
               <div style="display:flex;gap:6px;">
                 <button type="submit" class="btn btn-success" style="flex:1;">Connect &amp; Sync Now</button>
@@ -1199,6 +1171,9 @@
     (function () {
       'use strict';
 
+      const DEFAULT_FIREBASE_URL = 'https://lensstock-8ae74-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const DEFAULT_ROOM_CODE = 'default_shop';
+
       const STORAGE_KEY = 'optical_lens_owner_workspaces_v2';
       const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v2';
       const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v2';
@@ -1219,15 +1194,21 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              return { dbUrl: String(parsed.dbUrl || '').trim(), roomCode: String(parsed.roomCode || 'default_shop').trim() || 'default_shop' };
+              return {
+                dbUrl: String(parsed.dbUrl || DEFAULT_FIREBASE_URL).trim() || DEFAULT_FIREBASE_URL,
+                roomCode: String(parsed.roomCode || DEFAULT_ROOM_CODE).trim() || DEFAULT_ROOM_CODE
+              };
             }
           }
         } catch (err) {}
-        return { dbUrl: '', roomCode: 'default_shop' };
+        return { dbUrl: DEFAULT_FIREBASE_URL, roomCode: DEFAULT_ROOM_CODE };
       }
 
       function saveCloudConfig(cfg) {
-        const clean = { dbUrl: String((cfg && cfg.dbUrl) || '').trim(), roomCode: String((cfg && cfg.roomCode) || 'default_shop').trim() || 'default_shop' };
+        const clean = {
+          dbUrl: String((cfg && cfg.dbUrl) || DEFAULT_FIREBASE_URL).trim() || DEFAULT_FIREBASE_URL,
+          roomCode: String((cfg && cfg.roomCode) || DEFAULT_ROOM_CODE).trim() || DEFAULT_ROOM_CODE
+        };
         try { window.localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(clean)); } catch (err) {}
         return clean;
       }
@@ -1315,8 +1296,8 @@
       let appState = loadState() || buildDefaultState();
       const bootCloudCfg = loadCloudConfig();
       appState.cloudSync = {
-        dbUrl: (appState.cloudSync && appState.cloudSync.dbUrl) || bootCloudCfg.dbUrl || '',
-        roomCode: (appState.cloudSync && appState.cloudSync.roomCode) || bootCloudCfg.roomCode || 'default_shop'
+        dbUrl: (appState.cloudSync && appState.cloudSync.dbUrl) || bootCloudCfg.dbUrl || DEFAULT_FIREBASE_URL,
+        roomCode: (appState.cloudSync && appState.cloudSync.roomCode) || bootCloudCfg.roomCode || DEFAULT_ROOM_CODE
       };
       if (!Array.isArray(appState.users) || appState.users.length === 0) appState.users = buildDefaultState().users;
       if (!Array.isArray(appState.ownerRegistrationRequests)) appState.ownerRegistrationRequests = [];
@@ -1535,8 +1516,8 @@
 
       function getFirebaseEndpoint() {
         const cfg = appState.cloudSync || loadCloudConfig();
-        const baseUrl = (cfg.dbUrl || '').trim().replace(/\/+$/, '');
-        const room = (cfg.roomCode || 'default_shop').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        const baseUrl = (cfg.dbUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, '');
+        const room = (cfg.roomCode || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '_');
         if (!baseUrl || !baseUrl.startsWith('http')) return '';
         return `${baseUrl}/lens_shops/${room}.json`;
       }
@@ -1701,7 +1682,6 @@
         const authScreen = document.getElementById('authScreen');
         const mainShell = document.getElementById('mainAppShell');
         renderShopHeader();
-        syncAuthCloudInputs();
 
         if (!u) {
           authScreen.classList.remove('hidden');
@@ -1758,14 +1738,6 @@
         const activePanel = document.querySelector('.view-panel.active');
         const currentView = activePanel ? activePanel.id.replace('view-', '') : 'stock';
         if (currentView !== 'admin' && !canAccessTab(currentView)) switchMainView(firstAllowed);
-      }
-
-      function syncAuthCloudInputs() {
-        const cfg = appState.cloudSync || loadCloudConfig();
-        const urlEl = document.getElementById('authCloudUrlInput');
-        const roomEl = document.getElementById('authCloudRoomInput');
-        if (urlEl && document.activeElement !== urlEl) urlEl.value = cfg.dbUrl || '';
-        if (roomEl && document.activeElement !== roomEl) roomEl.value = cfg.roomCode || 'default_shop';
       }
 
       function switchMainView(viewName) {
@@ -2087,8 +2059,8 @@
         document.getElementById('permSettings').checked = !!perms.settings;
 
         const syncCfg = appState.cloudSync || loadCloudConfig();
-        document.getElementById('cloudDbUrlInput').value = syncCfg.dbUrl || '';
-        document.getElementById('cloudRoomCodeInput').value = syncCfg.roomCode || 'default_shop';
+        document.getElementById('cloudDbUrlInput').value = syncCfg.dbUrl || DEFAULT_FIREBASE_URL;
+        document.getElementById('cloudRoomCodeInput').value = syncCfg.roomCode || DEFAULT_ROOM_CODE;
 
         const fieldsEl = document.getElementById('rateSettingsFields');
         fieldsEl.innerHTML = CATEGORIES.map(c => {
@@ -2713,14 +2685,17 @@
         if (isCurrentUserAdmin()) renderAdminPanel();
       }
 
-      function applyCloudConfigFromAuthInputs() {
-        const urlVal = (document.getElementById('authCloudUrlInput').value || '').trim();
-        const roomVal = (document.getElementById('authCloudRoomInput').value || 'default_shop').trim() || 'default_shop';
-        appState.cloudSync = saveCloudConfig({ dbUrl: urlVal, roomCode: roomVal });
+      function ensureDefaultCloudConfig() {
+        const current = loadCloudConfig();
+        appState.cloudSync = saveCloudConfig({
+          dbUrl: (appState.cloudSync && appState.cloudSync.dbUrl) || current.dbUrl || DEFAULT_FIREBASE_URL,
+          roomCode: (appState.cloudSync && appState.cloudSync.roomCode) || current.roomCode || DEFAULT_ROOM_CODE
+        });
         persistLocalOnly(appState);
       }
 
       function initApp() {
+        ensureDefaultCloudConfig();
         scanAndRecoverLegacyBrowserStorage(false);
         checkAndRunScheduled24hBackup();
         syncAuthAndShellVisibility();
@@ -2729,12 +2704,6 @@
         bindPasswordEyeToggles(document);
         renderJumpPills('entryJumpPills', 'entryMatrixScroll');
         renderJumpPills('saleJumpPills', 'saleMatrixScroll');
-
-        document.getElementById('authCloudSyncBtn').addEventListener('click', async () => {
-          applyCloudConfigFromAuthInputs();
-          const ok = await pullStateFromCloud(false);
-          if (!ok) showToast('Check Firebase URL (running in Local mode)');
-        });
 
         document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => {
           const recovered = scanAndRecoverLegacyBrowserStorage(true);
@@ -2748,7 +2717,7 @@
         document.getElementById('backToLoginFromForgotBtn').addEventListener('click', () => showAuthPanel('login'));
 
         async function triggerEmailOtpChallenge() {
-          applyCloudConfigFromAuthInputs();
+          ensureDefaultCloudConfig();
           await pullStateFromCloud(true);
           const emailVal = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase();
           if (!emailVal) { showToast('Enter registered email'); return; }
@@ -2778,14 +2747,14 @@
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          applyCloudConfigFromAuthInputs();
+          ensureDefaultCloudConfig();
           await pullStateFromCloud(true);
           const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase();
           const pass = (document.getElementById('loginPasswordInput').value || '').trim();
           const foundUser = (appState.users || []).find(u => (u.userId.toLowerCase() === ident || (u.username || '').toLowerCase() === ident || (u.email || '').toLowerCase() === ident || (u.phone || '').toLowerCase() === ident) && u.password === pass);
           if (!foundUser) {
             const pendingMatch = (appState.ownerRegistrationRequests || []).find(r => r.status === 'pending' && (r.desiredUserId.toLowerCase() === ident || r.username.toLowerCase() === ident || r.email.toLowerCase() === ident));
-            showToast(pendingMatch ? 'Your owner registration request is awaiting Admin approval' : 'Invalid credentials (check Cloud URL & Shop Code)');
+            showToast(pendingMatch ? 'Your owner registration request is awaiting Admin approval' : 'Invalid credentials');
             return;
           }
           if (foundUser.locked) { showToast('This account is locked'); return; }
@@ -2796,7 +2765,7 @@
 
         document.getElementById('registerRequestForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          applyCloudConfigFromAuthInputs();
+          ensureDefaultCloudConfig();
           await pullStateFromCloud(true);
           const username = (document.getElementById('regUsernameInput').value || '').trim();
           const email = (document.getElementById('regEmailInput').value || '').trim();
@@ -2814,7 +2783,7 @@
           syncAuthAndShellVisibility();
           document.getElementById('registerRequestForm').reset();
           showAuthPanel('login');
-          showToast(synced ? 'Owner request sent to Cloud Admin Panel' : 'Request saved locally — add Firebase URL to sync');
+          showToast(synced ? 'Owner request sent to Admin Panel' : 'Request saved locally — will sync when online');
         });
 
         document.getElementById('createSubUserForm').addEventListener('submit', (e) => {
@@ -2856,8 +2825,11 @@
 
         document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim(), roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || 'default_shop' });
-          saveState(appState); syncAuthCloudInputs(); await pushStateToCloud(true); showToast('Cloud sync settings saved');
+          appState.cloudSync = saveCloudConfig({
+            dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL,
+            roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE
+          });
+          saveState(appState); await pushStateToCloud(true); showToast('Cloud sync settings saved');
         });
         document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud(false));
 
