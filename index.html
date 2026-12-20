@@ -96,6 +96,7 @@
     body { padding-bottom: 74px; }
     .hidden { display: none !important; }
 
+    /* Auth Screen */
     .auth-screen {
       min-height: 100vh;
       display: flex;
@@ -114,7 +115,12 @@
       box-shadow: var(--shadow-md);
     }
 
-    .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
     .auth-tabs {
       display: grid;
@@ -192,6 +198,7 @@
       margin-bottom: 12px;
     }
 
+    /* Top Auto-Scrolling Summary Bar */
     .top-summary-bar {
       position: sticky;
       top: 0;
@@ -354,6 +361,7 @@
     .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 0 3px; flex-wrap: wrap; }
     .panel-title { margin: 0; font-size: 19px; font-weight: 900; color: var(--text-main); }
 
+    /* Profit Strip: Daily -> Monthly -> Lifetime (Own & Others stacked) */
     .profit-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(128px, 1fr));
@@ -385,8 +393,24 @@
       padding-bottom: 2px;
     }
 
-    .profit-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 800; line-height: 1.15; }
-    .profit-sub-tag { font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 1px 5px; border-radius: 5px; }
+    .profit-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .profit-sub-tag {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
     .profit-sub-tag.own { background: #dbeafe; color: #1d4ed8; }
     .profit-sub-tag.others { background: #fef3c7; color: #92400e; }
     .profit-sub-val { font-weight: 900; font-size: 12.5px; }
@@ -492,24 +516,83 @@
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
 
+    /* Detailed Sales History Table */
     .recent-sales-wrap { margin-top: 12px; padding: 10px 4px 4px; border-top: 2px solid var(--border-med); }
     .recent-sales-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
     .recent-sales-title { margin: 0; font-size: 15.5px; font-weight: 900; color: var(--text-main); }
 
-    .sales-history-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border-med); border-radius: 10px; background: #ffffff; -webkit-overflow-scrolling: touch; }
-    table.sales-history-table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-    .sales-history-table thead th { background: #0f172a; color: #ffffff; font-weight: 900; padding: 9px 7px; text-align: left; white-space: nowrap; border-right: 1px solid #334155; }
-    .sales-history-table tbody td { padding: 8px 7px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #e2e8f0; font-weight: 700; color: #0f172a; vertical-align: middle; white-space: nowrap; }
+    .sales-history-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-med);
+      border-radius: 10px;
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.sales-history-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sales-history-table thead th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 900;
+      padding: 9px 7px;
+      text-align: left;
+      white-space: nowrap;
+      border-right: 1px solid #334155;
+    }
+
+    .sales-history-table tbody td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #cbd5e1;
+      border-right: 1px solid #e2e8f0;
+      font-weight: 700;
+      color: #0f172a;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* Distinct row shades for own vs others */
     .sales-history-table tbody tr.sale-row-others td { background: #fffbeb; }
     .sales-history-table tbody tr.sale-row-others:hover td { background: #fef3c7; }
     .sales-history-table tbody tr.sale-row-own td { background: #eff6ff; }
     .sales-history-table tbody tr.sale-row-own:hover td { background: #dbeafe; }
 
-    .sale-for-toggle-btn { border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 900; text-transform: uppercase; cursor: pointer; letter-spacing: 0.03em; }
+    .sale-for-toggle-btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
     .sale-for-toggle-btn.others { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
     .sale-for-toggle-btn.own { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
 
-    .sales-history-total-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #0f172a; color: #ffffff; font-weight: 900; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+    .sales-history-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
     .sales-history-total-bar span.hl-val { color: #facc15; font-size: 16px; }
 
     .sale-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-md); margin-bottom: 8px; background: #f8fafc; transition: opacity 0.16s ease, background 0.16s ease; }
@@ -581,7 +664,17 @@
 
     .nav-btn.hidden-tab { display: none !important; }
     .nav-btn.active { color: #0f172a; font-weight: 900; }
-    .nav-btn.active::before { content: ""; position: absolute; top: 0; left: 14%; right: 14%; height: 3px; border-radius: 0 0 4px 4px; background: #0f172a; }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: #0f172a;
+    }
 
     .nav-badge {
       position: absolute;
@@ -646,7 +739,7 @@
     <button type="button" class="btn btn-warning btn-sm" onclick="window.__applySwUpdate && window.__applySwUpdate()">এখনই আপডেট</button>
   </div>
 
-  <!-- Login, Owner Registration Request & Forgot Password OTP Gate -->
+  <!-- Login, Owner Registration Request & Forgot Password OTP Gate (Clean: No manual Cloud URL input) -->
   <div class="auth-screen" id="authScreen">
     <div class="auth-card">
       <div class="auth-brand">
@@ -748,11 +841,13 @@
 
   <!-- Main App Shell -->
   <div id="mainAppShell" class="hidden">
+
     <header class="top-summary-bar no-print">
       <div class="marquee-track" id="summaryMarquee"></div>
     </header>
 
     <main class="main-wrap">
+
       <div class="impersonate-banner hidden no-print" id="impersonateBanner">
         <span id="impersonateBannerText">Account accessed by Admin</span>
         <button type="button" class="btn btn-primary btn-sm" id="exitImpersonateBtn">↩ Back to Admin</button>
@@ -787,10 +882,12 @@
             <h2 class="panel-title">Stock</h2>
             <span style="font-size:12px;font-weight:800;color:#475569;">Tap a cell to edit company &amp; pairs</span>
           </div>
+
           <div class="matrix-toolbar">
             <div class="jump-pills" id="entryJumpPills"></div>
             <input type="text" class="search-box" id="entrySearch" placeholder="Filter power..." />
           </div>
+
           <div class="matrix-scroll" id="entryMatrixScroll">
             <table class="lens-matrix" id="entryMatrixTable"></table>
           </div>
@@ -805,18 +902,36 @@
             <div class="profit-strip" aria-label="Profit summary">
               <div class="profit-pill daily">
                 <span class="profit-pill-lbl">Daily Profit</span>
-                <div class="profit-sub-row"><span class="profit-sub-tag own">own</span><span class="profit-sub-val" id="dailyProfitOwnVal">৳0</span></div>
-                <div class="profit-sub-row"><span class="profit-sub-tag others">others</span><span class="profit-sub-val" id="dailyProfitOthersVal">৳0</span></div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag own">own</span>
+                  <span class="profit-sub-val" id="dailyProfitOwnVal">৳0</span>
+                </div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag others">others</span>
+                  <span class="profit-sub-val" id="dailyProfitOthersVal">৳0</span>
+                </div>
               </div>
               <div class="profit-pill monthly">
                 <span class="profit-pill-lbl">Monthly Profit</span>
-                <div class="profit-sub-row"><span class="profit-sub-tag own">own</span><span class="profit-sub-val" id="monthlyProfitOwnVal">৳0</span></div>
-                <div class="profit-sub-row"><span class="profit-sub-tag others">others</span><span class="profit-sub-val" id="monthlyProfitOthersVal">৳0</span></div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag own">own</span>
+                  <span class="profit-sub-val" id="monthlyProfitOwnVal">৳0</span>
+                </div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag others">others</span>
+                  <span class="profit-sub-val" id="monthlyProfitOthersVal">৳0</span>
+                </div>
               </div>
               <div class="profit-pill lifetime">
                 <span class="profit-pill-lbl">Lifetime Profit</span>
-                <div class="profit-sub-row"><span class="profit-sub-tag own">own</span><span class="profit-sub-val" id="lifetimeProfitOwnVal">৳0</span></div>
-                <div class="profit-sub-row"><span class="profit-sub-tag others">others</span><span class="profit-sub-val" id="lifetimeProfitOthersVal">৳0</span></div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag own">own</span>
+                  <span class="profit-sub-val" id="lifetimeProfitOwnVal">৳0</span>
+                </div>
+                <div class="profit-sub-row">
+                  <span class="profit-sub-tag others">others</span>
+                  <span class="profit-sub-val" id="lifetimeProfitOthersVal">৳0</span>
+                </div>
               </div>
             </div>
           </div>
@@ -830,6 +945,7 @@
             <table class="lens-matrix" id="saleMatrixTable"></table>
           </div>
 
+          <!-- Detailed Sales History Table -->
           <div class="recent-sales-wrap">
             <div class="recent-sales-head">
               <h3 class="recent-sales-title">Sales History</h3>
@@ -906,11 +1022,15 @@
       <!-- 5. Settings -->
       <section class="view-panel" id="view-settings">
         <div class="panel-card" id="settingsContentBox">
-          <div class="panel-header"><h2 class="panel-title">Settings</h2></div>
+          <div class="panel-header">
+            <h2 class="panel-title">Settings</h2>
+          </div>
 
           <div class="settings-box" id="ownerSubUsersSection">
             <h3 class="settings-box-title">Sub-User Access (Max 2 — Shared Stock &amp; Sale)</h3>
-            <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="subUserQuotaLabel">Owner Workspace: — (0 / 2 Sub-Users)</div>
+            <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="subUserQuotaLabel">
+              Owner Workspace: — (0 / 2 Sub-Users)
+            </div>
             <div id="mySubUsersList" style="margin-bottom:8px;"></div>
 
             <form id="createSubUserForm">
@@ -923,7 +1043,7 @@
                   <label for="subUserPassInput">Password</label>
                   <div class="password-wrap">
                     <input class="ctrl" type="password" id="subUserPassInput" placeholder="Enter password" required />
-                    <button type="button" class="eye-toggle-btn" data-toggle-pass="subUserPassInput">👁</button>
+                    <button type="button" class="eye-toggle-btn" data-toggle-pass="subUserPassInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
                   </div>
                 </div>
               </div>
@@ -948,10 +1068,22 @@
             <h3 class="settings-box-title">Sub-User Tab Access</h3>
             <form id="managerAccessForm">
               <div class="perm-grid">
-                <label class="perm-check"><input type="checkbox" id="permStock" checked /><span>Stock</span></label>
-                <label class="perm-check"><input type="checkbox" id="permSale" checked /><span>Sale</span></label>
-                <label class="perm-check"><input type="checkbox" id="permLow" checked /><span>Low Stock</span></label>
-                <label class="perm-check"><input type="checkbox" id="permSettings" /><span>Settings</span></label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permStock" checked />
+                  <span>Stock</span>
+                </label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permSale" checked />
+                  <span>Sale</span>
+                </label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permLow" checked />
+                  <span>Low Stock</span>
+                </label>
+                <label class="perm-check">
+                  <input type="checkbox" id="permSettings" />
+                  <span>Settings</span>
+                </label>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Sub-User Tab Access</button>
             </form>
@@ -969,7 +1101,7 @@
                 <input class="ctrl" type="text" id="cloudRoomCodeInput" placeholder="e.g. default_shop" />
               </div>
               <div style="display:flex;gap:6px;">
-                <button type="submit" class="btn btn-success" id="connectSyncBtn" style="flex:1;">Connect &amp; Sync Now</button>
+                <button type="submit" class="btn btn-success" style="flex:1;">Connect &amp; Sync Now</button>
                 <button type="button" class="btn btn-outline" id="pullCloudNowBtn">Pull</button>
               </div>
             </form>
@@ -986,10 +1118,27 @@
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" id="removeLogoBtn">Clear</button>
               </div>
-              <div class="field-group"><label for="profShopName">Shop Name</label><input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" /></div>
-              <div class="field-group"><label for="profAddress">Shop Address</label><input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" /></div>
-              <div class="field-group"><label for="profOwnerName">Shop Owner Name</label><input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" /></div>
-              <div class="field-group"><label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label><input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" /></div>
+
+              <div class="field-group">
+                <label for="profShopName">Shop Name</label>
+                <input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" />
+              </div>
+
+              <div class="field-group">
+                <label for="profAddress">Shop Address</label>
+                <input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" />
+              </div>
+
+              <div class="field-group">
+                <label for="profOwnerName">Shop Owner Name</label>
+                <input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" />
+              </div>
+
+              <div class="field-group">
+                <label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label>
+                <input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" />
+              </div>
+
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Shop Info &amp; WhatsApp</button>
             </form>
           </div>
@@ -1015,15 +1164,23 @@
           </div>
         </div>
       </section>
+
     </main>
 
     <nav class="bottom-nav" aria-label="Main Navigation">
       <button type="button" class="nav-btn active" data-view="stock"><span>Stock</span></button>
       <button type="button" class="nav-btn" data-view="sale"><span>Sale</span></button>
-      <button type="button" class="nav-btn" data-view="low"><span class="nav-badge" id="lowStockNavBadge">0</span><span>Low Stock</span></button>
-      <button type="button" class="nav-btn hidden-tab" data-view="admin" id="adminNavBtn"><span class="nav-badge" id="adminPendingBadge" style="background:#d97706;">0</span><span>Admin</span></button>
+      <button type="button" class="nav-btn" data-view="low">
+        <span class="nav-badge" id="lowStockNavBadge">0</span>
+        <span>Low Stock</span>
+      </button>
+      <button type="button" class="nav-btn hidden-tab" data-view="admin" id="adminNavBtn">
+        <span class="nav-badge" id="adminPendingBadge" style="background:#d97706;">0</span>
+        <span>Admin</span>
+      </button>
       <button type="button" class="nav-btn" data-view="settings"><span>Settings</span></button>
     </nav>
+
   </div>
 
   <div class="modal-backdrop" id="actionModal">
@@ -1050,30 +1207,10 @@
       const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v2';
       const SESSION_KEY = 'optical_lens_session_user_id_v2';
       const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v2';
-      const DEVICE_ID_KEY = 'optical_lens_device_id_v2';
       const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
       const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
       const MAX_SUB_USERS_PER_OWNER = 2;
       let memoryStore = null;
-
-      function getDeviceId() {
-        try {
-          let id = window.localStorage.getItem(DEVICE_ID_KEY);
-          if (!id) {
-            id = 'dev_' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
-            window.localStorage.setItem(DEVICE_ID_KEY, id);
-          }
-          return id;
-        } catch (err) {
-          return 'dev_mem';
-        }
-      }
-
-      const CURRENT_DEVICE_ID = getDeviceId();
-
-      function encodeAuthKey(val) {
-        return String(val || '').trim().toLowerCase().replace(/\./g, ',').replace(/[@#$[\]/]/g, '_');
-      }
 
       function normalizeSaleFor(val) {
         return String(val || '').trim().toLowerCase() === 'own' ? 'own' : 'others';
@@ -1174,7 +1311,7 @@
           updatedAt: 0,
           cloudSync: savedCloud,
           users: [
-            { userId: 'admin', username: 'admin', email: 'admin@shop.local', phone: '01700000000', password: 'admin123', role: 'admin', ownerId: null, locked: false, status: 'approved', createdAt: Date.now() }
+            { userId: 'admin', username: 'admin', email: 'admin@shop.local', phone: '01700000000', password: 'admin123', role: 'admin', ownerId: null, locked: false, createdAt: Date.now() }
           ],
           ownerRegistrationRequests: [],
           workspacesByOwnerId: {},
@@ -1224,7 +1361,9 @@
           });
           ws.stock = cleanStock;
         }
-        if (Array.isArray(rawObj.sales)) ws.sales = rawObj.sales.map(s => ({ ...s, saleFor: normalizeSaleFor(s.saleFor) }));
+        if (Array.isArray(rawObj.sales)) {
+          ws.sales = rawObj.sales.map(s => ({ ...s, saleFor: normalizeSaleFor(s.saleFor) }));
+        }
         if (Array.isArray(rawObj.vanishedLowStockKeys)) ws.vanishedLowStockKeys = rawObj.vanishedLowStockKeys;
         return ws;
       }
@@ -1261,7 +1400,7 @@
         try {
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
-            if (!k || k === STORAGE_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === LEGACY_MIGRATED_FLAG || k === DEVICE_ID_KEY) continue;
+            if (!k || k === STORAGE_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === LEGACY_MIGRATED_FLAG) continue;
             const rawVal = window.localStorage.getItem(k);
             if (!rawVal || rawVal.length < 10 || rawVal[0] !== '{') continue;
             try {
@@ -1403,21 +1542,12 @@
         return found || ws.brands[0] || 'Others';
       }
 
-      function getFirebaseBaseUrl() {
+      function getFirebaseEndpoint() {
         const cfg = appState.cloudSync || loadCloudConfig();
         const baseUrl = (cfg.dbUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, '');
-        return baseUrl && baseUrl.startsWith('http') ? baseUrl : '';
-      }
-
-      function getRoomCode() {
-        const cfg = appState.cloudSync || loadCloudConfig();
-        return (cfg.roomCode || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-      }
-
-      function getFirebaseEndpoint() {
-        const baseUrl = getFirebaseBaseUrl();
-        if (!baseUrl) return '';
-        return `${baseUrl}/lens_shops/${getRoomCode()}.json`;
+        const room = (cfg.roomCode || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        if (!baseUrl || !baseUrl.startsWith('http')) return '';
+        return `${baseUrl}/lens_shops/${room}.json`;
       }
 
       function setSyncBadge(status, label) {
@@ -1439,19 +1569,7 @@
         (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => {
           if (!u || !u.userId) return;
           const prev = map.get(u.userId);
-          if (!prev) {
-            map.set(u.userId, { ...u });
-          } else {
-            const mergedDevices = { ...(prev.allowedDevices || {}), ...(u.allowedDevices || {}) };
-            const keepPassword = (Number(u.passwordUpdatedAt) || 0) >= (Number(prev.passwordUpdatedAt) || 0) ? u.password : prev.password;
-            map.set(u.userId, {
-              ...prev,
-              ...u,
-              password: keepPassword,
-              status: (prev.status === 'approved' || u.status === 'approved') ? 'approved' : (u.status || prev.status),
-              allowedDevices: mergedDevices
-            });
-          }
+          if (!prev || (Number(u.createdAt) || 0) >= (Number(prev.createdAt) || 0)) map.set(u.userId, { ...prev, ...u });
         });
         return Array.from(map.values());
       }
@@ -1467,163 +1585,71 @@
         return Array.from(map.values()).sort((a, b) => (Number(b.requestedAt) || 0) - (Number(a.requestedAt) || 0));
       }
 
-      async function syncActiveUserAndPendingNode(userObj, removePendingKey) {
-        const baseUrl = getFirebaseBaseUrl();
-        if (!baseUrl || !userObj || !userObj.userId) return;
-        const authKey = encodeAuthKey(userObj.email || userObj.userId);
-        if (!authKey) return;
-
-        try {
-          await fetch(`${baseUrl}/activeUsers/${authKey}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              userId: userObj.userId,
-              username: userObj.username || userObj.userId,
-              email: userObj.email || '',
-              role: userObj.role || 'owner',
-              ownerId: userObj.ownerId || null,
-              status: userObj.locked ? 'locked' : 'approved',
-              updatedAt: Date.now()
-            })
-          });
-          await fetch(`${baseUrl}/activeUsers/${authKey}/allowedDevices/${encodeAuthKey(CURRENT_DEVICE_ID)}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lastLoginAt: Date.now() })
-          });
-          if (removePendingKey) {
-            await fetch(`${baseUrl}/pendingRequests/${removePendingKey}.json`, { method: 'DELETE' });
-          }
-        } catch (err) {}
-      }
-
-      async function syncPendingRequestNode(reqObj) {
-        const baseUrl = getFirebaseBaseUrl();
-        if (!baseUrl || !reqObj) return;
-        const authKey = encodeAuthKey(reqObj.email || reqObj.desiredUserId);
-        if (!authKey) return;
-        try {
-          await fetch(`${baseUrl}/pendingRequests/${authKey}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              id: reqObj.id,
-              desiredUserId: reqObj.desiredUserId,
-              username: reqObj.username,
-              email: reqObj.email,
-              phone: reqObj.phone,
-              status: 'pending',
-              requestedFromDevice: CURRENT_DEVICE_ID,
-              requestedAt: reqObj.requestedAt || Date.now()
-            })
-          });
-        } catch (err) {}
-      }
-
-      let syncInFlight = null;
-      let pendingSyncQueued = false;
-
+      let pushTimer = null;
       async function pushStateToCloud(immediate) {
         const url = getFirebaseEndpoint();
         if (!url) { setSyncBadge('', 'Local'); return false; }
-
-        if (syncInFlight) {
-          pendingSyncQueued = true;
-          return syncInFlight;
+        try {
+          setSyncBadge('', 'Syncing...');
+          const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState) });
+          if (res.ok) { setSyncBadge('live', 'Synced'); return true; }
+          setSyncBadge('err', 'Sync Err'); return false;
+        } catch (err) {
+          setSyncBadge('err', 'Offline'); return false;
         }
-
-        syncInFlight = (async () => {
-          try {
-            setSyncBadge('', 'Syncing...');
-            const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState) });
-            if (res.ok) {
-              setSyncBadge('live', 'Live Sync');
-              return true;
-            }
-            setSyncBadge('err', 'Sync Err');
-            return false;
-          } catch (err) {
-            setSyncBadge('err', 'Offline');
-            return false;
-          } finally {
-            syncInFlight = null;
-            if (pendingSyncQueued) {
-              pendingSyncQueued = false;
-              setTimeout(() => pushStateToCloud(true), 250);
-            }
-          }
-        })();
-
-        return syncInFlight;
       }
 
       async function pullStateFromCloud(silent) {
         const url = getFirebaseEndpoint();
         if (!url) { setSyncBadge('', 'Local'); return false; }
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) { setSyncBadge('err', 'Sync Err'); return false; }
+          const remote = await res.json();
+          setSyncBadge('live', 'Live Sync');
+          if (!remote || typeof remote !== 'object') return true;
 
-        if (syncInFlight) return syncInFlight;
+          const mergedUsers = mergeUsersList(appState.users, remote.users);
+          const mergedOwnerReqs = mergeRequestsById(appState.ownerRegistrationRequests, remote.ownerRegistrationRequests);
+          const mergedRestoreReqs = mergeRequestsById(appState.restoreRequests, remote.restoreRequests);
 
-        syncInFlight = (async () => {
-          try {
-            if (!silent) setSyncBadge('', 'Syncing...');
-            const res = await fetch(url, { cache: 'no-store' });
-            if (!res.ok) {
-              setSyncBadge('err', 'Sync Err');
-              return false;
+          const remoteWs = remote.workspacesByOwnerId && typeof remote.workspacesByOwnerId === 'object' ? remote.workspacesByOwnerId : {};
+          const mergedWs = { ...(appState.workspacesByOwnerId || {}) };
+          const remoteUpdated = Number(remote.updatedAt) || 0;
+          const localUpdated = Number(appState.updatedAt) || 0;
+
+          Object.entries(remoteWs).forEach(([oid, rWs]) => {
+            if (!mergedWs[oid] || remoteUpdated >= localUpdated) {
+              mergedWs[oid] = normalizeSingleWorkspaceObject(rWs, oid);
             }
-            const remote = await res.json();
-            setSyncBadge('live', 'Live Sync');
-            if (!remote || typeof remote !== 'object') return true;
+          });
 
-            const mergedUsers = mergeUsersList(appState.users, remote.users);
-            const mergedOwnerReqs = mergeRequestsById(appState.ownerRegistrationRequests, remote.ownerRegistrationRequests);
-            const mergedRestoreReqs = mergeRequestsById(appState.restoreRequests, remote.restoreRequests);
-
-            const remoteWs = remote.workspacesByOwnerId && typeof remote.workspacesByOwnerId === 'object' ? remote.workspacesByOwnerId : {};
-            const mergedWs = { ...(appState.workspacesByOwnerId || {}) };
-            const remoteUpdated = Number(remote.updatedAt) || 0;
-            const localUpdated = Number(appState.updatedAt) || 0;
-
-            Object.entries(remoteWs).forEach(([oid, rWs]) => {
-              if (!mergedWs[oid] || remoteUpdated >= localUpdated) {
-                mergedWs[oid] = normalizeSingleWorkspaceObject(rWs, oid);
-              }
-            });
-
-            appState.users = mergedUsers;
-            appState.ownerRegistrationRequests = mergedOwnerReqs;
-            appState.restoreRequests = mergedRestoreReqs;
-            appState.workspacesByOwnerId = mergedWs;
-            if (Array.isArray(remote.autoBackups) && remote.autoBackups.length > (appState.autoBackups || []).length) {
-              appState.autoBackups = remote.autoBackups;
-            }
-            if (remoteUpdated > localUpdated) appState.updatedAt = remoteUpdated;
-
-            persistLocalOnly(appState);
-            rebuildCatalog();
-            syncAuthAndShellVisibility();
-            refreshAllViews();
-            if (!silent) showToast('Synced latest data from Cloud');
-            return true;
-          } catch (err) {
-            setSyncBadge('err', 'Offline');
-            return false;
-          } finally {
-            syncInFlight = null;
+          appState.users = mergedUsers;
+          appState.ownerRegistrationRequests = mergedOwnerReqs;
+          appState.restoreRequests = mergedRestoreReqs;
+          appState.workspacesByOwnerId = mergedWs;
+          if (Array.isArray(remote.autoBackups) && remote.autoBackups.length > (appState.autoBackups || []).length) {
+            appState.autoBackups = remote.autoBackups;
           }
-        })();
+          if (remoteUpdated > localUpdated) appState.updatedAt = remoteUpdated;
 
-        return syncInFlight;
+          persistLocalOnly(appState);
+          rebuildCatalog();
+          syncAuthAndShellVisibility();
+          refreshAllViews();
+          if (!silent) showToast('Synced latest data from Cloud');
+          return true;
+        } catch (err) {
+          setSyncBadge('err', 'Offline'); return false;
+        }
       }
 
-      let pushTimer = null;
       function saveState(stateObj, skipCloudPush) {
         stateObj.updatedAt = Date.now();
         persistLocalOnly(stateObj);
         if (!skipCloudPush) {
           clearTimeout(pushTimer);
-          pushTimer = setTimeout(() => { pushStateToCloud(false); }, 450);
+          pushTimer = setTimeout(() => { pushStateToCloud(false); }, 350);
         }
       }
 
@@ -1867,17 +1893,16 @@
         if (usersEl) {
           usersEl.innerHTML = (appState.users || []).map(u => {
             const subInfo = u.role === 'subuser' ? ` &bull; Owner: ${u.ownerId}` : '';
-            const devCount = Object.keys(u.allowedDevices || {}).length;
             return `
               <div class="admin-item-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                   <div style="min-width:0;flex:1;">
                     <div style="font-size:15px;font-weight:900;">
                       ID: <span>${u.userId}</span> &bull; ${u.username}
-                      <span class="status-badge ${u.locked ? 'status-locked' : 'status-active'}">${u.locked ? 'Locked' : 'Approved'}</span>
+                      <span class="status-badge ${u.locked ? 'status-locked' : 'status-active'}">${u.locked ? 'Locked' : 'Active'}</span>
                       <span class="status-badge status-pending">${u.role.toUpperCase()}</span>
                     </div>
-                    <div style="font-size:12px;color:#475569;font-weight:700;">Email: ${u.email || '-'} &bull; Phone: ${u.phone || '-'} &bull; Devices: ${devCount}${subInfo}</div>
+                    <div style="font-size:12px;color:#475569;font-weight:700;">Email: ${u.email || '-'} &bull; Phone: ${u.phone || '-'}${subInfo}</div>
                   </div>
                   <div style="display:flex;gap:5px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary btn-sm" data-access-user="${u.userId}">Access Account</button>
@@ -1894,9 +1919,7 @@
             const uid = btn.getAttribute('data-toggle-lock-user');
             const target = appState.users.find(x => x.userId === uid);
             if (!target || target.userId === 'admin') return;
-            target.locked = !target.locked;
-            target.status = target.locked ? 'locked' : 'approved';
-            saveState(appState); syncActiveUserAndPendingNode(target, false); renderAdminPanel(); renderOwnerSubUsersUI();
+            target.locked = !target.locked; saveState(appState); renderAdminPanel(); renderOwnerSubUsersUI();
             showToast(`${target.userId} ${target.locked ? 'locked' : 'unlocked'}`);
           }));
         }
@@ -1940,56 +1963,22 @@
         }
       }
 
-      async function acceptOwnerRegistrationRequest(reqId) {
+      function acceptOwnerRegistrationRequest(reqId) {
         const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
         if (!reqObj || reqObj.status !== 'pending') return;
-        let finalOwnerId = reqObj.desiredUserId;
-        let counter = 1;
-        while ((appState.users || []).some(u => u.userId.toLowerCase() === finalOwnerId.toLowerCase())) {
-          finalOwnerId = `${reqObj.desiredUserId}_${counter}`;
-          counter += 1;
-        }
-        const devKey = encodeAuthKey(reqObj.requestedFromDevice || 'initial_device');
-        const newOwner = {
-          userId: finalOwnerId,
-          username: reqObj.username,
-          email: reqObj.email,
-          phone: reqObj.phone,
-          password: reqObj.password,
-          role: 'owner',
-          ownerId: null,
-          locked: false,
-          status: 'approved',
-          createdAt: Date.now(),
-          allowedDevices: { [devKey]: { approvedAt: Date.now() } }
-        };
-        appState.users.push(newOwner);
-        if (!appState.workspacesByOwnerId[finalOwnerId]) {
-          appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`, reqObj.username);
-        }
-        reqObj.status = 'accepted';
-        reqObj.assignedOwnerId = finalOwnerId;
-        saveState(appState);
-        await syncActiveUserAndPendingNode(newOwner, encodeAuthKey(reqObj.email || finalOwnerId));
-        await pushStateToCloud(true);
-        syncAuthAndShellVisibility();
-        renderAdminPanel();
+        let finalOwnerId = reqObj.desiredUserId; let counter = 1;
+        while ((appState.users || []).some(u => u.userId.toLowerCase() === finalOwnerId.toLowerCase())) { finalOwnerId = `${reqObj.desiredUserId}_${counter}`; counter += 1; }
+        appState.users.push({ userId: finalOwnerId, username: reqObj.username, email: reqObj.email, phone: reqObj.phone, password: reqObj.password, role: 'owner', ownerId: null, locked: false, createdAt: Date.now() });
+        if (!appState.workspacesByOwnerId[finalOwnerId]) appState.workspacesByOwnerId[finalOwnerId] = createWorkspaceData(`${reqObj.username} Shop`, reqObj.username);
+        reqObj.status = 'accepted'; reqObj.assignedOwnerId = finalOwnerId;
+        saveState(appState); syncAuthAndShellVisibility(); renderAdminPanel();
         showToast(`Owner ID "${finalOwnerId}" approved`);
       }
 
-      async function rejectOwnerRegistrationRequest(reqId) {
+      function rejectOwnerRegistrationRequest(reqId) {
         const reqObj = (appState.ownerRegistrationRequests || []).find(r => r.id === reqId);
         if (!reqObj) return;
-        reqObj.status = 'rejected';
-        saveState(appState);
-        const baseUrl = getFirebaseBaseUrl();
-        const pendingKey = encodeAuthKey(reqObj.email || reqObj.desiredUserId);
-        if (baseUrl && pendingKey) {
-          try { await fetch(`${baseUrl}/pendingRequests/${pendingKey}.json`, { method: 'DELETE' }); } catch (err) {}
-        }
-        await pushStateToCloud(true);
-        syncAuthAndShellVisibility();
-        renderAdminPanel();
+        reqObj.status = 'rejected'; saveState(appState); syncAuthAndShellVisibility(); renderAdminPanel();
         showToast('Owner registration request rejected');
       }
 
@@ -2034,7 +2023,7 @@
           appState.users.forEach(u => { if (u.ownerId === oldId) u.ownerId = nextId; });
           const wasCurrent = activeUserId === oldId;
           const wasImpersonator = impersonatorAdminId === oldId;
-          target.userId = nextId; target.username = nextName; target.password = nextPass; target.passwordUpdatedAt = Date.now();
+          target.userId = nextId; target.username = nextName; target.password = nextPass;
           if (wasCurrent) setSessionUser(nextId, impersonatorAdminId);
           if (wasImpersonator) setSessionUser(activeUserId, nextId);
           saveState(appState); modal.classList.remove('open'); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel();
@@ -2198,35 +2187,53 @@
       function computeProfitStats() {
         const ws = getActiveWorkspace();
         const now = new Date();
-        const curYear = now.getFullYear(), curMonth = now.getMonth(), curDay = now.getDate();
-        const stats = { daily: { own: 0, others: 0 }, monthly: { own: 0, others: 0 }, lifetime: { own: 0, others: 0 } };
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth();
+        const curDay = now.getDate();
+
+        const stats = {
+          daily: { own: 0, others: 0 },
+          monthly: { own: 0, others: 0 },
+          lifetime: { own: 0, others: 0 }
+        };
+
         (ws.sales || []).forEach(s => {
           const qty = Number(s.qty) || 0;
           const rates = getVariantPrices(s.catId, s.groupId);
           const sellUnit = (Number(s.amount) > 0 && qty > 0) ? (Number(s.amount) / qty) : rates.sell;
           const tradeProfit = (sellUnit - rates.buy) * qty;
           const bucket = normalizeSaleFor(s.saleFor);
+
           stats.lifetime[bucket] += tradeProfit;
+
           const d = new Date(Number(s.timestamp) || 0);
           if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
             stats.monthly[bucket] += tradeProfit;
-            if (d.getDate() === curDay) stats.daily[bucket] += tradeProfit;
+            if (d.getDate() === curDay) {
+              stats.daily[bucket] += tradeProfit;
+            }
           }
         });
+
         ['daily', 'monthly', 'lifetime'].forEach(period => {
           stats[period].own = Math.round(stats[period].own * 100) / 100;
           stats[period].others = Math.round(stats[period].others * 100) / 100;
         });
+
         return stats;
       }
 
       function renderProfitHeader() {
         const stats = computeProfitStats();
-        [
-          ['dailyProfitOwnVal', stats.daily.own], ['dailyProfitOthersVal', stats.daily.others],
-          ['monthlyProfitOwnVal', stats.monthly.own], ['monthlyProfitOthersVal', stats.monthly.others],
-          ['lifetimeProfitOwnVal', stats.lifetime.own], ['lifetimeProfitOthersVal', stats.lifetime.others]
-        ].forEach(([id, val]) => {
+        const map = [
+          ['dailyProfitOwnVal', stats.daily.own],
+          ['dailyProfitOthersVal', stats.daily.others],
+          ['monthlyProfitOwnVal', stats.monthly.own],
+          ['monthlyProfitOthersVal', stats.monthly.others],
+          ['lifetimeProfitOwnVal', stats.lifetime.own],
+          ['lifetimeProfitOthersVal', stats.lifetime.others]
+        ];
+        map.forEach(([id, val]) => {
           const el = document.getElementById(id);
           if (el) el.textContent = `৳${val.toLocaleString()}`;
         });
@@ -2302,7 +2309,9 @@
         const saleObj = (ws.sales || []).find(s => s.id === saleId);
         if (!saleObj) return;
         saleObj.saleFor = normalizeSaleFor(saleObj.saleFor) === 'others' ? 'own' : 'others';
-        saveState(appState); renderSalesHistoryTable(); renderProfitHeader();
+        saveState(appState);
+        renderSalesHistoryTable();
+        renderProfitHeader();
         showToast(`Sale For set to ${saleObj.saleFor}`);
       }
       function openEditSaleHistoryModal(saleId) {
@@ -2752,9 +2761,7 @@
           if (newPass.length < 4) { showToast('Password must be at least 4 characters'); return; }
           const targetUser = (appState.users || []).find(u => u.userId === pendingOtpChallenge.userId);
           if (!targetUser) return;
-          targetUser.password = newPass;
-          targetUser.passwordUpdatedAt = Date.now();
-          pendingOtpChallenge = null;
+          targetUser.password = newPass; pendingOtpChallenge = null;
           saveState(appState); await pushStateToCloud(true);
           showAuthPanel('login'); showToast('New password saved');
         });
@@ -2765,37 +2772,14 @@
           await pullStateFromCloud(true);
           const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase();
           const pass = (document.getElementById('loginPasswordInput').value || '').trim();
-
-          const foundUser = (appState.users || []).find(u =>
-            (u.userId.toLowerCase() === ident ||
-             (u.username || '').toLowerCase() === ident ||
-             (u.email || '').toLowerCase() === ident ||
-             (u.phone || '').toLowerCase() === ident) &&
-            u.password === pass
-          );
-
+          const foundUser = (appState.users || []).find(u => (u.userId.toLowerCase() === ident || (u.username || '').toLowerCase() === ident || (u.email || '').toLowerCase() === ident || (u.phone || '').toLowerCase() === ident) && u.password === pass);
           if (!foundUser) {
-            const pendingMatch = (appState.ownerRegistrationRequests || []).find(r =>
-              r.status === 'pending' &&
-              (r.desiredUserId.toLowerCase() === ident || r.username.toLowerCase() === ident || r.email.toLowerCase() === ident)
-            );
+            const pendingMatch = (appState.ownerRegistrationRequests || []).find(r => r.status === 'pending' && (r.desiredUserId.toLowerCase() === ident || r.username.toLowerCase() === ident || r.email.toLowerCase() === ident));
             showToast(pendingMatch ? 'Your owner registration request is awaiting Admin approval' : 'Invalid credentials');
             return;
           }
-
           if (foundUser.locked) { showToast('This account is locked'); return; }
-
-          // Multi-device: activeUsers/users-এ অনুমোদিত থাকলে deviceId না মিললেও ঢুকতে দেবে এবং বর্তমান ডিভাইস যুক্ত করবে
-          foundUser.status = 'approved';
-          foundUser.allowedDevices = {
-            ...(foundUser.allowedDevices || {}),
-            [encodeAuthKey(CURRENT_DEVICE_ID)]: { lastLoginAt: Date.now() }
-          };
-          setSessionUser(foundUser.userId, null);
-          document.getElementById('loginPasswordInput').value = '';
-          saveState(appState);
-          await syncActiveUserAndPendingNode(foundUser, encodeAuthKey(foundUser.email || foundUser.userId));
-
+          setSessionUser(foundUser.userId, null); document.getElementById('loginPasswordInput').value = '';
           rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews();
           showToast(`Welcome, ${foundUser.userId} (${foundUser.role})`);
         });
@@ -2805,37 +2789,17 @@
           ensureDefaultCloudConfig();
           await pullStateFromCloud(true);
           const username = (document.getElementById('regUsernameInput').value || '').trim();
-          const email = (document.getElementById('regEmailInput').value || '').trim().toLowerCase();
+          const email = (document.getElementById('regEmailInput').value || '').trim();
           const phone = (document.getElementById('regPhoneInput').value || '').trim();
           const password = (document.getElementById('regPasswordInput').value || '').trim();
           if (!username || !email || !phone || !password) { showToast('Fill all required fields'); return; }
-
-          const existingApproved = (appState.users || []).find(u => (u.email || '').toLowerCase() === email && !u.locked);
-          if (existingApproved) {
-            showToast('এই অ্যাকাউন্টটি ইতিমধ্যে অনুমোদিত। সরাসরি Login করুন।');
-            showAuthPanel('login');
-            return;
-          }
-
           const baseSlug = username.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'owner';
           let desiredId = baseSlug, counter = 1;
           while ((appState.users || []).some(u => u.userId.toLowerCase() === desiredId.toLowerCase()) || (appState.ownerRegistrationRequests || []).some(r => r.status === 'pending' && r.desiredUserId.toLowerCase() === desiredId.toLowerCase())) {
             desiredId = `${baseSlug}_${counter}`; counter += 1;
           }
-          const reqObj = {
-            id: 'OREG_' + Date.now(),
-            desiredUserId: desiredId,
-            username,
-            email,
-            phone,
-            password,
-            requestedFromDevice: CURRENT_DEVICE_ID,
-            status: 'pending',
-            requestedAt: Date.now()
-          };
-          appState.ownerRegistrationRequests.unshift(reqObj);
+          appState.ownerRegistrationRequests.unshift({ id: 'OREG_' + Date.now(), desiredUserId: desiredId, username, email, phone, password, status: 'pending', requestedAt: Date.now() });
           saveState(appState);
-          await syncPendingRequestNode(reqObj);
           const synced = await pushStateToCloud(true);
           syncAuthAndShellVisibility();
           document.getElementById('registerRequestForm').reset();
@@ -2843,7 +2807,7 @@
           showToast(synced ? 'Owner request sent to Admin Panel' : 'Request saved locally — will sync when online');
         });
 
-        document.getElementById('createSubUserForm').addEventListener('submit', async (e) => {
+        document.getElementById('createSubUserForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const cur = getCurrentUser(); const ownerId = (cur && cur.role === 'owner') ? cur.userId : getActiveOwnerId();
           if (!cur || (cur.role !== 'owner' && !isCurrentUserAdmin()) || !ownerId) return;
@@ -2852,11 +2816,8 @@
           if (!rawId || !pass) return;
           const cleanId = rawId.replace(/\s+/g, '_');
           if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) { showToast('User ID already exists'); return; }
-          const subObj = { userId: cleanId, username: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId, locked: false, status: 'approved', createdAt: Date.now() };
-          appState.users.push(subObj);
-          saveState(appState);
-          await syncActiveUserAndPendingNode(subObj, false);
-          document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel(); showToast(`Sub-user "${cleanId}" added`);
+          appState.users.push({ userId: cleanId, username: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId, locked: false, createdAt: Date.now() });
+          saveState(appState); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel(); showToast(`Sub-user "${cleanId}" added`);
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => { setSessionUser(null, null); showAuthPanel('login'); syncAuthAndShellVisibility(); showToast('Logged out'); });
@@ -2885,18 +2846,11 @@
 
         document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const btn = document.getElementById('connectSyncBtn');
-          if (btn) btn.disabled = true;
           appState.cloudSync = saveCloudConfig({
             dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL,
             roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE
           });
-          clearTimeout(pushTimer);
-          saveState(appState, true);
-          await pullStateFromCloud(true);
-          await pushStateToCloud(true);
-          if (btn) btn.disabled = false;
-          showToast('Cloud sync settings saved');
+          saveState(appState); await pushStateToCloud(true); showToast('Cloud sync settings saved');
         });
         document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud(false));
 
