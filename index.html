@@ -58,7 +58,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lens Stock" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <title>Lens Stock • Live Cloud Auth & Sync</title>
+  <title>Lens Stock • Isolated Workspaces &amp; Editable Admin</title>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -656,7 +656,7 @@
             <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
             <span class="sync-pill" id="authCloudStatus">Connecting</span>
           </div>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Login, Instant Owner Register &amp; OTP Reset</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts</div>
         </div>
       </div>
 
@@ -667,15 +667,15 @@
         <button type="button" class="auth-tab-btn" id="tabRegisterBtn">Register</button>
       </div>
 
-      <form id="loginForm">
+      <form id="loginForm" autocomplete="off">
         <div class="field-group">
           <label for="loginIdentifierInput">User ID / Username / Email / Phone</label>
-          <input class="ctrl" type="text" id="loginIdentifierInput" placeholder="Enter User ID, Email or Phone" required />
+          <input class="ctrl" type="text" id="loginIdentifierInput" placeholder="Enter User ID, Email or Phone" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
         </div>
         <div class="field-group" style="margin-bottom:8px;">
           <label for="loginPasswordInput">Password</label>
           <div class="password-wrap">
-            <input class="ctrl" type="password" id="loginPasswordInput" placeholder="Enter password" required />
+            <input class="ctrl" type="password" id="loginPasswordInput" placeholder="Enter password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required />
             <button type="button" class="eye-toggle-btn" data-toggle-pass="loginPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
           </div>
         </div>
@@ -685,37 +685,37 @@
         <button type="submit" class="btn btn-primary" style="width:100%;height:42px;">Login</button>
       </form>
 
-      <form id="registerRequestForm" class="hidden">
+      <form id="registerRequestForm" class="hidden" autocomplete="off">
         <div class="field-group">
           <label for="regNameInput">Full Name</label>
-          <input class="ctrl" type="text" id="regNameInput" placeholder="Your full name" required />
+          <input class="ctrl" type="text" id="regNameInput" placeholder="Your full name" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" required />
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           <div class="field-group">
             <label for="regUsernameInput">Shop Owner User ID</label>
-            <input class="ctrl" type="text" id="regUsernameInput" placeholder="e.g. lens_owner_1" required />
+            <input class="ctrl" type="text" id="regUsernameInput" placeholder="e.g. lens_owner_1" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required />
           </div>
           <div class="field-group">
             <label for="regShopNameInput">Shop Name</label>
-            <input class="ctrl" type="text" id="regShopNameInput" placeholder="e.g. City Optical" required />
+            <input class="ctrl" type="text" id="regShopNameInput" placeholder="e.g. City Optical" autocomplete="organization" autocapitalize="words" autocorrect="off" spellcheck="false" required />
           </div>
         </div>
         <div class="field-group">
           <label for="regEmailInput">Email (Required for OTP reset)</label>
-          <input class="ctrl" type="email" id="regEmailInput" placeholder="example@mail.com" required />
+          <input class="ctrl" type="email" id="regEmailInput" placeholder="example@mail.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" required />
         </div>
         <div class="field-group">
           <label for="regPhoneInput">Mobile Number</label>
-          <input class="ctrl" type="tel" id="regPhoneInput" placeholder="01XXXXXXXXX" required />
+          <input class="ctrl" type="tel" id="regPhoneInput" placeholder="01XXXXXXXXX" inputmode="tel" autocomplete="tel" autocorrect="off" spellcheck="false" required />
         </div>
         <div class="field-group" style="margin-bottom:12px;">
           <label for="regPasswordInput">Password</label>
           <div class="password-wrap">
-            <input class="ctrl" type="password" id="regPasswordInput" placeholder="Create password" minlength="4" required />
+            <input class="ctrl" type="password" id="regPasswordInput" placeholder="Create password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" required />
             <button type="button" class="eye-toggle-btn" data-toggle-pass="regPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
           </div>
         </div>
-        <button type="submit" class="btn btn-success" style="width:100%;height:42px;">Create Shop Owner Account</button>
+        <button type="submit" class="btn btn-success" style="width:100%;height:42px;">Create Isolated Shop Account</button>
       </form>
 
       <div id="forgotPasswordPanel" class="hidden">
@@ -727,7 +727,7 @@
         <div id="forgotStep1SendOtp">
           <div class="field-group" style="margin-bottom:12px;">
             <label for="forgotEmailInput">Registered Email Address</label>
-            <input class="ctrl" type="email" id="forgotEmailInput" placeholder="Enter registered email" required />
+            <input class="ctrl" type="email" id="forgotEmailInput" placeholder="Enter registered email" autocapitalize="none" autocorrect="off" spellcheck="false" required />
           </div>
           <button type="button" class="btn btn-primary" id="sendOtpBtn" style="width:100%;height:40px;">Send OTP to Email</button>
         </div>
@@ -738,12 +738,12 @@
           </div>
           <div class="field-group">
             <label for="otpCodeInput">6-Digit OTP Code</label>
-            <input class="ctrl" type="text" id="otpCodeInput" placeholder="6-digit OTP" maxlength="6" />
+            <input class="ctrl" type="text" id="otpCodeInput" placeholder="6-digit OTP" inputmode="numeric" maxlength="6" autocomplete="one-time-code" autocorrect="off" spellcheck="false" />
           </div>
           <div class="field-group" style="margin-bottom:12px;">
             <label for="newResetPasswordInput">New Password</label>
             <div class="password-wrap">
-              <input class="ctrl" type="password" id="newResetPasswordInput" placeholder="Enter new password" minlength="4" />
+              <input class="ctrl" type="password" id="newResetPasswordInput" placeholder="Enter new password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" />
               <button type="button" class="eye-toggle-btn" data-toggle-pass="newResetPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
             </div>
           </div>
@@ -876,6 +876,31 @@
           <div class="panel-header">
             <h2 class="panel-title">Admin Panel</h2>
             <span class="status-badge status-active" id="autoBackupTimerBadge">24h Auto Backup Active</span>
+          </div>
+
+          <!-- Separate Editable Admin ID & Password -->
+          <div class="settings-box">
+            <h3 class="settings-box-title">Admin Credentials (Separate from Shop Owners)</h3>
+            <form id="adminCredentialsForm">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div class="field-group">
+                  <label for="adminCustomIdInput">Admin Login ID</label>
+                  <input class="ctrl" type="text" id="adminCustomIdInput" placeholder="e.g. super_admin" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+                </div>
+                <div class="field-group">
+                  <label for="adminCustomNameInput">Admin Display Name</label>
+                  <input class="ctrl" type="text" id="adminCustomNameInput" placeholder="Admin Name" required />
+                </div>
+              </div>
+              <div class="field-group" style="margin-bottom:10px;">
+                <label for="adminCustomPassInput">Admin Password</label>
+                <div class="password-wrap">
+                  <input class="ctrl" type="password" id="adminCustomPassInput" placeholder="New password" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+                  <button type="button" class="eye-toggle-btn" data-toggle-pass="adminCustomPassInput">👁</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Admin ID &amp; Password</button>
+            </form>
           </div>
 
           <div class="settings-box">
@@ -1053,12 +1078,13 @@
       const DEFAULT_FIREBASE_URL = 'https://lensstock-8ae74-default-rtdb.asia-southeast1.firebasedatabase.app';
       const DEFAULT_ROOM_CODE = 'default_shop';
 
-      const STORAGE_KEY = 'optical_lens_owner_workspaces_v2';
-      const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v2';
-      const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v2';
-      const SESSION_KEY = 'optical_lens_session_user_id_v2';
-      const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v2';
-      const DEVICE_ID_KEY = 'optical_lens_device_id_v2';
+      const STORAGE_KEY = 'optical_lens_owner_workspaces_v3';
+      const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v3';
+      const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v3';
+      const SESSION_KEY = 'optical_lens_session_user_id_v3';
+      const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v3';
+      const ADMIN_ID_KEY = 'optical_lens_admin_id_v3';
+      const DEVICE_ID_KEY = 'optical_lens_device_id_v3';
       const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
       const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
       const MAX_SUB_USERS_PER_OWNER = 2;
@@ -1085,6 +1111,10 @@
 
       function normalizeSaleFor(val) {
         return String(val || '').trim().toLowerCase() === 'own' ? 'own' : 'others';
+      }
+
+      function sanitizeId(raw) {
+        return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
       }
 
       function loadCloudConfig() {
@@ -1185,7 +1215,9 @@
             { userId: 'admin', username: 'admin', fullName: 'System Admin', email: 'admin@shop.local', phone: '01700000000', password: 'admin123', role: 'admin', ownerId: null, locked: false, status: 'approved', createdAt: Date.now() }
           ],
           ownerRegistrationRequests: [],
-          workspacesByOwnerId: {},
+          workspacesByOwnerId: {
+            admin_workspace: createWorkspaceData('Admin Console', 'System Admin')
+          },
           restoreRequests: [],
           autoBackups: [],
           lastAutoBackupAt: 0
@@ -1201,6 +1233,7 @@
       if (!Array.isArray(appState.users) || appState.users.length === 0) appState.users = buildDefaultState().users;
       if (!Array.isArray(appState.ownerRegistrationRequests)) appState.ownerRegistrationRequests = [];
       if (!appState.workspacesByOwnerId || typeof appState.workspacesByOwnerId !== 'object') appState.workspacesByOwnerId = {};
+      if (!appState.workspacesByOwnerId.admin_workspace) appState.workspacesByOwnerId.admin_workspace = createWorkspaceData('Admin Console', 'System Admin');
       if (!Array.isArray(appState.restoreRequests)) appState.restoreRequests = [];
       if (!Array.isArray(appState.autoBackups)) appState.autoBackups = [];
       if (!appState.lastAutoBackupAt) appState.lastAutoBackupAt = 0;
@@ -1269,7 +1302,7 @@
         try {
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
-            if (!k || k === STORAGE_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === LEGACY_MIGRATED_FLAG || k === DEVICE_ID_KEY) continue;
+            if (!k || k === STORAGE_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === ADMIN_ID_KEY || k === LEGACY_MIGRATED_FLAG || k === DEVICE_ID_KEY) continue;
             const rawVal = window.localStorage.getItem(k);
             if (!rawVal || rawVal.length < 10 || rawVal[0] !== '{') continue;
             try {
@@ -1320,6 +1353,13 @@
         impersonatorAdminId = window.localStorage.getItem(IMPERSONATOR_KEY) || null;
       } catch (err) {}
 
+      function getAdminUser() {
+        let savedAdminId = null;
+        try { savedAdminId = window.localStorage.getItem(ADMIN_ID_KEY); } catch (e) {}
+        return (appState.users || []).find(u => u.role === 'admin' && (!savedAdminId || u.userId === savedAdminId))
+            || (appState.users || []).find(u => u.role === 'admin');
+      }
+
       function getCurrentUser() {
         if (!activeUserId) return null;
         return (appState.users || []).find(u => u.userId === activeUserId) || null;
@@ -1336,29 +1376,23 @@
         return !!getImpersonatorAdmin();
       }
 
+      // Strictly isolated workspace per owner; admin uses admin_workspace unless impersonating a specific owner.
       function getActiveOwnerId() {
         const u = getCurrentUser();
-        if (!u) {
-          const firstOwner = (appState.users || []).find(x => x.role === 'owner');
-          return firstOwner ? firstOwner.userId : 'admin_workspace';
-        }
+        if (!u) return null;
         if (u.role === 'owner') return u.userId;
         if (u.role === 'subuser') return u.ownerId || null;
-        if (u.role === 'admin') {
-          const firstOwner = (appState.users || []).find(x => x.role === 'owner');
-          return firstOwner ? firstOwner.userId : 'admin_workspace';
-        }
-        return 'admin_workspace';
+        if (u.role === 'admin') return 'admin_workspace';
+        return null;
       }
 
       function getActiveWorkspace() {
-        const ownerId = getActiveOwnerId();
-        if (!ownerId) return createWorkspaceData('Optical Lens');
+        const ownerId = getActiveOwnerId() || 'admin_workspace';
         if (!appState.workspacesByOwnerId[ownerId]) {
           const ownerUser = (appState.users || []).find(x => x.userId === ownerId);
           appState.workspacesByOwnerId[ownerId] = createWorkspaceData(
-            (ownerUser && ownerUser.shopName) || (ownerUser ? `${ownerUser.username} Shop` : `${ownerId} Shop`),
-            (ownerUser && (ownerUser.fullName || ownerUser.username)) || ''
+            ownerId === 'admin_workspace' ? 'Admin Console' : ((ownerUser && ownerUser.shopName) || `${ownerId} Shop`),
+            ownerId === 'admin_workspace' ? 'System Admin' : ((ownerUser && (ownerUser.fullName || ownerUser.username)) || '')
           );
         }
         const ws = appState.workspacesByOwnerId[ownerId];
@@ -1401,7 +1435,7 @@
       }
 
       function exitImpersonationToAdmin() {
-        const adminActor = getImpersonatorAdmin() || (appState.users || []).find(u => u.role === 'admin');
+        const adminActor = getImpersonatorAdmin() || getAdminUser();
         if (!adminActor) return;
         setSessionUser(adminActor.userId, null);
         rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('admin');
@@ -1580,10 +1614,17 @@
             }
             if (remoteUpdated > localUpdated) appState.updatedAt = remoteUpdated;
 
+            const authScreenEl = document.getElementById('authScreen');
+            const isAuthVisible = authScreenEl && !authScreenEl.classList.contains('hidden');
+            const activeEl = document.activeElement;
+            const isTypingInAuth = isAuthVisible && activeEl && authScreenEl.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+
             persistLocalOnly(appState);
-            rebuildCatalog();
-            syncAuthAndShellVisibility();
-            refreshAllViews();
+            if (!isTypingInAuth) {
+              rebuildCatalog();
+              syncAuthAndShellVisibility();
+              refreshAllViews();
+            }
             if (!silent) showToast('Synced latest data from Cloud');
             return true;
           } catch (err) {
@@ -1765,8 +1806,8 @@
         if (!sectionEl) return;
 
         const u = getCurrentUser();
-        const canManageSubs = !!(u && (u.role === 'owner' || isCurrentUserAdmin()));
-        const ownerId = (u && u.role === 'owner') ? u.userId : getActiveOwnerId();
+        const canManageSubs = !!(u && u.role === 'owner');
+        const ownerId = u && u.role === 'owner' ? u.userId : null;
 
         if (!canManageSubs || !ownerId) { sectionEl.classList.add('hidden'); return; }
         sectionEl.classList.remove('hidden');
@@ -1809,7 +1850,7 @@
       async function deleteUserPermanently(targetUserId) {
         if (!isCurrentUserAdmin()) { showToast('Admin access required'); return; }
         const target = (appState.users || []).find(u => u.userId === targetUserId);
-        if (!target || target.role === 'admin' || target.userId === 'admin') {
+        if (!target || target.role === 'admin') {
           showToast('Admin account cannot be deleted');
           return;
         }
@@ -1840,6 +1881,16 @@
       }
 
       function renderAdminPanel() {
+        const adminUser = getAdminUser();
+        if (adminUser) {
+          const idInp = document.getElementById('adminCustomIdInput');
+          const nameInp = document.getElementById('adminCustomNameInput');
+          const passInp = document.getElementById('adminCustomPassInput');
+          if (idInp && document.activeElement !== idInp) idInp.value = adminUser.userId || '';
+          if (nameInp && document.activeElement !== nameInp) nameInp.value = adminUser.fullName || '';
+          if (passInp && document.activeElement !== passInp) passInp.value = adminUser.password || '';
+        }
+
         const pendingRes = (appState.restoreRequests || []).filter(r => r.status === 'pending');
         const badgeEl = document.getElementById('adminPendingBadge');
         if (badgeEl) badgeEl.textContent = String(pendingRes.length);
@@ -1851,11 +1902,12 @@
         const usersEl = document.getElementById('allUsersManageList');
         if (usersEl) {
           usersEl.innerHTML = usersList.map(u => {
-            const ws = appState.workspacesByOwnerId && appState.workspacesByOwnerId[u.userId];
+            const wsKey = u.role === 'admin' ? 'admin_workspace' : (u.role === 'owner' ? u.userId : u.ownerId);
+            const ws = wsKey && appState.workspacesByOwnerId ? appState.workspacesByOwnerId[wsKey] : null;
             const shopTitle = u.shopName || (ws && ws.profile && ws.profile.shopName) || '';
             const subInfo = u.role === 'subuser' ? ` &bull; Owner: ${u.ownerId}` : (shopTitle ? ` &bull; Shop: ${shopTitle}` : '');
             const devCount = Object.keys(u.allowedDevices || {}).length;
-            const isAdminAccount = u.role === 'admin' || u.userId === 'admin';
+            const isAdminAccount = u.role === 'admin';
             return `
               <div class="admin-item-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -1882,7 +1934,7 @@
           usersEl.querySelectorAll('[data-toggle-lock-user]').forEach(btn => btn.addEventListener('click', async () => {
             const uid = btn.getAttribute('data-toggle-lock-user');
             const target = appState.users.find(x => x.userId === uid);
-            if (!target || target.userId === 'admin') return;
+            if (!target || target.role === 'admin') return;
             target.locked = !target.locked;
             target.status = target.locked ? 'locked' : 'approved';
             saveState(appState);
@@ -1963,17 +2015,23 @@
         bindPasswordEyeToggles(document.getElementById('actionModalBody'));
         document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('modalSaveUserBtn').onclick = async () => {
-          const nextId = (document.getElementById('editUserIdInput').value || '').trim();
+          const nextId = sanitizeId(document.getElementById('editUserIdInput').value);
           const nextName = (document.getElementById('editUsernameInput').value || '').trim();
           const nextPass = (document.getElementById('editUserPassInput').value || '').trim();
           if (!nextId || !nextName || !nextPass) { showToast('Fill all fields properly'); return; }
           if (appState.users.some(u => u !== target && u.userId.toLowerCase() === nextId.toLowerCase())) { showToast('User ID already in use'); return; }
           const oldId = target.userId;
-          if (target.role === 'owner' && appState.workspacesByOwnerId[oldId] && nextId !== oldId) { appState.workspacesByOwnerId[nextId] = appState.workspacesByOwnerId[oldId]; delete appState.workspacesByOwnerId[oldId]; }
+          if (target.role === 'owner' && appState.workspacesByOwnerId[oldId] && nextId !== oldId) {
+            appState.workspacesByOwnerId[nextId] = appState.workspacesByOwnerId[oldId];
+            delete appState.workspacesByOwnerId[oldId];
+          }
           appState.users.forEach(u => { if (u.ownerId === oldId) u.ownerId = nextId; });
           const wasCurrent = activeUserId === oldId;
           const wasImpersonator = impersonatorAdminId === oldId;
           target.userId = nextId; target.fullName = nextName; target.username = nextId; target.password = nextPass; target.passwordUpdatedAt = Date.now();
+          if (target.role === 'admin') {
+            try { window.localStorage.setItem(ADMIN_ID_KEY, nextId); } catch (e) {}
+          }
           if (wasCurrent) setSessionUser(nextId, impersonatorAdminId);
           if (wasImpersonator) setSessionUser(activeUserId, nextId);
           saveState(appState);
@@ -2346,7 +2404,7 @@
       }
 
       function exportBackupFile() {
-        const payload = { app: 'optical_lens_owner_workspaces_v2', exportedAt: new Date().toISOString(), data: createDataSnapshotPayload() };
+        const payload = { app: 'optical_lens_owner_workspaces_v3', exportedAt: new Date().toISOString(), data: createDataSnapshotPayload() };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `lens_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000); showToast('Backup file downloaded');
@@ -2622,6 +2680,19 @@
         });
       }
 
+      function bindAuthInputGuards() {
+        const authScreenEl = document.getElementById('authScreen');
+        if (!authScreenEl) return;
+        authScreenEl.querySelectorAll('input').forEach(inp => {
+          let composing = false;
+          inp.addEventListener('compositionstart', () => { composing = true; });
+          inp.addEventListener('compositionend', () => { composing = false; });
+          inp.addEventListener('beforeinput', (e) => {
+            if (composing) e.stopPropagation();
+          });
+        });
+      }
+
       function showAuthPanel(mode) {
         const tabs = document.getElementById('authModeTabs'), tabLogin = document.getElementById('tabLoginBtn'), tabReg = document.getElementById('tabRegisterBtn'), loginForm = document.getElementById('loginForm'), regForm = document.getElementById('registerRequestForm'), forgotPanel = document.getElementById('forgotPasswordPanel');
         if (mode === 'forgot') { tabs.classList.add('hidden'); loginForm.classList.add('hidden'); regForm.classList.add('hidden'); forgotPanel.classList.remove('hidden'); document.getElementById('forgotStep1SendOtp').classList.remove('hidden'); document.getElementById('forgotStep2VerifyOtp').classList.add('hidden'); return; }
@@ -2649,6 +2720,7 @@
 
       function initApp() {
         ensureDefaultCloudConfig();
+        bindAuthInputGuards();
         scanAndRecoverLegacyBrowserStorage(false);
         checkAndRunScheduled24hBackup();
         syncAuthAndShellVisibility();
@@ -2657,6 +2729,36 @@
         bindPasswordEyeToggles(document);
         renderJumpPills('entryJumpPills', 'entryMatrixScroll');
         renderJumpPills('saleJumpPills', 'saleMatrixScroll');
+
+        document.getElementById('adminCredentialsForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!isCurrentUserAdmin()) { showToast('Admin access required'); return; }
+          const adminUser = getAdminUser();
+          if (!adminUser) return;
+          const nextId = sanitizeId(document.getElementById('adminCustomIdInput').value);
+          const nextName = (document.getElementById('adminCustomNameInput').value || '').trim();
+          const nextPass = (document.getElementById('adminCustomPassInput').value || '').trim();
+          if (!nextId || !nextPass) { showToast('Enter valid Admin ID and Password'); return; }
+          if ((appState.users || []).some(u => u !== adminUser && u.userId.toLowerCase() === nextId)) {
+            showToast('This ID is already used by another account');
+            return;
+          }
+          const oldId = adminUser.userId;
+          adminUser.userId = nextId;
+          adminUser.username = nextId;
+          adminUser.fullName = nextName || nextId;
+          adminUser.password = nextPass;
+          adminUser.passwordUpdatedAt = Date.now();
+          try { window.localStorage.setItem(ADMIN_ID_KEY, nextId); } catch (err) {}
+          if (activeUserId === oldId) setSessionUser(nextId, impersonatorAdminId);
+          if (impersonatorAdminId === oldId) setSessionUser(activeUserId, nextId);
+          saveState(appState);
+          await syncActiveUserNode(adminUser);
+          await pushStateToCloud(true);
+          syncAuthAndShellVisibility();
+          renderAdminPanel();
+          showToast(`Admin ID updated to "${nextId}"`);
+        });
 
         document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => {
           const recovered = scanAndRecoverLegacyBrowserStorage(true);
@@ -2732,7 +2834,7 @@
           showToast(`Welcome, ${foundUser.userId} (${foundUser.role})`);
         });
 
-        // Direct Owner Registration (No Admin Approval Needed)
+        // Direct Isolated Owner Registration
         document.getElementById('registerRequestForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           ensureDefaultCloudConfig();
@@ -2749,7 +2851,7 @@
             return;
           }
 
-          const cleanOwnerId = rawOwnerId.toLowerCase().replace(/[^a-z0-9_]/g, '_') || 'owner';
+          const cleanOwnerId = sanitizeId(rawOwnerId) || 'owner';
           if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanOwnerId)) {
             showToast('এই Owner User ID ইতিমধ্যে ব্যবহৃত হচ্ছে');
             return;
@@ -2791,17 +2893,18 @@
           syncAuthAndShellVisibility();
           populateSettingsForms();
           refreshAllViews();
-          showToast(synced ? `Owner account "${cleanOwnerId}" created` : 'Account created locally — will sync when online');
+          showToast(synced ? `Isolated shop "${cleanOwnerId}" created` : 'Account created locally — will sync when online');
         });
 
         document.getElementById('createSubUserForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const cur = getCurrentUser(); const ownerId = (cur && cur.role === 'owner') ? cur.userId : getActiveOwnerId();
-          if (!cur || (cur.role !== 'owner' && !isCurrentUserAdmin()) || !ownerId) return;
+          const cur = getCurrentUser();
+          if (!cur || cur.role !== 'owner') { showToast('Only shop owner can add sub-users'); return; }
+          const ownerId = cur.userId;
           if (getSubUsersOfOwner(ownerId).length >= MAX_SUB_USERS_PER_OWNER) { showToast('Maximum 2 sub-users allowed'); return; }
           const rawId = (document.getElementById('subUserIdInput').value || '').trim(); const pass = (document.getElementById('subUserPassInput').value || '').trim(); const phone = (document.getElementById('subUserPhoneInput').value || '').trim();
           if (!rawId || !pass) return;
-          const cleanId = rawId.replace(/\s+/g, '_');
+          const cleanId = sanitizeId(rawId);
           if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) { showToast('User ID already exists'); return; }
           const subObj = { userId: cleanId, username: cleanId, fullName: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId, locked: false, status: 'approved', createdAt: Date.now() };
           appState.users.push(subObj);
@@ -2899,7 +3002,11 @@
         refreshAllViews();
         setInterval(() => { checkAndRunScheduled24hBackup(); updateBackupStatusUI(); }, 60000);
         pullStateFromCloud(true);
-        setInterval(() => { if (getFirebaseEndpoint()) pullStateFromCloud(true); }, 6000);
+        setInterval(() => {
+          const authScreenEl = document.getElementById('authScreen');
+          const authVisible = authScreenEl && !authScreenEl.classList.contains('hidden');
+          if (!authVisible && getFirebaseEndpoint()) pullStateFromCloud(true);
+        }, 10000);
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
