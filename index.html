@@ -74,7 +74,6 @@
     body { padding-bottom: 74px; }
     .hidden { display: none !important; }
 
-    /* Auth Screen */
     .auth-screen {
       min-height: 100vh;
       display: flex;
@@ -93,12 +92,7 @@
       box-shadow: var(--shadow-md);
     }
 
-    .auth-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 
     .auth-tabs {
       display: grid;
@@ -176,7 +170,6 @@
       margin-bottom: 12px;
     }
 
-    /* Top Auto-Scrolling Summary Bar */
     .top-summary-bar {
       position: sticky;
       top: 0;
@@ -339,55 +332,14 @@
     .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 0 3px; flex-wrap: wrap; }
     .panel-title { margin: 0; font-size: 19px; font-weight: 900; color: var(--text-main); }
 
-    .profit-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(128px, 1fr));
-      gap: 6px;
-      flex: 1 1 auto;
-      max-width: 560px;
-    }
-
-    .profit-pill {
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-variant-numeric: tabular-nums;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
+    .profit-strip { display: grid; grid-template-columns: repeat(3, minmax(128px, 1fr)); gap: 6px; flex: 1 1 auto; max-width: 560px; }
+    .profit-pill { border-radius: 10px; padding: 6px 8px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 3px; }
     .profit-pill.daily { background: #fefce8; border: 1px solid #facc15; color: #713f12; }
     .profit-pill.monthly { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
     .profit-pill.lifetime { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
-
-    .profit-pill-lbl {
-      font-size: 10.5px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
-      line-height: 1.1;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
-      padding-bottom: 2px;
-    }
-
-    .profit-sub-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .profit-sub-tag {
-      font-size: 10px;
-      font-weight: 900;
-      text-transform: uppercase;
-      padding: 1px 5px;
-      border-radius: 5px;
-    }
-
+    .profit-pill-lbl { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; border-bottom: 1px solid rgba(15, 23, 42, 0.1); padding-bottom: 2px; }
+    .profit-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 800; line-height: 1.15; }
+    .profit-sub-tag { font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 1px 5px; border-radius: 5px; }
     .profit-sub-tag.own { background: #dbeafe; color: #1d4ed8; }
     .profit-sub-tag.others { background: #fef3c7; color: #92400e; }
     .profit-sub-val { font-weight: 900; font-size: 12.5px; }
@@ -493,82 +445,24 @@
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
 
-    /* Detailed Sales History Table */
     .recent-sales-wrap { margin-top: 12px; padding: 10px 4px 4px; border-top: 2px solid var(--border-med); }
     .recent-sales-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
     .recent-sales-title { margin: 0; font-size: 15.5px; font-weight: 900; color: var(--text-main); }
 
-    .sales-history-scroll {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border-med);
-      border-radius: 10px;
-      background: #ffffff;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table.sales-history-table {
-      width: 100%;
-      min-width: 820px;
-      border-collapse: collapse;
-      font-size: 12.5px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sales-history-table thead th {
-      background: #0f172a;
-      color: #ffffff;
-      font-weight: 900;
-      padding: 9px 7px;
-      text-align: left;
-      white-space: nowrap;
-      border-right: 1px solid #334155;
-    }
-
-    .sales-history-table tbody td {
-      padding: 8px 7px;
-      border-bottom: 1px solid #cbd5e1;
-      border-right: 1px solid #e2e8f0;
-      font-weight: 700;
-      color: #0f172a;
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-
+    .sales-history-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border-med); border-radius: 10px; background: #ffffff; -webkit-overflow-scrolling: touch; }
+    table.sales-history-table { width: 100%; min-width: 820px; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .sales-history-table thead th { background: #0f172a; color: #ffffff; font-weight: 900; padding: 9px 7px; text-align: left; white-space: nowrap; border-right: 1px solid #334155; }
+    .sales-history-table tbody td { padding: 8px 7px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #e2e8f0; font-weight: 700; color: #0f172a; vertical-align: middle; white-space: nowrap; }
     .sales-history-table tbody tr.sale-row-others td { background: #fffbeb; }
     .sales-history-table tbody tr.sale-row-others:hover td { background: #fef3c7; }
     .sales-history-table tbody tr.sale-row-own td { background: #eff6ff; }
     .sales-history-table tbody tr.sale-row-own:hover td { background: #dbeafe; }
 
-    .sale-for-toggle-btn {
-      border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 11.5px;
-      font-weight: 900;
-      text-transform: uppercase;
-      cursor: pointer;
-      letter-spacing: 0.03em;
-    }
+    .sale-for-toggle-btn { border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 900; text-transform: uppercase; cursor: pointer; letter-spacing: 0.03em; }
     .sale-for-toggle-btn.others { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
     .sale-for-toggle-btn.own { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
 
-    .sales-history-total-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #0f172a;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 14.5px;
-      font-variant-numeric: tabular-nums;
-    }
-
+    .sales-history-total-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #0f172a; color: #ffffff; font-weight: 900; font-size: 14.5px; font-variant-numeric: tabular-nums; }
     .sales-history-total-bar span.hl-val { color: #facc15; font-size: 16px; }
 
     .sale-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 10px; border: 1px solid var(--border-light); border-radius: var(--radius-md); margin-bottom: 8px; background: #f8fafc; transition: opacity 0.16s ease, background 0.16s ease; }
@@ -1037,22 +931,10 @@
             <h3 class="settings-box-title">Sub-User Tab Access</h3>
             <form id="managerAccessForm">
               <div class="perm-grid">
-                <label class="perm-check">
-                  <input type="checkbox" id="permStock" checked />
-                  <span>Stock</span>
-                </label>
-                <label class="perm-check">
-                  <input type="checkbox" id="permSale" checked />
-                  <span>Sale</span>
-                </label>
-                <label class="perm-check">
-                  <input type="checkbox" id="permLow" checked />
-                  <span>Low Stock</span>
-                </label>
-                <label class="perm-check">
-                  <input type="checkbox" id="permSettings" />
-                  <span>Settings</span>
-                </label>
+                <label class="perm-check"><input type="checkbox" id="permStock" checked /><span>Stock</span></label>
+                <label class="perm-check"><input type="checkbox" id="permSale" checked /><span>Sale</span></label>
+                <label class="perm-check"><input type="checkbox" id="permLow" checked /><span>Low Stock</span></label>
+                <label class="perm-check"><input type="checkbox" id="permSettings" /><span>Settings</span></label>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Sub-User Tab Access</button>
             </form>
@@ -1087,27 +969,10 @@
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" id="removeLogoBtn">Clear</button>
               </div>
-
-              <div class="field-group">
-                <label for="profShopName">Shop Name</label>
-                <input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" />
-              </div>
-
-              <div class="field-group">
-                <label for="profAddress">Shop Address</label>
-                <input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" />
-              </div>
-
-              <div class="field-group">
-                <label for="profOwnerName">Shop Owner Name</label>
-                <input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" />
-              </div>
-
-              <div class="field-group">
-                <label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label>
-                <input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" />
-              </div>
-
+              <div class="field-group"><label for="profShopName">Shop Name</label><input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" /></div>
+              <div class="field-group"><label for="profAddress">Shop Address</label><input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" /></div>
+              <div class="field-group"><label for="profOwnerName">Shop Owner Name</label><input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" /></div>
+              <div class="field-group"><label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label><input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" /></div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Shop Info &amp; WhatsApp</button>
             </form>
           </div>
@@ -1534,11 +1399,18 @@
 
       function mergeUsersList(localUsers, remoteUsers) {
         const map = new Map();
-        (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => { if (u && u.userId) map.set(u.userId, { ...u }); });
+        (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => {
+          if (u && u.userId) map.set(String(u.userId).toLowerCase(), { ...u });
+        });
         (Array.isArray(localUsers) ? localUsers : []).forEach(u => {
           if (!u || !u.userId) return;
-          const prev = map.get(u.userId);
-          if (!prev || (Number(u.createdAt) || 0) >= (Number(prev.createdAt) || 0)) map.set(u.userId, { ...prev, ...u });
+          const key = String(u.userId).toLowerCase();
+          const prev = map.get(key);
+          if (!prev) {
+            map.set(key, { ...u });
+          } else if ((Number(u.createdAt) || 0) > (Number(prev.createdAt) || 0)) {
+            map.set(key, { ...prev, ...u });
+          }
         });
         return Array.from(map.values());
       }
@@ -1553,6 +1425,8 @@
             map.set(r.id, { ...r });
           } else if (prev.status !== 'pending' && r.status === 'pending') {
             map.set(r.id, { ...prev });
+          } else if (r.status !== 'pending' && prev.status === 'pending') {
+            map.set(r.id, { ...prev, ...r });
           } else {
             map.set(r.id, { ...prev, ...r });
           }
@@ -1566,11 +1440,21 @@
         if (!url) { setSyncBadge('', 'Local'); return false; }
         try {
           setSyncBadge('', 'Syncing...');
-          const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState) });
+          const payload = {
+            ...appState,
+            autoBackups: Array.isArray(appState.autoBackups) ? appState.autoBackups.slice(0, 3) : []
+          };
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
           if (res.ok) { setSyncBadge('live', 'Synced'); return true; }
-          setSyncBadge('err', 'Sync Err'); return false;
+          setSyncBadge('err', `Sync Err ${res.status}`);
+          return false;
         } catch (err) {
-          setSyncBadge('err', 'Offline'); return false;
+          setSyncBadge('err', 'Offline');
+          return false;
         }
       }
 
@@ -1579,12 +1463,16 @@
         if (!url) { setSyncBadge('', 'Local'); return false; }
         try {
           const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) { setSyncBadge('err', 'Sync Err'); return false; }
+          if (!res.ok) { setSyncBadge('err', `Pull Err ${res.status}`); return false; }
           const remote = await res.json();
           setSyncBadge('live', 'Live Sync');
           if (!remote || typeof remote !== 'object') return true;
 
-          const mergedUsers = mergeUsersList(appState.users, remote.users);
+          const hasLoggedInUser = !!getCurrentUser();
+          const mergedUsers = hasLoggedInUser
+            ? mergeUsersList(appState.users, remote.users)
+            : mergeUsersList(remote.users, appState.users);
+
           const mergedOwnerReqs = mergeRequestsById(appState.ownerRegistrationRequests, remote.ownerRegistrationRequests);
           const mergedRestoreReqs = mergeRequestsById(appState.restoreRequests, remote.restoreRequests);
 
@@ -1594,13 +1482,22 @@
           const localUpdated = Number(appState.updatedAt) || 0;
 
           Object.entries(remoteWs).forEach(([oid, rWs]) => {
+            const normRemote = normalizeSingleWorkspaceObject(rWs, oid);
             if (!mergedWs[oid]) {
-              mergedWs[oid] = normalizeSingleWorkspaceObject(rWs, oid);
-            } else if (remoteUpdated > localUpdated) {
+              mergedWs[oid] = normRemote;
+            } else {
               const localPairs = countStockEntriesInWorkspace(mergedWs[oid]);
-              const remotePairs = countStockEntriesInWorkspace(rWs);
-              if (remotePairs > 0 || localPairs === 0) {
-                mergedWs[oid] = normalizeSingleWorkspaceObject(rWs, oid);
+              const remotePairs = countStockEntriesInWorkspace(normRemote);
+              const localSales = (mergedWs[oid].sales || []).length;
+              const remoteSales = (normRemote.sales || []).length;
+              if (remoteUpdated > localUpdated && (remotePairs > 0 || remoteSales > 0 || (localPairs === 0 && localSales === 0))) {
+                mergedWs[oid] = {
+                  ...normRemote,
+                  profile: {
+                    ...normRemote.profile,
+                    shopName: (mergedWs[oid].profile && mergedWs[oid].profile.shopName) || normRemote.profile.shopName
+                  }
+                };
               }
             }
           });
@@ -1621,7 +1518,8 @@
           if (!silent) showToast('Synced latest data from Cloud');
           return true;
         } catch (err) {
-          setSyncBadge('err', 'Offline'); return false;
+          setSyncBadge('err', 'Offline');
+          return false;
         }
       }
 
