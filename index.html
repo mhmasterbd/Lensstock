@@ -5,7 +5,9 @@
   <meta name="theme-color" content="#111111">
   <script>
     if ("serviceWorker" in navigator) {
+      let pendingSwWorker = null;
       let swRefreshing = false;
+
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (swRefreshing) return;
         swRefreshing = true;
@@ -13,18 +15,39 @@
       });
 
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
-          reg.update();
-          reg.addEventListener("updatefound", () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener("statechange", () => {
-              if (nw.state === "installed" && navigator.serviceWorker.controller) {
-                nw.postMessage({ type: "SKIP_WAITING" });
-              }
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            reg.update();
+
+            function showSwUpdateBanner(worker) {
+              pendingSwWorker = worker;
+              const banner = document.getElementById("swUpdateBanner");
+              if (banner) banner.classList.remove("hidden");
+            }
+
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              showSwUpdateBanner(reg.waiting);
+            }
+
+            reg.addEventListener("updatefound", () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener("statechange", () => {
+                if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                  showSwUpdateBanner(nw);
+                }
+              });
             });
-          });
-        }).catch(() => {});
+
+            window.__applySwUpdate = function () {
+              if (pendingSwWorker) {
+                pendingSwWorker.postMessage({ type: "SKIP_WAITING" });
+              } else {
+                window.location.reload();
+              }
+            };
+          })
+          .catch(() => {});
       });
     }
   </script>
@@ -34,7 +57,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lens Stock" />
-  <link id="pwaManifestLink" rel="manifest" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <title>Lens Stock • Live Cloud Auth & Sync</title>
   <style>
@@ -710,6 +732,12 @@
   </style>
 </head>
 <body>
+
+  <!-- Service Worker Update Banner -->
+  <div id="swUpdateBanner" class="hidden no-print" style="position:fixed;bottom:70px;left:10px;right:10px;z-index:95;background:#0f172a;color:#fff;padding:10px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(15,23,42,0.28);">
+    <span style="font-size:13.5px;font-weight:800;">নতুন আপডেট প্রস্তুত আছে</span>
+    <button type="button" class="btn btn-warning btn-sm" onclick="window.__applySwUpdate && window.__applySwUpdate()">এখনই আপডেট</button>
+  </div>
 
   <!-- Login, Owner Registration Request & Forgot Password OTP Gate (Clean: No manual Cloud URL input) -->
   <div class="auth-screen" id="authScreen">
@@ -1756,13 +1784,6 @@
         const activeIcon = (ws.profile && ws.profile.logoDataUrl) ? ws.profile.logoDataUrl : iconDataUrl;
         const appleLink = document.getElementById('appleTouchIconLink');
         if (appleLink) appleLink.href = activeIcon;
-        const manifestObj = {
-          name: (ws.profile && ws.profile.shopName) || 'Lens Stock', short_name: 'Lens Stock', start_url: './',
-          display: 'standalone', background_color: '#f1f5f9', theme_color: '#0f172a',
-          icons: [{ src: activeIcon, sizes: '192x192', type: 'image/png', purpose: 'any' }]
-        };
-        const manifestLink = document.getElementById('pwaManifestLink');
-        if (manifestLink) manifestLink.href = `data:application/manifest+json;charset=utf-8,${encodeURIComponent(JSON.stringify(manifestObj))}`;
       }
 
       function renderShopHeader() {
