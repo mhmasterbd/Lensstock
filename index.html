@@ -58,7 +58,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lens Stock" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <title>Lens Stock • Isolated Workspaces &amp; Editable Admin</title>
+  <title>Lens Stock • Isolated Workspaces, Wholesale &amp; Retail</title>
   <style>
     :root {
       --bg-page: #f1f5f9;
@@ -203,6 +203,7 @@
     .removable-row-item label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; cursor: pointer; flex: 1; margin: 0; }
     .lens-matrix tbody tr.divider-after td { border-bottom: 2px solid #64748b !important; }
     .zero-dot { opacity: 0.5; font-weight: 700; }
+    .stock-low-section { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--border-med); }
     .recent-sales-wrap { margin-top: 12px; padding: 10px 4px 4px; border-top: 2px solid var(--border-med); }
     .recent-sales-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
     .recent-sales-title { margin: 0; font-size: 15.5px; font-weight: 900; color: var(--text-main); }
@@ -235,6 +236,14 @@
     .settings-box-title { margin: 0 0 8px; font-size: 16px; font-weight: 900; color: var(--text-main); }
     .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
     .field-group label { font-size: 13px; font-weight: 800; color: var(--text-muted); }
+    .qty-picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+    .qty-num-btn { height: 36px; border-radius: 8px; border: 1px solid var(--border-med); background: #ffffff; color: #0f172a; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .qty-num-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .retail-grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+    .customer-card { background: #ffffff; border: 1px solid var(--border-med); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .customer-trigger { background: transparent; border: none; padding: 0; text-align: left; cursor: pointer; color: #0f172a; }
+    .customer-trigger:hover .customer-name-txt { text-decoration: underline; color: #1d4ed8; }
+    .customer-name-txt { font-size: 15.5px; font-weight: 900; }
     .perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .perm-check { display: flex; align-items: center; gap: 8px; background: #ffffff; border: 1px solid var(--border-med); border-radius: 8px; padding: 9px 10px; font-size: 14px; font-weight: 800; cursor: pointer; }
     .perm-check input { width: 17px; height: 17px; accent-color: #0f172a; }
@@ -255,7 +264,7 @@
     .nav-badge { position: absolute; top: 3px; right: calc(50% - 26px); background: #dc2626; color: #ffffff; font-size: 11px; font-weight: 900; padding: 1px 5px; border-radius: 999px; min-width: 18px; text-align: center; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 10px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; background: #ffffff; border-radius: 16px; padding: 15px; box-shadow: var(--shadow-md); font-size: 15px; }
+    .modal-box { width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: #ffffff; border-radius: 16px; padding: 15px; box-shadow: var(--shadow-md); font-size: 15px; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 9px; margin-bottom: 11px; }
     .modal-title { margin: 0; font-size: 17px; font-weight: 900; }
     .close-x { border: none; background: #f1f5f9; width: 34px; height: 34px; border-radius: 8px; font-size: 19px; font-weight: 900; cursor: pointer; }
@@ -264,8 +273,9 @@
     @media print {
       body { background: #ffffff !important; padding-bottom: 0 !important; }
       .top-summary-bar, .bottom-nav, .modal-backdrop, .toast, .shop-backup-bar, .impersonate-banner,
-      #view-stock, #view-sale, #view-admin, #view-settings, .no-print { display: none !important; }
-      #view-low { display: block !important; }
+      #view-wholesale, #view-retail, #view-admin, #view-settings, .no-print { display: none !important; }
+      #view-stock { display: block !important; }
+      .matrix-toolbar, .matrix-scroll { display: none !important; }
       .main-wrap { padding: 0 !important; max-width: 100% !important; }
       .panel-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
       .low-stock-row.vanished { display: none !important; }
@@ -413,12 +423,12 @@
         <div class="backup-right-box">
           <div style="display:flex;align-items:center;gap:4px;">
             <button type="button" class="btn btn-primary btn-sm" id="topBackupBtn">Backup</button>
-            <button type="button" class="btn btn-outline btn-sm" id="requestRestoreBtn" title="Backup Restore Request">Restore Req</button>
           </div>
-          <span class="backup-due-hint" id="backupDueLabel">24h Auto Backup</span>
+          <span class="backup-due-hint" id="backupDueLabel">Self Backup</span>
         </div>
       </div>
 
+      <!-- STOCK + LOW STOCK AT BOTTOM -->
       <section class="view-panel active" id="view-stock">
         <div class="panel-card" id="stockContentBox">
           <div class="panel-header">
@@ -432,13 +442,31 @@
           <div class="matrix-scroll" id="entryMatrixScroll">
             <table class="lens-matrix" id="entryMatrixTable"></table>
           </div>
+
+          <div class="stock-low-section" id="lowContentBox">
+            <div class="panel-header">
+              <h3 class="recent-sales-title">Low Stock (&lt; 3 Pairs)</h3>
+              <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;cursor:pointer;">
+                  <input type="checkbox" id="includeZeroToggle" />
+                  <span>0-pair</span>
+                </label>
+                <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
+                <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
+                <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
+                <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
+              </div>
+            </div>
+            <div id="lowStockList"></div>
+          </div>
         </div>
       </section>
 
-      <section class="view-panel" id="view-sale">
+      <!-- WHOLESALE (formerly Sale) -->
+      <section class="view-panel" id="view-wholesale">
         <div class="panel-card" id="saleContentBox">
           <div class="panel-header">
-            <h2 class="panel-title">Sale</h2>
+            <h2 class="panel-title">Wholesale</h2>
             <div class="profit-strip" aria-label="Profit summary">
               <div class="profit-pill daily">
                 <span class="profit-pill-lbl">Daily Profit</span>
@@ -469,7 +497,7 @@
 
           <div class="recent-sales-wrap">
             <div class="recent-sales-head">
-              <h3 class="recent-sales-title">Sales History</h3>
+              <h3 class="recent-sales-title">Wholesale History</h3>
               <span style="font-size:12px;font-weight:800;color:#64748b;" id="recentSalesCount">0 entries</span>
             </div>
             <div id="salesHistoryContainer"></div>
@@ -477,25 +505,72 @@
         </div>
       </section>
 
-      <section class="view-panel" id="view-low">
-        <div class="panel-card" id="lowContentBox">
+      <!-- RETAIL + PRIVATE OWNER CUSTOMERS -->
+      <section class="view-panel" id="view-retail">
+        <div class="panel-card">
           <div class="panel-header">
-            <h2 class="panel-title">Low Stock (&lt; 3 Pairs)</h2>
-            <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-              <label style="display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;cursor:pointer;">
-                <input type="checkbox" id="includeZeroToggle" />
-                <span>0-pair</span>
-              </label>
-              <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
-              <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
-              <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
-              <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
-            </div>
+            <h2 class="panel-title">Retail</h2>
+            <span style="font-size:12px;font-weight:800;color:#475569;">Private Customer Profiles per Shop Owner</span>
           </div>
-          <div id="lowStockList"></div>
+
+          <form id="retailSaleForm" class="settings-box" autocomplete="off">
+            <div class="retail-grid-2">
+              <div class="field-group">
+                <label for="retailFrameName">Frame Name (Optional)</label>
+                <input class="ctrl" type="text" id="retailFrameName" placeholder="e.g. TR90 Black" />
+              </div>
+              <div class="field-group">
+                <label for="retailFrameQty">Frame Qty (Default 1)</label>
+                <input class="ctrl" type="number" id="retailFrameQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" />
+                <div class="qty-picker-grid hidden" id="retailFrameQtyPicker"></div>
+              </div>
+            </div>
+
+            <div class="retail-grid-2">
+              <div class="field-group">
+                <label for="retailLensName">Lens Name (Optional)</label>
+                <input class="ctrl" type="text" id="retailLensName" placeholder="e.g. Bluecut -1.50" />
+              </div>
+              <div class="field-group">
+                <label for="retailLensQty">Lens Qty (Default 1)</label>
+                <input class="ctrl" type="number" id="retailLensQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" />
+                <div class="qty-picker-grid hidden" id="retailLensQtyPicker"></div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <div class="field-group">
+                <label for="retailPriceInput">Price (৳)</label>
+                <input class="ctrl" type="number" step="any" min="0" id="retailPriceInput" placeholder="0" />
+              </div>
+              <div class="field-group">
+                <label for="retailCustomerName">Customer Name</label>
+                <input class="ctrl" type="text" id="retailCustomerName" placeholder="Optional" />
+              </div>
+              <div class="field-group">
+                <label for="retailCustomerPhone">Mobile Number</label>
+                <input class="ctrl" type="tel" id="retailCustomerPhone" placeholder="01XXXXXXXXX" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success" style="width:100%;height:42px;margin-top:4px;">Sale</button>
+          </form>
+
+          <div class="settings-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 class="settings-box-title" style="margin:0;">My Customers (<span id="retailCustomerCount">0</span>)</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-xs" id="selectAllCustomersBtn">Select All</button>
+                <button type="button" class="btn btn-whatsapp btn-sm" id="openBulkWhatsappBtn">WhatsApp Selected</button>
+              </div>
+            </div>
+            <input type="text" class="search-box" id="retailCustomerSearch" placeholder="Search customer name or mobile..." style="margin-bottom:8px;" />
+            <div id="retailCustomersList"></div>
+          </div>
         </div>
       </section>
 
+      <!-- ADMIN -->
       <section class="view-panel" id="view-admin">
         <div class="panel-card">
           <div class="panel-header">
@@ -546,11 +621,6 @@
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">Backup Restore Requests (Accept / Reject)</h3>
-            <div id="restoreRequestsList"></div>
-          </div>
-
-          <div class="settings-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
               <h3 class="settings-box-title" style="margin:0;">24h Auto Backup Snapshots (Direct Restore)</h3>
               <button type="button" class="btn btn-primary btn-sm" id="runAutoBackupNowBtn">Take Auto Snapshot Now</button>
@@ -560,12 +630,13 @@
         </div>
       </section>
 
+      <!-- SETTINGS -->
       <section class="view-panel" id="view-settings">
         <div class="panel-card" id="settingsContentBox">
           <div class="panel-header"><h2 class="panel-title">Settings</h2></div>
 
           <div class="settings-box" id="ownerSubUsersSection">
-            <h3 class="settings-box-title">Sub-User Access (Max 2 — Shared Stock &amp; Sale)</h3>
+            <h3 class="settings-box-title">Sub-User Access (Max 2 — Shared Stock &amp; Wholesale)</h3>
             <div style="font-size:12.5px;font-weight:700;color:#475569;margin-bottom:8px;" id="subUserQuotaLabel">Owner Workspace: — (0 / 2 Sub-Users)</div>
             <div id="mySubUsersList" style="margin-bottom:8px;"></div>
 
@@ -605,8 +676,8 @@
             <form id="managerAccessForm">
               <div class="perm-grid">
                 <label class="perm-check"><input type="checkbox" id="permStock" checked /><span>Stock</span></label>
-                <label class="perm-check"><input type="checkbox" id="permSale" checked /><span>Sale</span></label>
-                <label class="perm-check"><input type="checkbox" id="permLow" checked /><span>Low Stock</span></label>
+                <label class="perm-check"><input type="checkbox" id="permWholesale" checked /><span>Wholesale</span></label>
+                <label class="perm-check"><input type="checkbox" id="permRetail" checked /><span>Retail</span></label>
                 <label class="perm-check"><input type="checkbox" id="permSettings" /><span>Settings</span></label>
               </div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Sub-User Tab Access</button>
@@ -645,14 +716,14 @@
               <div class="field-group"><label for="profShopName">Shop Name</label><input class="ctrl" type="text" id="profShopName" placeholder="Shop Name" /></div>
               <div class="field-group"><label for="profAddress">Shop Address</label><input class="ctrl" type="text" id="profAddress" placeholder="Shop Address" /></div>
               <div class="field-group"><label for="profOwnerName">Shop Owner Name</label><input class="ctrl" type="text" id="profOwnerName" placeholder="Shop Owner Name" /></div>
-              <div class="field-group"><label for="profWhatsappId">WhatsApp ID / Number (for PDF Share)</label><input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX or wa.me link" /></div>
+              <div class="field-group"><label for="profWhatsappId">WhatsApp ID / Number</label><input class="ctrl" type="text" id="profWhatsappId" placeholder="e.g. 8801XXXXXXXXX" /></div>
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Shop Info &amp; WhatsApp</button>
             </form>
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">File Backup &amp; Restore (Scoped to Active Owner)</h3>
-            <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">24h Auto Backup status</div>
+            <h3 class="settings-box-title">Self Backup &amp; Restore (Isolated per Owner)</h3>
+            <div style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px;" id="settingsBackupSummary">Self backup ready</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
               <button type="button" class="btn btn-primary" id="settingsBackupBtn">Download JSON Backup</button>
               <label class="btn btn-outline" style="cursor:pointer;margin:0;">
@@ -674,10 +745,10 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Main Navigation">
-      <button type="button" class="nav-btn active" data-view="stock"><span>Stock</span></button>
-      <button type="button" class="nav-btn" data-view="sale"><span>Sale</span></button>
-      <button type="button" class="nav-btn" data-view="low"><span class="nav-badge" id="lowStockNavBadge">0</span><span>Low Stock</span></button>
-      <button type="button" class="nav-btn hidden-tab" data-view="admin" id="adminNavBtn"><span class="nav-badge" id="adminPendingBadge" style="background:#d97706;">0</span><span>Admin</span></button>
+      <button type="button" class="nav-btn active" data-view="stock"><span class="nav-badge" id="lowStockNavBadge">0</span><span>Stock</span></button>
+      <button type="button" class="nav-btn" data-view="wholesale"><span>Wholesale</span></button>
+      <button type="button" class="nav-btn" data-view="retail"><span>Retail</span></button>
+      <button type="button" class="nav-btn hidden-tab" data-view="admin" id="adminNavBtn"><span>Admin</span></button>
       <button type="button" class="nav-btn" data-view="settings"><span>Settings</span></button>
     </nav>
   </div>
@@ -701,13 +772,13 @@
       const DEFAULT_FIREBASE_URL = 'https://lensstock-8ae74-default-rtdb.asia-southeast1.firebasedatabase.app';
       const DEFAULT_ROOM_CODE = 'default_shop';
 
-      const STORAGE_KEY = 'optical_lens_owner_workspaces_v3';
-      const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v3';
-      const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v3';
-      const SESSION_KEY = 'optical_lens_session_user_id_v3';
-      const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v3';
-      const ADMIN_ID_KEY = 'optical_lens_admin_id_v3';
-      const DEVICE_ID_KEY = 'optical_lens_device_id_v3';
+      const STORAGE_KEY = 'optical_lens_owner_workspaces_v4';
+      const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v4';
+      const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v4';
+      const SESSION_KEY = 'optical_lens_session_user_id_v4';
+      const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v4';
+      const ADMIN_ID_KEY = 'optical_lens_admin_id_v4';
+      const DEVICE_ID_KEY = 'optical_lens_device_id_v4';
       const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
       const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
       const MAX_SUB_USERS_PER_OWNER = 2;
@@ -721,24 +792,15 @@
             window.localStorage.setItem(DEVICE_ID_KEY, id);
           }
           return id;
-        } catch (err) {
-          return 'dev_mem';
-        }
+        } catch (err) { return 'dev_mem'; }
       }
-
       const CURRENT_DEVICE_ID = getDeviceId();
 
-      function encodeAuthKey(val) {
-        return String(val || '').trim().toLowerCase().replace(/\./g, ',').replace(/[@#$[\]/]/g, '_');
-      }
-
-      function normalizeSaleFor(val) {
-        return String(val || '').trim().toLowerCase() === 'own' ? 'own' : 'others';
-      }
-
-      function sanitizeId(raw) {
-        return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
-      }
+      function encodeAuthKey(val) { return String(val || '').trim().toLowerCase().replace(/\./g, ',').replace(/[@#$[\]/]/g, '_'); }
+      function normalizeSaleFor(val) { return String(val || '').trim().toLowerCase() === 'own' ? 'own' : 'others'; }
+      function sanitizeId(raw) { return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'); }
+      function normalizePhoneKey(raw) { return String(raw || '').replace(/[^0-9]/g, ''); }
+      function clampQty1To10(v) { const n = parseInt(v, 10); return (!n || n < 1) ? 1 : Math.min(10, n); }
 
       function loadCloudConfig() {
         try {
@@ -746,10 +808,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              return {
-                dbUrl: String(parsed.dbUrl || DEFAULT_FIREBASE_URL).trim() || DEFAULT_FIREBASE_URL,
-                roomCode: String(parsed.roomCode || DEFAULT_ROOM_CODE).trim() || DEFAULT_ROOM_CODE
-              };
+              return { dbUrl: String(parsed.dbUrl || DEFAULT_FIREBASE_URL).trim() || DEFAULT_FIREBASE_URL, roomCode: String(parsed.roomCode || DEFAULT_ROOM_CODE).trim() || DEFAULT_ROOM_CODE };
             }
           }
         } catch (err) {}
@@ -757,21 +816,14 @@
       }
 
       function saveCloudConfig(cfg) {
-        const clean = {
-          dbUrl: String((cfg && cfg.dbUrl) || DEFAULT_FIREBASE_URL).trim() || DEFAULT_FIREBASE_URL,
-          roomCode: String((cfg && cfg.roomCode) || DEFAULT_ROOM_CODE).trim() || DEFAULT_ROOM_CODE
-        };
+        const clean = { dbUrl: String((cfg && cfg.dbUrl) || DEFAULT_FIREBASE_URL).trim() || DEFAULT_FIREBASE_URL, roomCode: String((cfg && cfg.roomCode) || DEFAULT_ROOM_CODE).trim() || DEFAULT_ROOM_CODE };
         try { window.localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(clean)); } catch (err) {}
         return clean;
       }
 
       function loadState() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (err) {
-          if (memoryStore) return JSON.parse(memoryStore);
-        }
+        try { const raw = window.localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); }
+        catch (err) { if (memoryStore) return JSON.parse(memoryStore); }
         return null;
       }
 
@@ -797,13 +849,14 @@
       function normalizeCategoryRates(catId, rawPr) {
         const def = getCategory(catId).rates;
         const r = rawPr || {};
-        const baseSell = Number(r.baseSell ?? r.base ?? def.baseSell) || 0;
-        const baseBuy = Number(r.baseBuy ?? Math.round(baseSell * 0.7) ?? def.baseBuy) || 0;
-        const moonSell = Number(r.moonSell ?? r.moon ?? def.moonSell) || 0;
-        const moonBuy = Number(r.moonBuy ?? Math.round(moonSell * 0.7) ?? def.moonBuy) || 0;
-        const progSell = Number(r.progSell ?? r.progressive ?? def.progSell) || 0;
-        const progBuy = Number(r.progBuy ?? Math.round(progSell * 0.7) ?? def.progBuy) || 0;
-        return { baseBuy, baseSell, moonBuy, moonSell, progBuy, progSell };
+        return {
+          baseBuy: Number(r.baseBuy ?? r.base ?? def.baseBuy) || 0,
+          baseSell: Number(r.baseSell ?? r.base ?? def.baseSell) || 0,
+          moonBuy: Number(r.moonBuy ?? r.moon ?? def.moonBuy) || 0,
+          moonSell: Number(r.moonSell ?? r.moon ?? def.moonSell) || 0,
+          progBuy: Number(r.progBuy ?? r.progressive ?? def.progBuy) || 0,
+          progSell: Number(r.progSell ?? r.progressive ?? def.progSell) || 0
+        };
       }
 
       function sanitizeCompanies(list) {
@@ -819,13 +872,14 @@
         return {
           updatedAt: Date.now(),
           profile: { shopName: shopTitle || 'Optical Lens', logoDataUrl: '', address: '', ownerName: ownerName || '', whatsappId: '' },
-          subUserPermissions: { stock: true, sale: true, low: true, settings: true },
+          subUserPermissions: { stock: true, wholesale: true, retail: true, settings: true },
           pricing,
           brands: [...DEFAULT_COMPANIES],
           customPowersByGroup: {},
           removedPowersByGroup: {},
           stock: {},
           sales: [],
+          customers: [],
           vanishedLowStockKeys: []
         };
       }
@@ -838,11 +892,7 @@
           users: [
             { userId: 'admin', username: 'admin', fullName: 'System Admin', email: 'admin@shop.local', phone: '01700000000', password: 'admin123', role: 'admin', ownerId: null, locked: false, status: 'approved', createdAt: Date.now() }
           ],
-          ownerRegistrationRequests: [],
-          workspacesByOwnerId: {
-            admin_workspace: createWorkspaceData('Admin Console', 'System Admin')
-          },
-          restoreRequests: [],
+          workspacesByOwnerId: { admin_workspace: createWorkspaceData('Admin Console', 'System Admin') },
           autoBackups: [],
           lastAutoBackupAt: 0
         };
@@ -850,15 +900,10 @@
 
       let appState = loadState() || buildDefaultState();
       const bootCloudCfg = loadCloudConfig();
-      appState.cloudSync = {
-        dbUrl: (appState.cloudSync && appState.cloudSync.dbUrl) || bootCloudCfg.dbUrl || DEFAULT_FIREBASE_URL,
-        roomCode: (appState.cloudSync && appState.cloudSync.roomCode) || bootCloudCfg.roomCode || DEFAULT_ROOM_CODE
-      };
+      appState.cloudSync = { dbUrl: (appState.cloudSync && appState.cloudSync.dbUrl) || bootCloudCfg.dbUrl || DEFAULT_FIREBASE_URL, roomCode: (appState.cloudSync && appState.cloudSync.roomCode) || bootCloudCfg.roomCode || DEFAULT_ROOM_CODE };
       if (!Array.isArray(appState.users) || appState.users.length === 0) appState.users = buildDefaultState().users;
-      if (!Array.isArray(appState.ownerRegistrationRequests)) appState.ownerRegistrationRequests = [];
       if (!appState.workspacesByOwnerId || typeof appState.workspacesByOwnerId !== 'object') appState.workspacesByOwnerId = {};
       if (!appState.workspacesByOwnerId.admin_workspace) appState.workspacesByOwnerId.admin_workspace = createWorkspaceData('Admin Console', 'System Admin');
-      if (!Array.isArray(appState.restoreRequests)) appState.restoreRequests = [];
       if (!Array.isArray(appState.autoBackups)) appState.autoBackups = [];
       if (!appState.lastAutoBackupAt) appState.lastAutoBackupAt = 0;
 
@@ -867,10 +912,15 @@
         if (!rawObj || typeof rawObj !== 'object') return ws;
         ws.updatedAt = Number(rawObj.updatedAt) || 0;
         if (rawObj.profile && typeof rawObj.profile === 'object') ws.profile = { ...ws.profile, ...rawObj.profile };
-        if (rawObj.subUserPermissions && typeof rawObj.subUserPermissions === 'object') ws.subUserPermissions = { ...ws.subUserPermissions, ...rawObj.subUserPermissions };
-        if (rawObj.pricing && typeof rawObj.pricing === 'object') {
-          CATEGORIES.forEach(c => { ws.pricing[c.id] = normalizeCategoryRates(c.id, rawObj.pricing[c.id]); });
+        if (rawObj.subUserPermissions && typeof rawObj.subUserPermissions === 'object') {
+          ws.subUserPermissions = {
+            stock: rawObj.subUserPermissions.stock !== false,
+            wholesale: (rawObj.subUserPermissions.wholesale ?? rawObj.subUserPermissions.sale) !== false,
+            retail: (rawObj.subUserPermissions.retail ?? rawObj.subUserPermissions.low) !== false,
+            settings: !!rawObj.subUserPermissions.settings
+          };
         }
+        if (rawObj.pricing && typeof rawObj.pricing === 'object') CATEGORIES.forEach(c => { ws.pricing[c.id] = normalizeCategoryRates(c.id, rawObj.pricing[c.id]); });
         if (Array.isArray(rawObj.brands) && rawObj.brands.length) ws.brands = sanitizeCompanies(rawObj.brands);
         if (rawObj.customPowersByGroup && typeof rawObj.customPowersByGroup === 'object') ws.customPowersByGroup = rawObj.customPowersByGroup;
         if (rawObj.removedPowersByGroup && typeof rawObj.removedPowersByGroup === 'object') ws.removedPowersByGroup = rawObj.removedPowersByGroup;
@@ -881,16 +931,14 @@
             if (typeof val === 'number') { if (val > 0) cleanStock[k] = { Others: val }; }
             else if (typeof val === 'object') {
               const entry = {};
-              Object.entries(val).forEach(([comp, q]) => {
-                const num = Number(q) || 0;
-                if (num > 0) entry[comp || 'Others'] = num;
-              });
+              Object.entries(val).forEach(([comp, q]) => { const num = Number(q) || 0; if (num > 0) entry[comp || 'Others'] = num; });
               if (Object.keys(entry).length > 0) cleanStock[k] = entry;
             }
           });
           ws.stock = cleanStock;
         }
         if (Array.isArray(rawObj.sales)) ws.sales = rawObj.sales.map(s => ({ ...s, saleFor: normalizeSaleFor(s.saleFor) }));
+        if (Array.isArray(rawObj.customers)) ws.customers = rawObj.customers.map(c => ({ ...c, purchases: Array.isArray(c.purchases) ? c.purchases : [] }));
         if (Array.isArray(rawObj.vanishedLowStockKeys)) ws.vanishedLowStockKeys = rawObj.vanishedLowStockKeys;
         return ws;
       }
@@ -898,9 +946,7 @@
       function countStockEntriesInWorkspace(ws) {
         if (!ws || !ws.stock || typeof ws.stock !== 'object') return 0;
         let totalPairs = 0;
-        Object.values(ws.stock).forEach(bObj => {
-          if (bObj && typeof bObj === 'object') Object.values(bObj).forEach(n => { totalPairs += Number(n) || 0; });
-        });
+        Object.values(ws.stock).forEach(bObj => { if (bObj && typeof bObj === 'object') Object.values(bObj).forEach(n => { totalPairs += Number(n) || 0; }); });
         return Math.round(totalPairs * 100) / 100;
       }
 
@@ -908,12 +954,7 @@
         if (!parsed || typeof parsed !== 'object') return null;
         const inner = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
         if (inner.workspacesByOwnerId && typeof inner.workspacesByOwnerId === 'object') {
-          return {
-            type: 'v2',
-            workspacesByOwnerId: inner.workspacesByOwnerId,
-            users: Array.isArray(inner.users) ? inner.users : null,
-            ownerRegistrationRequests: Array.isArray(inner.ownerRegistrationRequests) ? inner.ownerRegistrationRequests : null
-          };
+          return { type: 'v2', workspacesByOwnerId: inner.workspacesByOwnerId, users: Array.isArray(inner.users) ? inner.users : null };
         }
         if (inner.stock && typeof inner.stock === 'object' && Object.keys(inner.stock).length > 0) {
           return { type: 'single_workspace', workspace: normalizeSingleWorkspaceObject(inner, (inner.profile && inner.profile.shopName) || 'Recovered Shop') };
@@ -922,8 +963,7 @@
       }
 
       function scanAndRecoverLegacyBrowserStorage(forceOverwrite) {
-        let recoveredPairs = 0;
-        let recoveredSourceKey = '';
+        let recoveredPairs = 0, recoveredSourceKey = '';
         try {
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
@@ -939,71 +979,43 @@
                   const normWs = normalizeSingleWorkspaceObject(wsObj, oid);
                   const pairs = countStockEntriesInWorkspace(normWs);
                   if (pairs > 0 && (forceOverwrite || countStockEntriesInWorkspace(appState.workspacesByOwnerId[oid]) === 0)) {
-                    appState.workspacesByOwnerId[oid] = normWs;
-                    recoveredPairs += pairs;
-                    recoveredSourceKey = k;
+                    appState.workspacesByOwnerId[oid] = normWs; recoveredPairs += pairs; recoveredSourceKey = k;
                   }
                 });
               } else if (extracted.type === 'single_workspace') {
                 const pairs = countStockEntriesInWorkspace(extracted.workspace);
                 const targetOwner = getActiveOwnerId() || 'admin_workspace';
                 if (pairs > 0 && (forceOverwrite || countStockEntriesInWorkspace(appState.workspacesByOwnerId[targetOwner]) === 0)) {
-                  appState.workspacesByOwnerId[targetOwner] = extracted.workspace;
-                  recoveredPairs += pairs;
-                  recoveredSourceKey = k;
+                  appState.workspacesByOwnerId[targetOwner] = extracted.workspace; recoveredPairs += pairs; recoveredSourceKey = k;
                 }
               }
             } catch (e) {}
           }
         } catch (err) {}
-
         if (recoveredPairs > 0) {
           saveState(appState, true);
           try { window.localStorage.setItem(LEGACY_MIGRATED_FLAG, '1'); } catch (e) {}
           const banner = document.getElementById('legacyRecoveryBanner');
-          if (banner) {
-            banner.classList.remove('hidden');
-            banner.textContent = `Recovered ${recoveredPairs} lens pairs from previous browser data (${recoveredSourceKey}).`;
-          }
+          if (banner) { banner.classList.remove('hidden'); banner.textContent = `Recovered ${recoveredPairs} lens pairs from previous browser data (${recoveredSourceKey}).`; }
         }
         return recoveredPairs;
       }
 
-      let activeUserId = null;
-      let impersonatorAdminId = null;
-      let pendingOtpChallenge = null;
-
-      try {
-        activeUserId = window.localStorage.getItem(SESSION_KEY) || null;
-        impersonatorAdminId = window.localStorage.getItem(IMPERSONATOR_KEY) || null;
-      } catch (err) {}
+      let activeUserId = null, impersonatorAdminId = null, pendingOtpChallenge = null;
+      try { activeUserId = window.localStorage.getItem(SESSION_KEY) || null; impersonatorAdminId = window.localStorage.getItem(IMPERSONATOR_KEY) || null; } catch (err) {}
 
       function getAdminUser() {
         let savedAdminId = null;
         try { savedAdminId = window.localStorage.getItem(ADMIN_ID_KEY); } catch (e) {}
-        return (appState.users || []).find(u => u.role === 'admin' && (!savedAdminId || u.userId === savedAdminId))
-            || (appState.users || []).find(u => u.role === 'admin');
+        return (appState.users || []).find(u => u.role === 'admin' && (!savedAdminId || u.userId === savedAdminId)) || (appState.users || []).find(u => u.role === 'admin');
       }
 
-      function getCurrentUser() {
-        if (!activeUserId) return null;
-        return (appState.users || []).find(u => u.userId === activeUserId) || null;
-      }
-
-      function getImpersonatorAdmin() {
-        if (!impersonatorAdminId) return null;
-        return (appState.users || []).find(u => u.userId === impersonatorAdminId && u.role === 'admin' && !u.locked) || null;
-      }
-
-      function isCurrentUserAdmin() {
-        const u = getCurrentUser();
-        if (u && u.role === 'admin' && !u.locked) return true;
-        return !!getImpersonatorAdmin();
-      }
+      function getCurrentUser() { if (!activeUserId) return null; return (appState.users || []).find(u => u.userId === activeUserId) || null; }
+      function getImpersonatorAdmin() { if (!impersonatorAdminId) return null; return (appState.users || []).find(u => u.userId === impersonatorAdminId && u.role === 'admin' && !u.locked) || null; }
+      function isCurrentUserAdmin() { const u = getCurrentUser(); if (u && u.role === 'admin' && !u.locked) return true; return !!getImpersonatorAdmin(); }
 
       function getActiveOwnerId() {
-        const u = getCurrentUser();
-        if (!u) return null;
+        const u = getCurrentUser(); if (!u) return null;
         if (u.role === 'owner') return u.userId;
         if (u.role === 'subuser') return u.ownerId || null;
         if (u.role === 'admin') return 'admin_workspace';
@@ -1014,14 +1026,11 @@
         const ownerId = getActiveOwnerId() || 'admin_workspace';
         if (!appState.workspacesByOwnerId[ownerId]) {
           const ownerUser = (appState.users || []).find(x => x.userId === ownerId);
-          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(
-            ownerId === 'admin_workspace' ? 'Admin Console' : ((ownerUser && ownerUser.shopName) || `${ownerId} Shop`),
-            ownerId === 'admin_workspace' ? 'System Admin' : ((ownerUser && (ownerUser.fullName || ownerUser.username)) || '')
-          );
+          appState.workspacesByOwnerId[ownerId] = createWorkspaceData(ownerId === 'admin_workspace' ? 'Admin Console' : ((ownerUser && ownerUser.shopName) || `${ownerId} Shop`), ownerId === 'admin_workspace' ? 'System Admin' : ((ownerUser && (ownerUser.fullName || ownerUser.username)) || ''));
         }
         const ws = appState.workspacesByOwnerId[ownerId];
         if (!ws.profile) ws.profile = createWorkspaceData(ownerId).profile;
-        if (!ws.subUserPermissions) ws.subUserPermissions = { stock: true, sale: true, low: true, settings: true };
+        if (!ws.subUserPermissions) ws.subUserPermissions = { stock: true, wholesale: true, retail: true, settings: true };
         if (!ws.pricing) ws.pricing = {};
         CATEGORIES.forEach(c => { ws.pricing[c.id] = normalizeCategoryRates(c.id, ws.pricing[c.id]); });
         ws.brands = sanitizeCompanies(ws.brands);
@@ -1030,18 +1039,16 @@
         if (!ws.stock) ws.stock = {};
         if (!Array.isArray(ws.sales)) ws.sales = [];
         else ws.sales.forEach(s => { s.saleFor = normalizeSaleFor(s.saleFor); });
+        if (!Array.isArray(ws.customers)) ws.customers = [];
         if (!Array.isArray(ws.vanishedLowStockKeys)) ws.vanishedLowStockKeys = [];
         return ws;
       }
 
       function setSessionUser(userId, adminImpersonatorId) {
-        activeUserId = userId || null;
-        impersonatorAdminId = adminImpersonatorId || null;
+        activeUserId = userId || null; impersonatorAdminId = adminImpersonatorId || null;
         try {
-          if (userId) window.localStorage.setItem(SESSION_KEY, userId);
-          else window.localStorage.removeItem(SESSION_KEY);
-          if (adminImpersonatorId) window.localStorage.setItem(IMPERSONATOR_KEY, adminImpersonatorId);
-          else window.localStorage.removeItem(IMPERSONATOR_KEY);
+          if (userId) window.localStorage.setItem(SESSION_KEY, userId); else window.localStorage.removeItem(SESSION_KEY);
+          if (adminImpersonatorId) window.localStorage.setItem(IMPERSONATOR_KEY, adminImpersonatorId); else window.localStorage.removeItem(IMPERSONATOR_KEY);
         } catch (err) {}
       }
 
@@ -1050,10 +1057,7 @@
         if (!adminActor || adminActor.role !== 'admin' || adminActor.locked) { showToast('Only Admin can access accounts'); return; }
         const targetUser = (appState.users || []).find(u => u.userId === targetUserId);
         if (!targetUser) { showToast('User not found'); return; }
-        if (targetUser.userId === adminActor.userId) {
-          setSessionUser(targetUser.userId, null); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); return;
-        }
-        setSessionUser(targetUser.userId, adminActor.userId);
+        setSessionUser(targetUser.userId, targetUser.userId === adminActor.userId ? null : adminActor.userId);
         rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('stock');
         showToast(`Accessed ${targetUser.userId} (${targetUser.role})`);
       }
@@ -1061,33 +1065,14 @@
       function exitImpersonationToAdmin() {
         const adminActor = getImpersonatorAdmin() || getAdminUser();
         if (!adminActor) return;
-        setSessionUser(adminActor.userId, null);
-        rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('admin');
+        setSessionUser(adminActor.userId, null); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('admin');
         showToast('Returned to Admin account');
       }
 
-      function getDefaultCompanyName() {
-        const ws = getActiveWorkspace();
-        const found = ws.brands.find(b => b.toLowerCase() === 'others');
-        return found || ws.brands[0] || 'Others';
-      }
-
-      function getFirebaseBaseUrl() {
-        const cfg = appState.cloudSync || loadCloudConfig();
-        const baseUrl = (cfg.dbUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, '');
-        return baseUrl && baseUrl.startsWith('http') ? baseUrl : '';
-      }
-
-      function getRoomCode() {
-        const cfg = appState.cloudSync || loadCloudConfig();
-        return (cfg.roomCode || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-      }
-
-      function getFirebaseEndpoint() {
-        const baseUrl = getFirebaseBaseUrl();
-        if (!baseUrl) return '';
-        return `${baseUrl}/lens_shops/${getRoomCode()}.json`;
-      }
+      function getDefaultCompanyName() { const ws = getActiveWorkspace(); const found = ws.brands.find(b => b.toLowerCase() === 'others'); return found || ws.brands[0] || 'Others'; }
+      function getFirebaseBaseUrl() { const cfg = appState.cloudSync || loadCloudConfig(); const baseUrl = (cfg.dbUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, ''); return baseUrl && baseUrl.startsWith('http') ? baseUrl : ''; }
+      function getRoomCode() { const cfg = appState.cloudSync || loadCloudConfig(); return (cfg.roomCode || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '_'); }
+      function getFirebaseEndpoint() { const baseUrl = getFirebaseBaseUrl(); return baseUrl ? `${baseUrl}/lens_shops/${getRoomCode()}.json` : ''; }
 
       function setSyncBadge(status, label) {
         const pill = document.getElementById('cloudSyncPill');
@@ -1102,71 +1087,34 @@
         (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => {
           if (!u || !u.userId) return;
           const prev = map.get(u.userId);
-          if (!prev) {
-            map.set(u.userId, { ...u });
-          } else {
-            const mergedDevices = { ...(prev.allowedDevices || {}), ...(u.allowedDevices || {}) };
+          if (!prev) map.set(u.userId, { ...u });
+          else {
             const keepPassword = (Number(u.passwordUpdatedAt) || 0) >= (Number(prev.passwordUpdatedAt) || 0) ? u.password : prev.password;
-            map.set(u.userId, {
-              ...prev, ...u, password: keepPassword,
-              status: (prev.status === 'approved' || u.status === 'approved') ? 'approved' : (u.status || prev.status),
-              allowedDevices: mergedDevices
-            });
+            map.set(u.userId, { ...prev, ...u, password: keepPassword, status: (prev.status === 'approved' || u.status === 'approved') ? 'approved' : (u.status || prev.status), allowedDevices: { ...(prev.allowedDevices || {}), ...(u.allowedDevices || {}) } });
           }
         });
         return Array.from(map.values());
       }
 
-      function mergeRequestsById(localList, remoteList) {
-        const map = new Map();
-        (Array.isArray(localList) ? localList : []).forEach(r => { if (r && r.id) map.set(r.id, { ...r }); });
-        (Array.isArray(remoteList) ? remoteList : []).forEach(r => {
-          if (!r || !r.id) return;
-          const prev = map.get(r.id);
-          if (!prev || prev.status === 'pending' || r.status !== 'pending') map.set(r.id, { ...prev, ...r });
-        });
-        return Array.from(map.values()).sort((a, b) => (Number(b.requestedAt) || 0) - (Number(a.requestedAt) || 0));
-      }
-
       async function syncActiveUserNode(userObj) {
-        const baseUrl = getFirebaseBaseUrl();
-        if (!baseUrl || !userObj || !userObj.userId) return;
-        const authKey = encodeAuthKey(userObj.email || userObj.userId);
-        if (!authKey) return;
+        const baseUrl = getFirebaseBaseUrl(); if (!baseUrl || !userObj || !userObj.userId) return;
+        const authKey = encodeAuthKey(userObj.email || userObj.userId); if (!authKey) return;
         try {
-          await fetch(`${baseUrl}/activeUsers/${authKey}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              userId: userObj.userId, username: userObj.username || userObj.userId,
-              fullName: userObj.fullName || userObj.username || '', shopName: userObj.shopName || '',
-              email: userObj.email || '', phone: userObj.phone || '', role: userObj.role || 'owner',
-              ownerId: userObj.ownerId || null, status: userObj.locked ? 'locked' : 'approved', updatedAt: Date.now()
-            })
-          });
-          await fetch(`${baseUrl}/activeUsers/${authKey}/allowedDevices/${encodeAuthKey(CURRENT_DEVICE_ID)}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ lastLoginAt: Date.now() })
-          });
+          await fetch(`${baseUrl}/activeUsers/${authKey}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: userObj.userId, username: userObj.username || userObj.userId, fullName: userObj.fullName || userObj.username || '', shopName: userObj.shopName || '', email: userObj.email || '', phone: userObj.phone || '', role: userObj.role || 'owner', ownerId: userObj.ownerId || null, status: userObj.locked ? 'locked' : 'approved', updatedAt: Date.now() }) });
+          await fetch(`${baseUrl}/activeUsers/${authKey}/allowedDevices/${encodeAuthKey(CURRENT_DEVICE_ID)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lastLoginAt: Date.now() }) });
         } catch (err) {}
       }
 
       async function deleteActiveUserNode(userObj) {
-        const baseUrl = getFirebaseBaseUrl();
-        if (!baseUrl || !userObj) return;
-        const authKey = encodeAuthKey(userObj.email || userObj.userId);
-        if (!authKey) return;
+        const baseUrl = getFirebaseBaseUrl(); if (!baseUrl || !userObj) return;
+        const authKey = encodeAuthKey(userObj.email || userObj.userId); if (!authKey) return;
         try { await fetch(`${baseUrl}/activeUsers/${authKey}.json`, { method: 'DELETE' }); } catch (err) {}
       }
 
-      let syncInFlight = null;
-      let pendingSyncQueued = false;
+      let syncInFlight = null, pendingSyncQueued = false;
 
-      // Scoped cloud push: pushes ONLY current owner's workspace (or admin_workspace) + users/restoreRequests metadata
       async function pushStateToCloud(immediate, targetOwnerIdOverride) {
-        const baseUrl = getFirebaseBaseUrl();
-        const room = getRoomCode();
+        const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
         if (!baseUrl) { setSyncBadge('', 'Local'); return false; }
         if (syncInFlight) { pendingSyncQueued = true; return syncInFlight; }
         syncInFlight = (async () => {
@@ -1176,124 +1124,80 @@
             const wsObj = appState.workspacesByOwnerId[ownerKey];
             const promises = [
               fetch(`${baseUrl}/lens_shops/${room}/users.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.users || []) }),
-              fetch(`${baseUrl}/lens_shops/${room}/restoreRequests.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.restoreRequests || []) }),
               fetch(`${baseUrl}/lens_shops/${room}/updatedAt.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.updatedAt || Date.now()) })
             ];
             if (wsObj) {
-              promises.push(fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(ownerKey)}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(wsObj)
-              }));
+              promises.push(fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(ownerKey)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(wsObj) }));
             }
             if (isCurrentUserAdmin() && Array.isArray(appState.autoBackups)) {
-              promises.push(fetch(`${baseUrl}/lens_shops/${room}/autoBackups.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(appState.autoBackups.slice(0, 30))
-              }));
+              promises.push(fetch(`${baseUrl}/lens_shops/${room}/autoBackups.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.autoBackups.slice(0, 30)) }));
             }
             const results = await Promise.all(promises);
             if (results.every(r => r.ok)) { setSyncBadge('live', 'Live Sync'); return true; }
             setSyncBadge('err', 'Sync Err'); return false;
-          } catch (err) {
-            setSyncBadge('err', 'Offline'); return false;
-          } finally {
-            syncInFlight = null;
-            if (pendingSyncQueued) { pendingSyncQueued = false; setTimeout(() => pushStateToCloud(true), 250); }
-          }
+          } catch (err) { setSyncBadge('err', 'Offline'); return false; }
+          finally { syncInFlight = null; if (pendingSyncQueued) { pendingSyncQueued = false; setTimeout(() => pushStateToCloud(true), 250); } }
         })();
         return syncInFlight;
       }
 
       async function pullStateFromCloud(silent) {
-        const url = getFirebaseEndpoint();
-        if (!url) { setSyncBadge('', 'Local'); return false; }
+        const url = getFirebaseEndpoint(); if (!url) { setSyncBadge('', 'Local'); return false; }
         if (syncInFlight) return syncInFlight;
         syncInFlight = (async () => {
           try {
             if (!silent) setSyncBadge('', 'Syncing...');
             const res = await fetch(url, { cache: 'no-store' });
             if (!res.ok) { setSyncBadge('err', 'Sync Err'); return false; }
-            const remote = await res.json();
-            setSyncBadge('live', 'Live Sync');
+            const remote = await res.json(); setSyncBadge('live', 'Live Sync');
             if (!remote || typeof remote !== 'object') return true;
-
             appState.users = mergeUsersList(appState.users, remote.users);
-            appState.restoreRequests = mergeRequestsById(appState.restoreRequests, remote.restoreRequests);
-
             const remoteWs = remote.workspacesByOwnerId && typeof remote.workspacesByOwnerId === 'object' ? remote.workspacesByOwnerId : {};
             const mergedWs = { ...(appState.workspacesByOwnerId || {}) };
             Object.entries(remoteWs).forEach(([oid, rWs]) => {
               const normRemote = normalizeSingleWorkspaceObject(rWs, oid);
               const localWs = mergedWs[oid];
-              if (!localWs || (Number(normRemote.updatedAt) || 0) >= (Number(localWs.updatedAt) || 0)) {
-                mergedWs[oid] = normRemote;
-              }
+              if (!localWs || (Number(normRemote.updatedAt) || 0) >= (Number(localWs.updatedAt) || 0)) mergedWs[oid] = normRemote;
             });
             appState.workspacesByOwnerId = mergedWs;
-
-            if (Array.isArray(remote.autoBackups) && remote.autoBackups.length > (appState.autoBackups || []).length) {
-              appState.autoBackups = remote.autoBackups;
-            }
-
+            if (Array.isArray(remote.autoBackups) && remote.autoBackups.length > (appState.autoBackups || []).length) appState.autoBackups = remote.autoBackups;
             const authScreenEl = document.getElementById('authScreen');
             const isAuthVisible = authScreenEl && !authScreenEl.classList.contains('hidden');
             const activeEl = document.activeElement;
             const isTypingInAuth = isAuthVisible && activeEl && authScreenEl.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-
             persistLocalOnly(appState);
             if (!isTypingInAuth) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
             if (!silent) showToast('Synced latest data from Cloud');
             return true;
-          } catch (err) {
-            setSyncBadge('err', 'Offline'); return false;
-          } finally {
-            syncInFlight = null;
-          }
+          } catch (err) { setSyncBadge('err', 'Offline'); return false; }
+          finally { syncInFlight = null; }
         })();
         return syncInFlight;
       }
 
       let pushTimer = null;
       function saveState(stateObj, skipCloudPush) {
-        const now = Date.now();
-        stateObj.updatedAt = now;
+        const now = Date.now(); stateObj.updatedAt = now;
         const ownerKey = getActiveOwnerId() || 'admin_workspace';
-        if (stateObj.workspacesByOwnerId && stateObj.workspacesByOwnerId[ownerKey]) {
-          stateObj.workspacesByOwnerId[ownerKey].updatedAt = now;
-        }
+        if (stateObj.workspacesByOwnerId && stateObj.workspacesByOwnerId[ownerKey]) stateObj.workspacesByOwnerId[ownerKey].updatedAt = now;
         persistLocalOnly(stateObj);
-        if (!skipCloudPush) {
-          clearTimeout(pushTimer);
-          pushTimer = setTimeout(() => { pushStateToCloud(false, ownerKey); }, 450);
-        }
+        if (!skipCloudPush) { clearTimeout(pushTimer); pushTimer = setTimeout(() => { pushStateToCloud(false, ownerKey); }, 450); }
       }
 
       function createDataSnapshotPayload() {
         const ownerId = getActiveOwnerId() || 'admin_workspace';
         if (isCurrentUserAdmin() && !getImpersonatorAdmin()) {
-          return {
-            workspacesByOwnerId: JSON.parse(JSON.stringify(appState.workspacesByOwnerId || {})),
-            users: JSON.parse(JSON.stringify(appState.users || [])),
-            ownerRegistrationRequests: []
-          };
+          return { workspacesByOwnerId: JSON.parse(JSON.stringify(appState.workspacesByOwnerId || {})), users: JSON.parse(JSON.stringify(appState.users || [])) };
         }
-        const ownWs = JSON.parse(JSON.stringify(getActiveWorkspace()));
-        return {
-          ownerId,
-          workspacesByOwnerId: { [ownerId]: ownWs }
-        };
+        return { ownerId, workspacesByOwnerId: { [ownerId]: JSON.parse(JSON.stringify(getActiveWorkspace())) } };
       }
 
       function runAutoBackupNow(reasonText, silentToast) {
         const now = Date.now();
-        const snap = { id: 'BKP_' + now + '_' + Math.random().toString(36).slice(2, 6), createdAt: now, label: reasonText || '24h Auto Backup', snapshot: createDataSnapshotPayload() };
-        appState.autoBackups.unshift(snap);
+        appState.autoBackups.unshift({ id: 'BKP_' + now + '_' + Math.random().toString(36).slice(2, 6), createdAt: now, label: reasonText || '24h Auto Backup', snapshot: createDataSnapshotPayload() });
         if (appState.autoBackups.length > 30) appState.autoBackups = appState.autoBackups.slice(0, 30);
         appState.lastAutoBackupAt = now;
-        saveState(appState);
-        renderAdminPanel(); updateBackupStatusUI();
+        saveState(appState); renderAdminPanel(); updateBackupStatusUI();
         if (!silentToast) showToast('24h auto backup snapshot saved');
       }
 
@@ -1302,7 +1206,7 @@
         if (!lastAt || (Date.now() - lastAt) >= AUTO_BACKUP_INTERVAL_MS) runAutoBackupNow('24h Scheduled Auto Backup', true);
       }
 
-      // Safe restore: non-admin can ONLY restore into their own active ownerId workspace
+      // Strict per-owner restore: non-admin only replaces their own ownerId workspace
       function applySnapshotToAppState(snapObj) {
         const extracted = extractLegacyPayloadFromObject(snapObj);
         if (!extracted) return false;
@@ -1311,12 +1215,10 @@
 
         if (extracted.type === 'v2') {
           if (isAdminActor) {
-            Object.entries(extracted.workspacesByOwnerId).forEach(([oid, wsObj]) => {
-              appState.workspacesByOwnerId[oid] = normalizeSingleWorkspaceObject(wsObj, oid);
-            });
+            Object.entries(extracted.workspacesByOwnerId).forEach(([oid, wsObj]) => { appState.workspacesByOwnerId[oid] = normalizeSingleWorkspaceObject(wsObj, oid); });
             if (Array.isArray(extracted.users) && extracted.users.length > 0) appState.users = JSON.parse(JSON.stringify(extracted.users));
           } else {
-            const ownSource = extracted.workspacesByOwnerId[activeOwner];
+            const ownSource = extracted.workspacesByOwnerId[activeOwner] || Object.values(extracted.workspacesByOwnerId)[0];
             if (!ownSource) return false;
             appState.workspacesByOwnerId[activeOwner] = normalizeSingleWorkspaceObject(ownSource, activeOwner);
           }
@@ -1328,30 +1230,24 @@
       }
 
       function canAccessTab(tabName) {
-        const u = getCurrentUser();
-        if (!u) return false;
+        const u = getCurrentUser(); if (!u) return false;
         if (u.locked && !getImpersonatorAdmin()) return false;
         if (isCurrentUserAdmin() || u.role === 'owner') return true;
         if (tabName === 'admin') return false;
         const ws = getActiveWorkspace();
-        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: true };
+        const perms = ws.subUserPermissions || { stock: true, wholesale: true, retail: true, settings: true };
         return !!perms[tabName];
       }
 
       function syncAuthAndShellVisibility() {
-        const u = getCurrentUser();
-        const impAdmin = getImpersonatorAdmin();
-        const authScreen = document.getElementById('authScreen');
-        const mainShell = document.getElementById('mainAppShell');
+        const u = getCurrentUser(); const impAdmin = getImpersonatorAdmin();
+        const authScreen = document.getElementById('authScreen'); const mainShell = document.getElementById('mainAppShell');
         renderShopHeader();
-
         if (!u) { authScreen.classList.remove('hidden'); mainShell.classList.add('hidden'); return; }
         if (u.locked && !impAdmin) { setSessionUser(null, null); authScreen.classList.remove('hidden'); mainShell.classList.add('hidden'); showToast('Your account is locked'); return; }
-
         authScreen.classList.add('hidden'); mainShell.classList.remove('hidden');
 
-        const banner = document.getElementById('impersonateBanner');
-        const bannerText = document.getElementById('impersonateBannerText');
+        const banner = document.getElementById('impersonateBanner'); const bannerText = document.getElementById('impersonateBannerText');
         if (banner) {
           if (impAdmin) { banner.classList.remove('hidden'); if (bannerText) bannerText.textContent = `Admin (${impAdmin.userId}) is acting as ${u.userId} (${u.role})`; }
           else banner.classList.add('hidden');
@@ -1368,11 +1264,7 @@
         const adminNav = document.getElementById('adminNavBtn');
         if (adminNav) adminNav.classList.toggle('hidden-tab', !isCurrentUserAdmin());
 
-        const pendingRes = (appState.restoreRequests || []).filter(r => r.status === 'pending');
-        const adminBadge = document.getElementById('adminPendingBadge');
-        if (adminBadge) adminBadge.textContent = String(pendingRes.length);
-
-        const tabs = ['stock', 'sale', 'low', 'settings'];
+        const tabs = ['stock', 'wholesale', 'retail', 'settings'];
         let firstAllowed = null;
         tabs.forEach(t => {
           const allowed = canAccessTab(t);
@@ -1394,13 +1286,13 @@
         document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
         if (viewName === 'admin') renderAdminPanel();
         if (viewName === 'settings') populateSettingsForms();
+        if (viewName === 'retail') renderRetailCustomers();
       }
 
       function setupPwaManifestAndIcon() {
         const ws = getActiveWorkspace();
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="62" cy="104" r="34" fill="none" stroke="#38bdf8" stroke-width="10"/><circle cx="130" cy="104" r="34" fill="none" stroke="#facc15" stroke-width="10"/><line x1="94" y1="96" x2="98" y2="96" stroke="#ffffff" stroke-width="8"/></svg>`;
-        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
-        const activeIcon = (ws.profile && ws.profile.logoDataUrl) ? ws.profile.logoDataUrl : iconDataUrl;
+        const activeIcon = (ws.profile && ws.profile.logoDataUrl) ? ws.profile.logoDataUrl : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
         const appleLink = document.getElementById('appleTouchIconLink');
         if (appleLink) appleLink.href = activeIcon;
       }
@@ -1418,72 +1310,39 @@
       function getSubUsersOfOwner(ownerId) { return (appState.users || []).filter(u => u.role === 'subuser' && u.ownerId === ownerId); }
 
       function renderOwnerSubUsersUI() {
-        const sectionEl = document.getElementById('ownerSubUsersSection');
-        const quotaLabel = document.getElementById('subUserQuotaLabel');
-        const listEl = document.getElementById('mySubUsersList');
-        const formEl = document.getElementById('createSubUserForm');
-        const addBtn = document.getElementById('addSubUserBtn');
+        const sectionEl = document.getElementById('ownerSubUsersSection'); const quotaLabel = document.getElementById('subUserQuotaLabel');
+        const listEl = document.getElementById('mySubUsersList'); const formEl = document.getElementById('createSubUserForm'); const addBtn = document.getElementById('addSubUserBtn');
         if (!sectionEl) return;
-
         const u = getCurrentUser();
-        const canManageSubs = !!(u && u.role === 'owner');
-        const ownerId = u && u.role === 'owner' ? u.userId : null;
-
-        if (!canManageSubs || !ownerId) { sectionEl.classList.add('hidden'); return; }
+        if (!u || u.role !== 'owner') { sectionEl.classList.add('hidden'); return; }
         sectionEl.classList.remove('hidden');
-        const subs = getSubUsersOfOwner(ownerId);
-        if (quotaLabel) quotaLabel.textContent = `Owner ID: ${ownerId} • Sub-Users: ${subs.length} / ${MAX_SUB_USERS_PER_OWNER} (Shared Stock & Sale)`;
-
-        if (subs.length === 0) {
-          listEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No sub-users under this owner yet.</div>`;
-        } else {
-          listEl.innerHTML = subs.map(s => `
-            <div class="admin-item-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                <div>
-                  <div style="font-size:14.5px;font-weight:900;">ID: ${s.userId} &bull; ${s.username} <span class="status-badge ${s.locked ? 'status-locked' : 'status-active'}">${s.locked ? 'Locked' : 'Active'}</span></div>
-                  <div style="font-size:12px;color:#475569;font-weight:700;">Phone: ${s.phone || '-'}</div>
-                </div>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-outline btn-sm" data-edit-sub="${s.userId}">Edit ID / Pass</button>
-                  <button type="button" class="btn ${s.locked ? 'btn-success' : 'btn-danger'} btn-sm" data-lock-sub="${s.userId}">${s.locked ? 'Unlock' : 'Lock'}</button>
-                </div>
-              </div>
-            </div>
-          `).join('');
+        const subs = getSubUsersOfOwner(u.userId);
+        if (quotaLabel) quotaLabel.textContent = `Owner ID: ${u.userId} • Sub-Users: ${subs.length} / ${MAX_SUB_USERS_PER_OWNER}`;
+        if (!subs.length) listEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No sub-users under this owner yet.</div>`;
+        else {
+          listEl.innerHTML = subs.map(s => `<div class="admin-item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><div><div style="font-size:14.5px;font-weight:900;">ID: ${s.userId} &bull; ${s.username} <span class="status-badge ${s.locked ? 'status-locked' : 'status-active'}">${s.locked ? 'Locked' : 'Active'}</span></div><div style="font-size:12px;color:#475569;font-weight:700;">Phone: ${s.phone || '-'}</div></div><div style="display:flex;gap:5px;"><button type="button" class="btn btn-outline btn-sm" data-edit-sub="${s.userId}">Edit ID / Pass</button><button type="button" class="btn ${s.locked ? 'btn-success' : 'btn-danger'} btn-sm" data-lock-sub="${s.userId}">${s.locked ? 'Unlock' : 'Lock'}</button></div></div></div>`).join('');
           listEl.querySelectorAll('[data-edit-sub]').forEach(btn => btn.addEventListener('click', () => openEditUserModal(btn.getAttribute('data-edit-sub'))));
-          listEl.querySelectorAll('[data-lock-sub]').forEach(btn => btn.addEventListener('click', () => {
-            const sid = btn.getAttribute('data-lock-sub'); const target = appState.users.find(x => x.userId === sid);
-            if (!target) return; target.locked = !target.locked; saveState(appState); renderOwnerSubUsersUI(); renderAdminPanel();
-            showToast(`${target.userId} ${target.locked ? 'locked' : 'unlocked'}`);
-          }));
+          listEl.querySelectorAll('[data-lock-sub]').forEach(btn => btn.addEventListener('click', () => { const target = appState.users.find(x => x.userId === btn.getAttribute('data-lock-sub')); if (!target) return; target.locked = !target.locked; saveState(appState); renderOwnerSubUsersUI(); renderAdminPanel(); }));
         }
         if (addBtn && formEl) { const isFull = subs.length >= MAX_SUB_USERS_PER_OWNER; addBtn.disabled = isFull; addBtn.textContent = isFull ? 'Maximum 2 sub-users reached' : '+ Add Sub-User Access'; }
       }
 
       async function deleteUserPermanently(targetUserId) {
-        if (!isCurrentUserAdmin()) { showToast('Admin access required'); return; }
+        if (!isCurrentUserAdmin()) return;
         const target = (appState.users || []).find(u => u.userId === targetUserId);
-        if (!target || target.role === 'admin') { showToast('Admin account cannot be deleted'); return; }
-        if (!window.confirm(`"${target.userId}" (${target.role}) অ্যাকাউন্টটি পারমানেন্ট ডিলিট করবেন? এর ডেটা ফিরে পাওয়া যাবে না।`)) return;
-
+        if (!target || target.role === 'admin') return;
+        if (!window.confirm(`"${target.userId}" অ্যাকাউন্টটি পারমানেন্ট ডিলিট করবেন?`)) return;
         await deleteActiveUserNode(target);
         const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
-
         if (target.role === 'owner') {
           const subUsers = (appState.users || []).filter(u => u.role === 'subuser' && u.ownerId === target.userId);
           for (const sub of subUsers) await deleteActiveUserNode(sub);
           appState.users = (appState.users || []).filter(u => u.userId !== target.userId && !(u.role === 'subuser' && u.ownerId === target.userId));
-          if (appState.workspacesByOwnerId && Object.prototype.hasOwnProperty.call(appState.workspacesByOwnerId, target.userId)) delete appState.workspacesByOwnerId[target.userId];
+          delete appState.workspacesByOwnerId[target.userId];
           if (baseUrl) { try { await fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(target.userId)}.json`, { method: 'DELETE' }); } catch (e) {} }
-        } else {
-          appState.users = (appState.users || []).filter(u => u.userId !== target.userId);
-        }
-
+        } else { appState.users = (appState.users || []).filter(u => u.userId !== target.userId); }
         if (activeUserId === target.userId) setSessionUser(null, null);
-        saveState(appState, true); await pushStateToCloud(true);
-        syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel(); refreshAllViews();
-        showToast(`Deleted "${target.userId}" permanently`);
+        saveState(appState, true); await pushStateToCloud(true); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel(); refreshAllViews();
       }
 
       function renderAdminPanel() {
@@ -1494,112 +1353,41 @@
           if (nameInp && document.activeElement !== nameInp) nameInp.value = adminUser.fullName || '';
           if (passInp && document.activeElement !== passInp) passInp.value = adminUser.password || '';
         }
-
-        const pendingRes = (appState.restoreRequests || []).filter(r => r.status === 'pending');
-        const badgeEl = document.getElementById('adminPendingBadge');
-        if (badgeEl) badgeEl.textContent = String(pendingRes.length);
-
         const usersList = appState.users || [];
-        const countEl = document.getElementById('activeUsersCountLabel');
-        if (countEl) countEl.textContent = `${usersList.length} active users`;
-
+        const countEl = document.getElementById('activeUsersCountLabel'); if (countEl) countEl.textContent = `${usersList.length} active users`;
         const usersEl = document.getElementById('allUsersManageList');
         if (usersEl) {
           usersEl.innerHTML = usersList.map(u => {
             const wsKey = u.role === 'admin' ? 'admin_workspace' : (u.role === 'owner' ? u.userId : u.ownerId);
             const ws = wsKey && appState.workspacesByOwnerId ? appState.workspacesByOwnerId[wsKey] : null;
             const shopTitle = u.shopName || (ws && ws.profile && ws.profile.shopName) || '';
-            const subInfo = u.role === 'subuser' ? ` &bull; Owner: ${u.ownerId}` : (shopTitle ? ` &bull; Shop: ${shopTitle}` : '');
-            const devCount = Object.keys(u.allowedDevices || {}).length;
+            const custCount = (ws && Array.isArray(ws.customers)) ? ws.customers.length : 0;
             const isAdminAccount = u.role === 'admin';
-            return `
-              <div class="admin-item-card">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <div style="min-width:0;flex:1;">
-                    <div style="font-size:15px;font-weight:900;">ID: <span>${u.userId}</span> &bull; ${u.fullName || u.username} <span class="status-badge ${u.locked ? 'status-locked' : 'status-active'}">${u.locked ? 'Locked' : 'Active'}</span> <span class="status-badge status-pending">${u.role.toUpperCase()}</span></div>
-                    <div style="font-size:12px;color:#475569;font-weight:700;">Email: ${u.email || '-'} &bull; Mobile: ${u.phone || '-'} &bull; Devices: ${devCount}${subInfo}</div>
-                  </div>
-                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" data-access-user="${u.userId}">Access Account</button>
-                    <button type="button" class="btn btn-outline btn-sm" data-edit-user="${u.userId}">Edit ID / Pass</button>
-                    ${isAdminAccount ? '' : `<button type="button" class="btn ${u.locked ? 'btn-success' : 'btn-warning'} btn-sm" data-toggle-lock-user="${u.userId}">${u.locked ? 'Unlock' : 'Lock'}</button>`}
-                    ${isAdminAccount ? '' : `<button type="button" class="btn btn-danger btn-sm" data-delete-user="${u.userId}">Delete</button>`}
-                  </div>
-                </div>
-              </div>
-            `;
+            return `<div class="admin-item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><div style="min-width:0;flex:1;"><div style="font-size:15px;font-weight:900;">ID: <span>${u.userId}</span> &bull; ${u.fullName || u.username} <span class="status-badge ${u.locked ? 'status-locked' : 'status-active'}">${u.locked ? 'Locked' : 'Active'}</span> <span class="status-badge status-pending">${u.role.toUpperCase()}</span></div><div style="font-size:12px;color:#475569;font-weight:700;">Email: ${u.email || '-'} &bull; Mobile: ${u.phone || '-'} &bull; Customers: ${custCount}${shopTitle ? ` &bull; Shop: ${shopTitle}` : ''}</div></div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" data-access-user="${u.userId}">Access Account</button><button type="button" class="btn btn-outline btn-sm" data-edit-user="${u.userId}">Edit ID / Pass</button>${isAdminAccount ? '' : `<button type="button" class="btn ${u.locked ? 'btn-success' : 'btn-warning'} btn-sm" data-toggle-lock-user="${u.userId}">${u.locked ? 'Unlock' : 'Lock'}</button>`}${isAdminAccount ? '' : `<button type="button" class="btn btn-danger btn-sm" data-delete-user="${u.userId}">Delete</button>`}</div></div></div>`;
           }).join('');
           usersEl.querySelectorAll('[data-access-user]').forEach(btn => btn.addEventListener('click', () => accessUserAccountByAdmin(btn.getAttribute('data-access-user'))));
           usersEl.querySelectorAll('[data-edit-user]').forEach(btn => btn.addEventListener('click', () => openEditUserModal(btn.getAttribute('data-edit-user'))));
-          usersEl.querySelectorAll('[data-toggle-lock-user]').forEach(btn => btn.addEventListener('click', async () => {
-            const uid = btn.getAttribute('data-toggle-lock-user'); const target = appState.users.find(x => x.userId === uid);
-            if (!target || target.role === 'admin') return;
-            target.locked = !target.locked; target.status = target.locked ? 'locked' : 'approved';
-            saveState(appState); await syncActiveUserNode(target); renderAdminPanel(); renderOwnerSubUsersUI();
-            showToast(`${target.userId} ${target.locked ? 'locked' : 'unlocked'}`);
-          }));
+          usersEl.querySelectorAll('[data-toggle-lock-user]').forEach(btn => btn.addEventListener('click', async () => { const target = appState.users.find(x => x.userId === btn.getAttribute('data-toggle-lock-user')); if (!target || target.role === 'admin') return; target.locked = !target.locked; saveState(appState); await syncActiveUserNode(target); renderAdminPanel(); renderOwnerSubUsersUI(); }));
           usersEl.querySelectorAll('[data-delete-user]').forEach(btn => btn.addEventListener('click', () => deleteUserPermanently(btn.getAttribute('data-delete-user'))));
         }
-
-        const resReqEl = document.getElementById('restoreRequestsList');
-        if (resReqEl) {
-          if (pendingRes.length === 0) {
-            resReqEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No pending restore requests.</div>`;
-          } else {
-            resReqEl.innerHTML = pendingRes.map(rr => {
-              const timeStr = new Date(Number(rr.requestedAt) || Date.now()).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-              return `<div class="admin-item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><div><div style="font-size:14.5px;font-weight:900;">User: ${rr.requestedBy} <span class="status-badge status-pending">Restore Req</span></div><div style="font-size:12px;color:#475569;font-weight:700;">Time: ${timeStr}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-success btn-sm" data-accept-restore="${rr.id}">Accept</button><button type="button" class="btn btn-danger btn-sm" data-reject-restore="${rr.id}">Reject</button></div></div></div>`;
-            }).join('');
-            resReqEl.querySelectorAll('[data-accept-restore]').forEach(btn => btn.addEventListener('click', () => acceptRestoreRequest(btn.getAttribute('data-accept-restore'))));
-            resReqEl.querySelectorAll('[data-reject-restore]').forEach(btn => btn.addEventListener('click', () => rejectRestoreRequest(btn.getAttribute('data-reject-restore'))));
-          }
-        }
-
         const snapsEl = document.getElementById('autoBackupSnapshotsList');
         if (snapsEl) {
           const snaps = appState.autoBackups || [];
-          if (snaps.length === 0) {
-            snapsEl.innerHTML = `<div style="font-size:13px;color:#64748b;font-weight:700;">No auto backup snapshots yet.</div>`;
-          } else {
-            snapsEl.innerHTML = snaps.slice(0, 12).map(b => {
-              const dt = new Date(Number(b.createdAt) || Date.now()).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-              return `<div class="admin-item-card" style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:14px;font-weight:900;">${b.label || '24h Auto Backup'}</div><div style="font-size:12px;color:#475569;font-weight:700;">${dt}</div></div><button type="button" class="btn btn-warning btn-sm" data-direct-restore="${b.id}">Restore</button></div>`;
-            }).join('');
-            snapsEl.querySelectorAll('[data-direct-restore]').forEach(btn => btn.addEventListener('click', () => {
-              const found = (appState.autoBackups || []).find(x => x.id === btn.getAttribute('data-direct-restore'));
-              if (found && applySnapshotToAppState(found.snapshot)) showToast('Backup restored successfully');
-            }));
-          }
+          snapsEl.innerHTML = snaps.length ? snaps.slice(0, 12).map(b => `<div class="admin-item-card" style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><div style="font-size:14px;font-weight:900;">${b.label || '24h Auto Backup'}</div><div style="font-size:12px;color:#475569;font-weight:700;">${new Date(Number(b.createdAt) || Date.now()).toLocaleString()}</div></div><button type="button" class="btn btn-warning btn-sm" data-direct-restore="${b.id}">Restore</button></div>`).join('') : `<div style="font-size:13px;color:#64748b;font-weight:700;">No auto backup snapshots yet.</div>`;
+          snapsEl.querySelectorAll('[data-direct-restore]').forEach(btn => btn.addEventListener('click', () => { const found = (appState.autoBackups || []).find(x => x.id === btn.getAttribute('data-direct-restore')); if (found && applySnapshotToAppState(found.snapshot)) showToast('Backup restored'); }));
         }
-      }
-
-      function acceptRestoreRequest(rrId) {
-        const rr = (appState.restoreRequests || []).find(x => x.id === rrId); if (!rr) return;
-        const latestBackup = (appState.autoBackups || [])[0];
-        if (!latestBackup || !latestBackup.snapshot) { showToast('No backup snapshot available'); return; }
-        rr.status = 'accepted'; applySnapshotToAppState(latestBackup.snapshot); renderAdminPanel(); showToast('Restore request accepted & restored');
-      }
-
-      function rejectRestoreRequest(rrId) {
-        const rr = (appState.restoreRequests || []).find(x => x.id === rrId); if (!rr) return;
-        rr.status = 'rejected'; saveState(appState); renderAdminPanel(); showToast('Restore request rejected');
       }
 
       function openEditUserModal(targetUserId) {
         const target = (appState.users || []).find(u => u.userId === targetUserId); if (!target) return;
         const modal = document.getElementById('actionModal');
         document.getElementById('actionModalTitle').textContent = `Edit User (${target.username})`;
-        document.getElementById('actionModalBody').innerHTML = `
-          <div class="field-group"><label>User ID</label><input class="ctrl" type="text" id="editUserIdInput" value="${target.userId}" required /></div>
-          <div class="field-group"><label>Name / Username</label><input class="ctrl" type="text" id="editUsernameInput" value="${target.fullName || target.username}" required /></div>
-          <div class="field-group" style="margin-bottom:12px;"><label>Password</label><div class="password-wrap"><input class="ctrl" type="password" id="editUserPassInput" value="${target.password}" required /><button type="button" class="eye-toggle-btn" data-toggle-pass="editUserPassInput">👁</button></div></div>
-          <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalSaveUserBtn">Save Changes</button></div>
-        `;
+        document.getElementById('actionModalBody').innerHTML = `<div class="field-group"><label>User ID</label><input class="ctrl" type="text" id="editUserIdInput" value="${target.userId}" required /></div><div class="field-group"><label>Name / Username</label><input class="ctrl" type="text" id="editUsernameInput" value="${target.fullName || target.username}" required /></div><div class="field-group" style="margin-bottom:12px;"><label>Password</label><div class="password-wrap"><input class="ctrl" type="password" id="editUserPassInput" value="${target.password}" required /><button type="button" class="eye-toggle-btn" data-toggle-pass="editUserPassInput">👁</button></div></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalSaveUserBtn">Save Changes</button></div>`;
         modal.classList.add('open'); bindPasswordEyeToggles(document.getElementById('actionModalBody'));
         document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('modalSaveUserBtn').onclick = async () => {
           const nextId = sanitizeId(document.getElementById('editUserIdInput').value), nextName = (document.getElementById('editUsernameInput').value || '').trim(), nextPass = (document.getElementById('editUserPassInput').value || '').trim();
-          if (!nextId || !nextName || !nextPass) { showToast('Fill all fields properly'); return; }
+          if (!nextId || !nextName || !nextPass) return;
           if (appState.users.some(u => u !== target && u.userId.toLowerCase() === nextId.toLowerCase())) { showToast('User ID already in use'); return; }
           const oldId = target.userId;
           if (target.role === 'owner' && appState.workspacesByOwnerId[oldId] && nextId !== oldId) { appState.workspacesByOwnerId[nextId] = appState.workspacesByOwnerId[oldId]; delete appState.workspacesByOwnerId[oldId]; }
@@ -1610,22 +1398,14 @@
           if (wasCurrent) setSessionUser(nextId, impersonatorAdminId);
           if (wasImpersonator) setSessionUser(activeUserId, nextId);
           saveState(appState); await syncActiveUserNode(target); modal.classList.remove('open'); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel();
-          showToast('User ID & password updated');
         };
       }
 
       function renderCompanyManager() {
         const ws = getActiveWorkspace(); const listEl = document.getElementById('companyManageList'); if (!listEl) return;
-        listEl.innerHTML = ws.brands.map((comp, idx) => {
-          const isOthers = comp.toLowerCase() === 'others';
-          return `<div class="company-row"><span class="company-name-label">${comp}</span><div style="display:flex;gap:5px;flex-shrink:0;"><button type="button" class="btn btn-outline btn-sm" data-edit-comp="${idx}">Edit</button>${isOthers ? '' : `<button type="button" class="btn btn-danger btn-sm" data-del-comp="${idx}">Remove</button>`}</div></div>`;
-        }).join('');
+        listEl.innerHTML = ws.brands.map((comp, idx) => `<div class="company-row"><span class="company-name-label">${comp}</span><div style="display:flex;gap:5px;"><button type="button" class="btn btn-outline btn-sm" data-edit-comp="${idx}">Edit</button>${comp.toLowerCase() === 'others' ? '' : `<button type="button" class="btn btn-danger btn-sm" data-del-comp="${idx}">Remove</button>`}</div></div>`).join('');
         listEl.querySelectorAll('[data-edit-comp]').forEach(btn => btn.addEventListener('click', () => { const idx = parseInt(btn.getAttribute('data-edit-comp'), 10); if (ws.brands[idx]) openEditCompanyModal(idx, ws.brands[idx]); }));
-        listEl.querySelectorAll('[data-del-comp]').forEach(btn => btn.addEventListener('click', () => {
-          const idx = parseInt(btn.getAttribute('data-del-comp'), 10); const target = ws.brands[idx];
-          if (!target || target.toLowerCase() === 'others') return;
-          ws.brands.splice(idx, 1); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); renderCompanyManager(); showToast(`Removed "${target}"`);
-        }));
+        listEl.querySelectorAll('[data-del-comp]').forEach(btn => btn.addEventListener('click', () => { const idx = parseInt(btn.getAttribute('data-del-comp'), 10); ws.brands.splice(idx, 1); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); renderCompanyManager(); }));
       }
 
       function openEditCompanyModal(idx, oldName) {
@@ -1634,9 +1414,9 @@
         document.getElementById('actionModalBody').innerHTML = `<div class="field-group" style="margin-bottom:12px;"><label>Company Name</label><input class="ctrl" type="text" id="editCompanyInput" value="${oldName}" /></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalSaveCompBtn">Save</button></div>`;
         modal.classList.add('open'); document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('modalSaveCompBtn').onclick = () => {
-          const nextName = (document.getElementById('editCompanyInput').value || '').trim(); if (!nextName) { showToast('Enter a company name'); return; }
+          const nextName = (document.getElementById('editCompanyInput').value || '').trim(); if (!nextName) return;
           Object.keys(ws.stock).forEach(k => { const bObj = ws.stock[k]; if (bObj && Object.prototype.hasOwnProperty.call(bObj, oldName)) { const prevQty = Number(bObj[oldName]) || 0; delete bObj[oldName]; bObj[nextName] = (Number(bObj[nextName]) || 0) + prevQty; } });
-          ws.brands[idx] = nextName; ws.brands = sanitizeCompanies(ws.brands); saveState(appState); modal.classList.remove('open'); renderCompanyManager(); refreshAllViews(); showToast(`Updated to "${nextName}"`);
+          ws.brands[idx] = nextName; ws.brands = sanitizeCompanies(ws.brands); saveState(appState); modal.classList.remove('open'); renderCompanyManager(); refreshAllViews();
         };
       }
 
@@ -1644,11 +1424,10 @@
         renderOwnerSubUsersUI(); renderCompanyManager();
         const ws = getActiveWorkspace(); const p = ws.profile || {};
         document.getElementById('profShopName').value = p.shopName || ''; document.getElementById('profAddress').value = p.address || ''; document.getElementById('profOwnerName').value = p.ownerName || ''; document.getElementById('profWhatsappId').value = p.whatsappId || '';
-        const perms = ws.subUserPermissions || { stock: true, sale: true, low: true, settings: true };
-        document.getElementById('permStock').checked = !!perms.stock; document.getElementById('permSale').checked = !!perms.sale; document.getElementById('permLow').checked = !!perms.low; document.getElementById('permSettings').checked = !!perms.settings;
+        const perms = ws.subUserPermissions || { stock: true, wholesale: true, retail: true, settings: true };
+        document.getElementById('permStock').checked = !!perms.stock; document.getElementById('permWholesale').checked = !!perms.wholesale; document.getElementById('permRetail').checked = !!perms.retail; document.getElementById('permSettings').checked = !!perms.settings;
         const syncCfg = appState.cloudSync || loadCloudConfig();
         document.getElementById('cloudDbUrlInput').value = syncCfg.dbUrl || DEFAULT_FIREBASE_URL; document.getElementById('cloudRoomCodeInput').value = syncCfg.roomCode || DEFAULT_ROOM_CODE;
-
         document.getElementById('rateSettingsFields').innerHTML = CATEGORIES.map(c => {
           const pr = normalizeCategoryRates(c.id, ws.pricing[c.id]);
           return `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#ffffff;"><div style="font-size:14.5px;font-weight:900;color:${c.color};margin-bottom:4px;">${c.label} (${c.short})</div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_base_buy">Base Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_base_buy" min="0" value="${pr.baseBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_base_sell">Base Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_base_sell" min="0" value="${pr.baseSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_moon_buy">Moon Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_buy" min="0" value="${pr.moonBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_moon_sell">Moon Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_sell" min="0" value="${pr.moonSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row" style="margin-bottom:0;"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_prog_buy">VLX Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_buy" min="0" value="${pr.progBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_prog_sell">VLX Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_sell" min="0" value="${pr.progSell}" style="height:36px;font-size:14px;" /></div></div></div>`;
@@ -1691,17 +1470,12 @@
       function rebuildCatalog() { CATALOG = buildCatalog(); }
       function getVisionTitleByGroupId(groupId) { const g = CATALOG.groups.find(x => x.id === groupId); if (g) return g.title; if (!groupId) return '-'; if (groupId.startsWith('comp_')) return `-sph-${groupId.replace('comp_', '')}cyl`; return groupId; }
       function stockKey(catId, groupId, power) { return `${catId}|${groupId}|${power}`; }
-      function getVariantPrices(catId, groupId) {
-        const ws = getActiveWorkspace(); const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]);
-        if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell };
-        if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell };
-        return { buy: pr.baseBuy, sell: pr.baseSell };
-      }
+      function getVariantPrices(catId, groupId) { const ws = getActiveWorkspace(); const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]); if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell }; if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell }; return { buy: pr.baseBuy, sell: pr.baseSell }; }
       function getCellTotal(catId, groupId, power) { const entry = getActiveWorkspace().stock[stockKey(catId, groupId, power)]; return entry ? Object.values(entry).reduce((s, n) => s + (Number(n) || 0), 0) : 0; }
       function getCompanyCellStock(catId, groupId, power, companyName) { const entry = getActiveWorkspace().stock[stockKey(catId, groupId, power)]; if (!entry) return 0; const found = findCompanyKeyCaseInsensitive(entry, companyName); return found ? (Number(entry[found]) || 0) : 0; }
       function getGroupCategoryTotal(catId, groupId) { const grp = CATALOG.groups.find(g => g.id === groupId); if (!grp) return 0; let sum = 0; for (let i = 0; i < grp.powers.length; i++) sum += getCellTotal(catId, groupId, grp.powers[i].power); return sum; }
       function getCategorySummary(catId) {
-        const ws = getActiveWorkspace(); let pairs = 0; let value = 0;
+        const ws = getActiveWorkspace(); let pairs = 0, value = 0;
         Object.keys(ws.stock).forEach(k => { if (k.startsWith(catId + '|')) { const unitBuyRate = getVariantPrices(catId, k.split('|')[1] || 'minus_sph').buy; Object.values(ws.stock[k]).forEach(v => { const qty = Number(v) || 0; pairs += qty; value += qty * unitBuyRate; }); } });
         return { pairs: Math.round(pairs * 100) / 100, value: Math.round(value * 100) / 100 };
       }
@@ -1747,24 +1521,23 @@
         if (remaining > 1e-9) return null; if (Object.keys(brandsObj).length === 0) delete ws.stock[k]; saveState(appState); return deductedFrom;
       }
       function restoreStockFromSaleObject(saleObj) { const ws = getActiveWorkspace(); const k = stockKey(saleObj.catId, saleObj.groupId, saleObj.power); if (!ws.stock[k]) ws.stock[k] = {}; if (Array.isArray(saleObj.deductedFrom) && saleObj.deductedFrom.length > 0) saleObj.deductedFrom.forEach(item => { ws.stock[k][item.brand || getDefaultCompanyName()] = Math.round(((Number(ws.stock[k][item.brand || getDefaultCompanyName()]) || 0) + (Number(item.qty) || 0)) * 1000) / 1000; }); else ws.stock[k][getDefaultCompanyName()] = Math.round(((Number(ws.stock[k][getDefaultCompanyName()]) || 0) + (Number(saleObj.qty) || 0)) * 1000) / 1000; }
-      function reverseSaleEntry(saleId) { const ws = getActiveWorkspace(); const idx = (ws.sales || []).findIndex(s => s.id === saleId); if (idx === -1) return false; const saleObj = ws.sales[idx]; restoreStockFromSaleObject(saleObj); ws.sales.splice(idx, 1); saveState(appState); refreshAllViews(); showToast(`Sale cancelled: ${getCategory(saleObj.catId).label} ${saleObj.power} (${saleObj.qty} pr)`); return true; }
-      function toggleSaleForEntry(saleId) { const ws = getActiveWorkspace(); const saleObj = (ws.sales || []).find(s => s.id === saleId); if (!saleObj) return; saleObj.saleFor = normalizeSaleFor(saleObj.saleFor) === 'others' ? 'own' : 'others'; saveState(appState); renderSalesHistoryTable(); renderProfitHeader(); showToast(`Sale For set to ${saleObj.saleFor}`); }
+      function reverseSaleEntry(saleId) { const ws = getActiveWorkspace(); const idx = (ws.sales || []).findIndex(s => s.id === saleId); if (idx === -1) return false; const saleObj = ws.sales[idx]; restoreStockFromSaleObject(saleObj); ws.sales.splice(idx, 1); saveState(appState); refreshAllViews(); showToast(`Wholesale cancelled`); return true; }
+      function toggleSaleForEntry(saleId) { const ws = getActiveWorkspace(); const saleObj = (ws.sales || []).find(s => s.id === saleId); if (!saleObj) return; saleObj.saleFor = normalizeSaleFor(saleObj.saleFor) === 'others' ? 'own' : 'others'; saveState(appState); renderSalesHistoryTable(); renderProfitHeader(); }
 
       function openEditSaleHistoryModal(saleId) {
         const ws = getActiveWorkspace(); const saleObj = (ws.sales || []).find(s => s.id === saleId); if (!saleObj) return;
         const dt = new Date(Number(saleObj.timestamp) || Date.now()); const dateVal = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; const timeVal = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         const curQty = Number(saleObj.qty) || 1; const rates = getVariantPrices(saleObj.catId, saleObj.groupId); const curAmount = Number(saleObj.amount) > 0 ? Number(saleObj.amount) : Math.round(curQty * rates.sell * 100) / 100; const curSaleFor = normalizeSaleFor(saleObj.saleFor);
-        const modal = document.getElementById('actionModal'); document.getElementById('actionModalTitle').textContent = 'Edit Sale History';
+        const modal = document.getElementById('actionModal'); document.getElementById('actionModalTitle').textContent = 'Edit Wholesale History';
         document.getElementById('actionModalBody').innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Date</label><input class="ctrl" type="date" id="editSaleDate" value="${dateVal}" required /></div><div class="field-group"><label>Time</label><input class="ctrl" type="time" id="editSaleTime" value="${timeVal}" required /></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Sale For</label><select class="ctrl" id="editSaleFor"><option value="others" ${curSaleFor === 'others' ? 'selected' : ''}>others</option><option value="own" ${curSaleFor === 'own' ? 'selected' : ''}>own</option></select></div><div class="field-group"><label>Lens</label><select class="ctrl" id="editSaleCat">${CATEGORIES.map(c => `<option value="${c.id}" ${c.id === saleObj.catId ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Vision</label><select class="ctrl" id="editSaleVision">${CATALOG.groups.map(g => `<option value="${g.id}" ${g.id === saleObj.groupId ? 'selected' : ''}>${g.title}</option>`).join('')}</select></div><div class="field-group"><label>Power</label><input class="ctrl" type="text" id="editSalePower" value="${saleObj.power}" required /></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Pairs</label><input class="ctrl" type="number" step="any" min="0.5" max="9999" id="editSaleQty" value="${curQty}" required /></div><div class="field-group"><label>Sale Amount (৳)</label><input class="ctrl" type="number" step="any" min="0" id="editSaleAmount" value="${curAmount}" required /></div></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-success" id="saveEditedSaleBtn">Save Changes</button></div>`;
         modal.classList.add('open'); document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('saveEditedSaleBtn').onclick = () => {
           const nextDate = document.getElementById('editSaleDate').value, nextTime = document.getElementById('editSaleTime').value || '00:00', nextSaleFor = normalizeSaleFor(document.getElementById('editSaleFor').value), nextCatId = document.getElementById('editSaleCat').value, nextGroupId = document.getElementById('editSaleVision').value, nextPower = (document.getElementById('editSalePower').value || '').trim(), nextQty = Math.max(0.5, parseFloat(document.getElementById('editSaleQty').value) || curQty), nextAmount = Math.max(0, parseFloat(document.getElementById('editSaleAmount').value) || 0);
-          if (!nextDate || !nextPower) { showToast('Enter valid date and power'); return; }
+          if (!nextDate || !nextPower) return;
           const newTs = new Date(`${nextDate}T${nextTime}:00`).getTime();
           if (nextCatId !== saleObj.catId || nextGroupId !== saleObj.groupId || nextPower !== saleObj.power || Math.abs(nextQty - curQty) > 1e-9) { restoreStockFromSaleObject(saleObj); saleObj.deductedFrom = deductStockPairs(nextCatId, nextGroupId, nextPower, getDefaultCompanyName(), nextQty) || []; }
           saleObj.timestamp = isNaN(newTs) ? saleObj.timestamp : newTs; saleObj.saleFor = nextSaleFor; saleObj.catId = nextCatId; saleObj.groupId = nextGroupId; saleObj.power = nextPower; saleObj.qty = nextQty; saleObj.amount = Math.round(nextAmount * 100) / 100;
-          const newRates = getVariantPrices(nextCatId, nextGroupId); saleObj.unitProfit = Math.round(((nextQty > 0 ? saleObj.amount / nextQty : newRates.sell) - newRates.buy) * 100) / 100;
-          saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast('Sale record updated');
+          saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast('Wholesale record updated');
         };
       }
 
@@ -1772,7 +1545,7 @@
         const ws = getActiveWorkspace(); const container = document.getElementById('salesHistoryContainer'); const countEl = document.getElementById('recentSalesCount'); if (!container) return;
         const sales = (ws.sales || []).slice().sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
         if (countEl) countEl.textContent = `${sales.length} ${sales.length === 1 ? 'entry' : 'entries'}`;
-        if (sales.length === 0) { container.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:8px 4px;">No sales history yet.</div>`; return; }
+        if (!sales.length) { container.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:8px 4px;">No wholesale history yet.</div>`; return; }
         let totalPairs = 0, totalAmount = 0;
         const rowsHtml = sales.map(s => {
           const cat = getCategory(s.catId); const qty = Number(s.qty) || 0; const rates = getVariantPrices(s.catId, s.groupId); const amount = Number(s.amount) > 0 ? Number(s.amount) : Math.round(qty * rates.sell * 100) / 100; const saleFor = normalizeSaleFor(s.saleFor);
@@ -1783,6 +1556,169 @@
         container.querySelectorAll('[data-toggle-sale-for]').forEach(btn => btn.addEventListener('click', () => toggleSaleForEntry(btn.getAttribute('data-toggle-sale-for'))));
         container.querySelectorAll('[data-edit-sale-id]').forEach(btn => btn.addEventListener('click', () => openEditSaleHistoryModal(btn.getAttribute('data-edit-sale-id'))));
         container.querySelectorAll('[data-cancel-sale-id]').forEach(btn => btn.addEventListener('click', () => reverseSaleEntry(btn.getAttribute('data-cancel-sale-id'))));
+      }
+
+      // RETAIL CUSTOMER CRM & WHATSAPP
+      const selectedCustomerIds = new Set();
+
+      function setupQtyPicker(inputId, pickerId) {
+        const inp = document.getElementById(inputId), picker = document.getElementById(pickerId);
+        if (!inp || !picker) return;
+        picker.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n => `<button type="button" class="qty-num-btn ${n === 1 ? 'active' : ''}" data-q="${n}">${n}</button>`).join('');
+        inp.addEventListener('click', () => picker.classList.toggle('hidden'));
+        picker.querySelectorAll('.qty-num-btn').forEach(btn => btn.addEventListener('click', () => {
+          const q = clampQty1To10(btn.getAttribute('data-q'));
+          inp.value = String(q);
+          picker.querySelectorAll('.qty-num-btn').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-q')) === q));
+          picker.classList.add('hidden');
+        }));
+      }
+
+      function recordRetailSaleToOwnerCustomer() {
+        const ws = getActiveWorkspace();
+        const curUser = getCurrentUser();
+        const frameName = (document.getElementById('retailFrameName').value || '').trim();
+        const frameQty = clampQty1To10(document.getElementById('retailFrameQty').value);
+        const lensName = (document.getElementById('retailLensName').value || '').trim();
+        const lensQty = clampQty1To10(document.getElementById('retailLensQty').value);
+        const price = Math.max(0, parseFloat(document.getElementById('retailPriceInput').value) || 0);
+        const custName = (document.getElementById('retailCustomerName').value || '').trim() || 'Walk-in Customer';
+        const custPhone = (document.getElementById('retailCustomerPhone').value || '').trim();
+        const phoneKey = normalizePhoneKey(custPhone);
+
+        const purchaseItem = {
+          id: 'RP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          timestamp: Date.now(),
+          frameName: frameName || '-',
+          frameQty,
+          lensName: lensName || '-',
+          lensQty,
+          price,
+          byUser: curUser ? curUser.userId : 'owner'
+        };
+
+        let existing = (ws.customers || []).find(c => (phoneKey && normalizePhoneKey(c.phone) === phoneKey) || (!phoneKey && custName !== 'Walk-in Customer' && String(c.name || '').toLowerCase() === custName.toLowerCase()));
+        if (!existing) {
+          existing = {
+            id: 'CUST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            name: custName,
+            phone: custPhone,
+            createdAt: Date.now(),
+            purchases: []
+          };
+          ws.customers.unshift(existing);
+        } else {
+          if (custName && custName !== 'Walk-in Customer') existing.name = custName;
+          if (custPhone) existing.phone = custPhone;
+        }
+        existing.purchases.unshift(purchaseItem);
+
+        saveState(appState);
+        document.getElementById('retailSaleForm').reset();
+        document.getElementById('retailFrameQty').value = '1';
+        document.getElementById('retailLensQty').value = '1';
+        document.querySelectorAll('#retailFrameQtyPicker .qty-num-btn, #retailLensQtyPicker .qty-num-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-q') === '1'));
+        renderRetailCustomers();
+        showToast(`Retail sale saved for ${existing.name}`);
+      }
+
+      function openCustomerHistoryModal(customerId) {
+        const ws = getActiveWorkspace();
+        const cust = (ws.customers || []).find(c => c.id === customerId);
+        if (!cust) return;
+        const totalSpent = (cust.purchases || []).reduce((s, p) => s + (Number(p.price) || 0), 0);
+        const rows = (cust.purchases || []).map(p => {
+          const dt = new Date(Number(p.timestamp) || Date.now()).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          return `<div class="admin-item-card"><div style="font-size:12px;color:#64748b;font-weight:800;">${dt}</div><div style="font-size:14.5px;font-weight:900;margin-top:2px;">Frame: ${p.frameName} (${p.frameQty}) &bull; Lens: ${p.lensName} (${p.lensQty})</div><div style="font-size:13.5px;font-weight:900;color:#047857;margin-top:2px;">Price: ৳${(Number(p.price) || 0).toLocaleString()}</div></div>`;
+        }).join('');
+        const modal = document.getElementById('actionModal');
+        document.getElementById('actionModalTitle').textContent = `${cust.name} (${cust.phone || 'No Phone'})`;
+        document.getElementById('actionModalBody').innerHTML = `
+          <div class="stock-breakdown-box">Total Purchases: <strong>${(cust.purchases || []).length}</strong> &bull; Total Spent: <strong>৳${totalSpent.toLocaleString()}</strong></div>
+          <div style="max-height:320px;overflow-y:auto;">${rows || '<div style="color:#64748b;">No purchase history.</div>'}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-whatsapp btn-sm" id="modalSendSingleWaBtn">WhatsApp</button>
+            <button type="button" class="btn btn-outline btn-sm" id="modalCloseCustBtn">Close</button>
+          </div>
+        `;
+        modal.classList.add('open');
+        document.getElementById('modalCloseCustBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('modalSendSingleWaBtn').onclick = () => openWhatsappComposerModal([cust]);
+      }
+
+      function openWhatsappComposerModal(targetCustomers) {
+        const list = (targetCustomers || []).filter(c => normalizePhoneKey(c.phone).length >= 6);
+        if (!list.length) { showToast('Select customer(s) with valid mobile number'); return; }
+        const ws = getActiveWorkspace();
+        const shopTitle = (ws.profile && ws.profile.shopName) || 'Optical Lens';
+        const defaultMsg = `${shopTitle} থেকে জানানো যাচ্ছে—আপনার চশমা/লেন্সের আপডেট বা সার্ভিসের জন্য যোগাযোগ করুন।`;
+        const modal = document.getElementById('actionModal');
+        document.getElementById('actionModalTitle').textContent = `Send WhatsApp (${list.length} Customer)`;
+        document.getElementById('actionModalBody').innerHTML = `
+          <div style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:6px;">Recipients: ${list.map(c => `${c.name} (${c.phone})`).join(', ')}</div>
+          <div class="field-group"><label>Message</label><textarea class="ctrl" id="waComposeText" style="height:105px;padding:8px;font-size:14px;">${defaultMsg}</textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-outline" id="modalCancelWaBtn">Cancel</button>
+            <button type="button" class="btn btn-whatsapp" id="modalConfirmWaBtn">Send WhatsApp</button>
+          </div>
+        `;
+        modal.classList.add('open');
+        document.getElementById('modalCancelWaBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('modalConfirmWaBtn').onclick = () => {
+          const msg = encodeURIComponent((document.getElementById('waComposeText').value || '').trim());
+          list.forEach((c, idx) => {
+            const digits = normalizePhoneKey(c.phone);
+            const url = `https://wa.me/${digits}?text=${msg}`;
+            setTimeout(() => { window.open(url, '_blank', 'noopener,noreferrer'); }, idx * 350);
+          });
+          modal.classList.remove('open');
+          showToast(`Opening WhatsApp for ${list.length} customer(s)`);
+        };
+      }
+
+      function renderRetailCustomers() {
+        const ws = getActiveWorkspace();
+        const listEl = document.getElementById('retailCustomersList');
+        const countEl = document.getElementById('retailCustomerCount');
+        if (!listEl) return;
+        const q = ((document.getElementById('retailCustomerSearch') && document.getElementById('retailCustomerSearch').value) || '').trim().toLowerCase();
+        const customers = (ws.customers || []).filter(c => !q || String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').toLowerCase().includes(q));
+        if (countEl) countEl.textContent = String((ws.customers || []).length);
+        if (!customers.length) { listEl.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:6px;">No customers yet.</div>`; return; }
+
+        listEl.innerHTML = customers.map(c => {
+          const lastP = (c.purchases && c.purchases[0]) || null;
+          const totalSpent = (c.purchases || []).reduce((s, p) => s + (Number(p.price) || 0), 0);
+          const checked = selectedCustomerIds.has(c.id) ? 'checked' : '';
+          return `
+            <div class="customer-card">
+              <div style="display:flex;align-items:flex-start;gap:8px;flex:1;min-width:0;">
+                <input type="checkbox" class="cust-select-chk" data-cust-id="${c.id}" ${checked} style="width:18px;height:18px;margin-top:3px;accent-color:#16a34a;" />
+                <button type="button" class="customer-trigger" data-open-cust="${c.id}">
+                  <div class="customer-name-txt">${c.name}</div>
+                  <div style="font-size:13px;font-weight:800;color:#1d4ed8;">${c.phone || 'No mobile'}</div>
+                  <div style="font-size:12px;font-weight:700;color:#475569;margin-top:2px;">
+                    ${lastP ? `Last: Frame ${lastP.frameName} (${lastP.frameQty}), Lens ${lastP.lensName} (${lastP.lensQty}) • ৳${(Number(lastP.price)||0).toLocaleString()}` : 'No purchase'}
+                  </div>
+                </button>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div style="font-size:13.5px;font-weight:900;color:#047857;">৳${totalSpent.toLocaleString()}</div>
+                <button type="button" class="btn btn-whatsapp btn-xs" style="margin-top:4px;" data-wa-cust="${c.id}">WA</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.cust-select-chk').forEach(chk => chk.addEventListener('change', () => {
+          const id = chk.getAttribute('data-cust-id');
+          if (chk.checked) selectedCustomerIds.add(id); else selectedCustomerIds.delete(id);
+        }));
+        listEl.querySelectorAll('[data-open-cust]').forEach(btn => btn.addEventListener('click', () => openCustomerHistoryModal(btn.getAttribute('data-open-cust'))));
+        listEl.querySelectorAll('[data-wa-cust]').forEach(btn => btn.addEventListener('click', () => {
+          const cust = (ws.customers || []).find(x => x.id === btn.getAttribute('data-wa-cust'));
+          if (cust) openWhatsappComposerModal([cust]);
+        }));
       }
 
       function renderMarquee() {
@@ -1811,16 +1747,15 @@
 
       function updateBackupStatusUI() {
         const dueLabel = document.getElementById('backupDueLabel'), summaryEl = document.getElementById('settingsBackupSummary');
-        const lastAt = Number(appState.lastAutoBackupAt) || 0, count = (appState.autoBackups || []).length;
-        if (!lastAt) { if (dueLabel) dueLabel.textContent = '24h Auto Ready'; if (summaryEl) summaryEl.textContent = `Auto Backup Snapshots: ${count}`; return; }
-        const hoursLeft = Math.max(0, Math.ceil((lastAt + AUTO_BACKUP_INTERVAL_MS - Date.now()) / (60 * 60 * 1000)));
-        if (dueLabel) dueLabel.textContent = `Next Auto: ~${hoursLeft}h`;
-        if (summaryEl) summaryEl.textContent = `Last 24h Auto Backup: ${new Date(lastAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} (Total: ${count})`;
+        const ws = getActiveWorkspace();
+        const custCount = (ws.customers || []).length;
+        if (dueLabel) dueLabel.textContent = `${custCount} Customers`;
+        if (summaryEl) summaryEl.textContent = `Isolated Backup • Customers: ${custCount} • Stock Pairs: ${countStockEntriesInWorkspace(ws)}`;
       }
 
       function exportBackupFile() {
         const ownerId = getActiveOwnerId() || 'workspace';
-        const payload = { app: 'optical_lens_owner_workspaces_v3', exportedAt: new Date().toISOString(), data: createDataSnapshotPayload() };
+        const payload = { app: 'optical_lens_owner_workspaces_v4', exportedAt: new Date().toISOString(), data: createDataSnapshotPayload() };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `lens_backup_${ownerId}_${new Date().toISOString().slice(0, 10)}.json`; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000); showToast('Backup file downloaded');
@@ -1832,7 +1767,7 @@
         reader.onload = (ev) => {
           try {
             const parsed = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
-            if (applySnapshotToAppState(parsed)) { populateSettingsForms(); showToast('Backup restored into active workspace'); } else showToast('No matching stock data found for your account');
+            if (applySnapshotToAppState(parsed)) { populateSettingsForms(); showToast('Restored into your own workspace only'); } else showToast('Invalid backup file');
           } catch (err) { showToast('Invalid JSON backup file'); }
         };
         reader.readAsText(file);
@@ -1867,7 +1802,7 @@
         let tbodyHtml = '<tbody>';
         CATALOG.groups.forEach(grp => {
           const matchingPowers = q ? grp.powers.filter(p => p.power.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)) : grp.powers;
-          if (matchingPowers.length === 0) return;
+          if (!matchingPowers.length) return;
           tbodyHtml += `<tr class="group-header-row" data-group-anchor="${grp.id}"><td>${grp.title}</td>`; CATEGORIES.forEach(c => { const grpSum = getGroupCategoryTotal(c.id, grp.id); tbodyHtml += `<td class="mcell-${c.id}">${grpSum > 0 ? grpSum : '-'}</td>`; }); tbodyHtml += `</tr>`;
           matchingPowers.forEach(pObj => {
             tbodyHtml += `<tr class="power-row ${pObj.dividerAfter ? 'divider-after' : ''}"><td>${formatPowerCellLabel(pObj.power)}</td>`;
@@ -1880,20 +1815,15 @@
       }
 
       function openRemoveRowModal(groupId) {
-        if (!canAccessTab('stock') && !canAccessTab('sale')) { showToast('Access disabled'); return; }
         const ws = getActiveWorkspace(); const grp = CATALOG.groups.find(g => g.id === groupId); if (!grp || !grp.powers.length) return;
         const modal = document.getElementById('actionModal'); document.getElementById('actionModalTitle').textContent = `Remove Rows (${grp.title})`;
-        document.getElementById('actionModalBody').innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><button type="button" class="btn btn-outline btn-xs" id="selectAllRemRowsBtn">Select All</button><button type="button" class="btn btn-outline btn-xs" id="clearAllRemRowsBtn">Clear All</button></div><div style="max-height:280px;overflow-y:auto;margin-bottom:12px;">${grp.powers.map(pObj => { let totalPairs = 0; CATEGORIES.forEach(c => { totalPairs += getCellTotal(c.id, groupId, pObj.power); }); return `<div class="removable-row-item"><label><input type="checkbox" class="rem-row-chk" value="${pObj.power}" style="width:17px;height:17px;accent-color:#dc2626;" /><span>${pObj.power}</span></label><span style="font-size:12px;font-weight:800;color:#475569;">${totalPairs > 0 ? `${totalPairs} pr` : '0 pr'}</span></div>`; }).join('')}</div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-danger" id="modalConfirmRemoveRowsBtn">Remove Selected</button></div>`;
-        modal.classList.add('open');
-        document.getElementById('selectAllRemRowsBtn').onclick = () => modal.querySelectorAll('.rem-row-chk').forEach(ch => { ch.checked = true; });
-        document.getElementById('clearAllRemRowsBtn').onclick = () => modal.querySelectorAll('.rem-row-chk').forEach(ch => { ch.checked = false; });
-        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('actionModalBody').innerHTML = `<div style="max-height:280px;overflow-y:auto;margin-bottom:12px;">${grp.powers.map(pObj => `<div class="removable-row-item"><label><input type="checkbox" class="rem-row-chk" value="${pObj.power}" style="width:17px;height:17px;accent-color:#dc2626;" /><span>${pObj.power}</span></label></div>`).join('')}</div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-danger" id="modalConfirmRemoveRowsBtn">Remove Selected</button></div>`;
+        modal.classList.add('open'); document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('modalConfirmRemoveRowsBtn').onclick = () => {
-          const selectedPowers = Array.from(modal.querySelectorAll('.rem-row-chk:checked')).map(ch => ch.value); if (!selectedPowers.length) { showToast('Select at least one row'); return; }
+          const selectedPowers = Array.from(modal.querySelectorAll('.rem-row-chk:checked')).map(ch => ch.value); if (!selectedPowers.length) return;
           if (!ws.removedPowersByGroup) ws.removedPowersByGroup = {}; ws.removedPowersByGroup[groupId] = Array.from(new Set([...(ws.removedPowersByGroup[groupId] || []), ...selectedPowers]));
-          if (ws.customPowersByGroup && Array.isArray(ws.customPowersByGroup[groupId])) ws.customPowersByGroup[groupId] = ws.customPowersByGroup[groupId].filter(ex => !selectedPowers.includes(ex.power));
           selectedPowers.forEach(pwr => CATEGORIES.forEach(c => { const k = stockKey(c.id, groupId, pwr); if (ws.stock[k]) delete ws.stock[k]; }));
-          saveState(appState); rebuildCatalog(); modal.classList.remove('open'); refreshAllViews(); showToast(`Removed ${selectedPowers.length} rows`);
+          saveState(appState); rebuildCatalog(); modal.classList.remove('open'); refreshAllViews();
         };
       }
 
@@ -1905,44 +1835,42 @@
       }
 
       function openExpandPowerModal(groupId) {
-        if (!canAccessTab('stock')) { showToast('Stock access disabled'); return; }
         const ws = getActiveWorkspace(); const grp = CATALOG.groups.find(g => g.id === groupId); if (!grp) return;
         const modal = document.getElementById('actionModal'); const defComp = getDefaultCompanyName(); document.getElementById('actionModalTitle').textContent = `Add Power to ${grp.title}`;
         document.getElementById('actionModalBody').innerHTML = `<div class="field-group"><label>New Power Label</label><input class="ctrl" type="text" id="newPowerLabelInput" value="${suggestNextPowerForGroup(grp)}" required /></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;"><div class="field-group"><label>Category</label><select class="ctrl" id="newPowerCatSelect">${CATEGORIES.map(c => `<option value="${c.id}">${c.label} (${c.short})</option>`).join('')}</select></div><div class="field-group"><label>Company</label><select class="ctrl" id="newPowerBrandSelect">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div></div><div class="field-group" style="margin-bottom:12px;"><label>Pairs</label><input class="ctrl" type="number" step="any" id="newPowerQtyInput" min="0" max="500" value="1" /><div class="quick-qty-chips" id="newPowerQtyChips"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalSavePowerBtn">+ Add Power</button></div>`;
         modal.classList.add('open'); bindQuickQtyChips('newPowerQtyInput', 'newPowerQtyChips', 1); document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('modalSavePowerBtn').onclick = () => {
           const pwrStr = (document.getElementById('newPowerLabelInput').value || '').trim(); if (!pwrStr) return;
-          if (ws.removedPowersByGroup && Array.isArray(ws.removedPowersByGroup[groupId])) ws.removedPowersByGroup[groupId] = ws.removedPowersByGroup[groupId].filter(x => x !== pwrStr);
           if (!ws.customPowersByGroup[groupId]) ws.customPowersByGroup[groupId] = [];
           if (!ws.customPowersByGroup[groupId].some(x => x.power === pwrStr)) ws.customPowersByGroup[groupId].push({ power: pwrStr, dividerAfter: true });
           const qty = Math.max(0, parseFloat(document.getElementById('newPowerQtyInput').value) || 0);
           if (qty > 0) addStockPairs(document.getElementById('newPowerCatSelect').value, groupId, pwrStr, document.getElementById('newPowerBrandSelect').value, qty);
-          saveState(appState); rebuildCatalog(); modal.classList.remove('open'); refreshAllViews(); showToast(`Added ${pwrStr}`);
+          saveState(appState); rebuildCatalog(); modal.classList.remove('open'); refreshAllViews();
         };
       }
 
       function openQuickActionModal(mode, catId, groupId, power) {
         if (mode === 'entry' && !canAccessTab('stock')) { showToast('Stock access disabled'); return; }
-        if (mode === 'sale' && !canAccessTab('sale')) { showToast('Sale access disabled'); return; }
+        if (mode === 'sale' && !canAccessTab('wholesale')) { showToast('Wholesale access disabled'); return; }
         const ws = getActiveWorkspace(); const curUser = getCurrentUser(); const actorId = curUser ? curUser.userId : 'user';
         const modal = document.getElementById('actionModal'); const cat = getCategory(catId); const currentStock = getCellTotal(catId, groupId, power); const defComp = getDefaultCompanyName();
         if (mode === 'entry') {
           let stockOp = 'add'; document.getElementById('actionModalTitle').textContent = `Stock • ${cat.short} ${power}`;
           const entryObj = ws.stock[stockKey(catId, groupId, power)] || {}; const activeEntries = Object.entries(entryObj).filter(([, n]) => (Number(n) || 0) > 0);
-          document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong> (${activeEntries.map(([b, n]) => `${b}: ${n}`).join(', ') || 'Empty'})</div><div class="comp-edit-card"><div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${b}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${b}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${compQty}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div><div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div></div><div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ Quick Add</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- Quick Subtract</button></div><div class="field-group"><label>Company</label><select class="ctrl" id="modalBrandSelect">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div><div class="field-group" style="margin-bottom:10px;"><label id="modalStockQtyLabel">Pairs to Add</label><input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" /><div class="quick-qty-chips" id="modalAddQtyChips"></div><div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div></div><div style="display:flex;justify-content:flex-end;gap:6px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button></div>`;
+          document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong></div><div class="comp-edit-card"><div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${b}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${b}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${compQty}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div><div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div></div><div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ Quick Add</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- Quick Subtract</button></div><div class="field-group"><label>Company</label><select class="ctrl" id="modalBrandSelect">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div><div class="field-group" style="margin-bottom:10px;"><label id="modalStockQtyLabel">Pairs to Add</label><input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" /><div class="quick-qty-chips" id="modalAddQtyChips"></div><div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div></div><div style="display:flex;justify-content:flex-end;gap:6px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button></div>`;
           modal.classList.add('open'); bindQuickQtyChips('modalQtyInput', 'modalAddQtyChips', 1);
           const rowsContainer = document.getElementById('existingStockRowsContainer'); rowsContainer.querySelectorAll('[data-remove-row]').forEach(delBtn => delBtn.addEventListener('click', () => delBtn.closest('.comp-edit-row').remove()));
           document.getElementById('addBlankEditRowBtn').addEventListener('click', () => { const div = document.createElement('div'); div.className = 'comp-edit-row'; div.innerHTML = `<select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="1" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button>`; div.querySelector('[data-remove-row]').addEventListener('click', () => div.remove()); rowsContainer.appendChild(div); });
-          document.getElementById('saveEditedCompaniesBtn').addEventListener('click', () => { const collected = []; rowsContainer.querySelectorAll('.comp-edit-row').forEach(r => { const compVal = (r.querySelector('[data-row-comp]').value || '').trim(); const qtyVal = Math.max(0, parseFloat(r.querySelector('[data-row-qty]').value) || 0); if (compVal && qtyVal > 0) collected.push({ company: compVal, qty: qtyVal }); }); replaceCellCompaniesMap(catId, groupId, power, collected); modal.classList.remove('open'); refreshAllViews(); showToast('Stock updated'); });
+          document.getElementById('saveEditedCompaniesBtn').addEventListener('click', () => { const collected = []; rowsContainer.querySelectorAll('.comp-edit-row').forEach(r => { const compVal = (r.querySelector('[data-row-comp]').value || '').trim(); const qtyVal = Math.max(0, parseFloat(r.querySelector('[data-row-qty]').value) || 0); if (compVal && qtyVal > 0) collected.push({ company: compVal, qty: qtyVal }); }); replaceCellCompaniesMap(catId, groupId, power, collected); modal.classList.remove('open'); refreshAllViews(); });
           const addBtn = document.getElementById('stockOpAddBtn'), subBtn = document.getElementById('stockOpSubBtn'), qtyLbl = document.getElementById('modalStockQtyLabel'), confirmBtn = document.getElementById('modalConfirmAddBtn'), brandSel = document.getElementById('modalBrandSelect'), hintEl = document.getElementById('modalCompStockHint');
           const refreshCompHint = () => { hintEl.textContent = `${brandSel.value} available: ${getCompanyCellStock(catId, groupId, power, brandSel.value)} pairs`; }; refreshCompHint(); brandSel.addEventListener('change', refreshCompHint);
           addBtn.onclick = () => { stockOp = 'add'; addBtn.className = 'mode-switch-btn active-add'; subBtn.className = 'mode-switch-btn'; qtyLbl.textContent = 'Pairs to Add'; confirmBtn.className = 'btn btn-primary'; confirmBtn.textContent = '+ Add Pairs'; };
           subBtn.onclick = () => { stockOp = 'sub'; addBtn.className = 'mode-switch-btn'; subBtn.className = 'mode-switch-btn active-sub'; qtyLbl.textContent = 'Pairs to Subtract'; confirmBtn.className = 'btn btn-danger'; confirmBtn.textContent = '- Remove Pairs'; };
           document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
-          confirmBtn.onclick = () => { const b = brandSel.value, q = Math.max(0.5, parseFloat(document.getElementById('modalQtyInput').value) || 1); if (stockOp === 'add') { addStockPairs(catId, groupId, power, b, q); modal.classList.remove('open'); refreshAllViews(); showToast(`Added ${q} pr (${b})`); } else { const res = adjustStockPairsDirect(catId, groupId, power, b, -q); if (!res.ok) { showToast(`${res.company} has only ${res.available} pr`); return; } modal.classList.remove('open'); refreshAllViews(); showToast(`Removed ${q} pr (${res.company})`); } };
+          confirmBtn.onclick = () => { const b = brandSel.value, q = Math.max(0.5, parseFloat(document.getElementById('modalQtyInput').value) || 1); if (stockOp === 'add') { addStockPairs(catId, groupId, power, b, q); modal.classList.remove('open'); refreshAllViews(); } else { const res = adjustStockPairsDirect(catId, groupId, power, b, -q); if (!res.ok) { showToast(`${res.company} has only ${res.available} pr`); return; } modal.classList.remove('open'); refreshAllViews(); } };
         } else {
           if (currentStock <= 0) { showToast(`Out of stock: ${cat.short} ${power}`); return; }
-          const prices = getVariantPrices(catId, groupId); document.getElementById('actionModalTitle').textContent = 'Sale';
+          const prices = getVariantPrices(catId, groupId); document.getElementById('actionModalTitle').textContent = 'Wholesale Sale';
           document.getElementById('actionModalBody').innerHTML = `<div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">${cat.label} (${cat.short}) &bull; ${power}</div><div style="font-size:13.5px;color:#475569;margin-bottom:10px;">Available: <strong>${currentStock} pairs</strong> &bull; Buy: <strong>৳${prices.buy}/pr</strong> &bull; Sell: <strong>৳${prices.sell}/pr</strong></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Company</label><select class="ctrl" id="modalSaleCompany">${ws.brands.map(b => `<option value="${b}" ${b === defComp ? 'selected' : ''}>${b}</option>`).join('')}</select></div><div class="field-group"><label>Sale For</label><select class="ctrl" id="modalSaleFor"><option value="others" selected>others</option><option value="own">own</option></select></div></div><div class="field-group" style="margin-bottom:12px;"><label>Pairs</label><input class="ctrl" type="number" step="any" id="modalSaleQty" min="0.5" max="${currentStock}" value="1" /><div class="quick-qty-chips" id="modalSaleQtyChips"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-success" id="modalConfirmSaleBtn">Confirm Sale</button></div>`;
           modal.classList.add('open'); bindQuickQtyChips('modalSaleQty', 'modalSaleQtyChips', 1);
           document.getElementById('modalConfirmSaleBtn').onclick = () => { const qty = Math.min(currentStock, Math.max(0.5, parseFloat(document.getElementById('modalSaleQty').value) || 1)); const saleFor = normalizeSaleFor(document.getElementById('modalSaleFor').value); const deducted = deductStockPairs(catId, groupId, power, document.getElementById('modalSaleCompany').value, qty); if (!deducted) { showToast('Not enough stock'); return; } const saleTs = Date.now(); ws.sales.unshift({ id: 'S' + saleTs + '_' + Math.random().toString(36).slice(2, 5), timestamp: saleTs, byUser: actorId, saleFor, catId, groupId, power, qty, amount: Math.round(qty * prices.sell * 100) / 100, unitProfit: prices.sell - prices.buy, deductedFrom: deducted }); saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast(`Sold ${qty} pr (${saleFor})`); };
@@ -1960,22 +1888,22 @@
       function renderLowStock() {
         const ws = getActiveWorkspace(); const listEl = document.getElementById('lowStockList'); if (!listEl) return;
         const lowItems = getCurrentLowStockEntries(); document.getElementById('lowStockNavBadge').textContent = lowItems.filter(x => x.count > 0 && x.count < 3 && !x.vanished).length;
-        if (!lowItems.length) { listEl.innerHTML = `<p style="font-size:15px;font-weight:700;color:#64748b;margin:6px 0;">No low-stock items right now.</p>`; return; }
-        listEl.innerHTML = lowItems.slice(0, 180).map(entry => {
+        if (!lowItems.length) { listEl.innerHTML = `<p style="font-size:14px;font-weight:700;color:#64748b;margin:6px 0;">No low-stock items right now.</p>`; return; }
+        listEl.innerHTML = lowItems.slice(0, 120).map(entry => {
           const isOpen = activeLowStockRestockKey === entry.key;
-          const drawerHtml = isOpen ? `<div class="low-stock-restock-drawer no-print" data-restock-drawer="true">${[1, 2, 5, 10].map(p => `<button type="button" class="preset-pair-chip ${p === 1 ? 'active' : ''}" data-preset-qty="${p}">+${p}</button>`).join('')}<input type="number" step="any" class="ctrl" data-custom-pairs-input min="0.5" max="999" value="1" style="width:76px;height:34px;font-size:14px;" /><button type="button" class="btn btn-primary btn-sm" data-confirm-restock-cat="${entry.cat.id}" data-confirm-restock-grp="${entry.item.groupId}" data-confirm-restock-pwr="${entry.item.power}">Add</button><button type="button" class="btn btn-outline btn-sm" data-cancel-restock="true">Cancel</button></div>` : '';
-          return `<div class="sale-item low-stock-row ${entry.vanished ? 'vanished' : ''}" data-vanish-key="${entry.key}" style="flex-direction:column;align-items:stretch;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div><div class="sale-meta low-stock-text" style="color:${entry.cat.color};">${entry.cat.short} &bull; ${entry.item.power} <span style="font-size:13.5px;color:#64748b;">(${entry.item.groupTitle})</span></div><div class="sale-sub low-stock-text">Remaining: <strong style="color:${entry.count === 0 ? '#dc2626' : '#d97706'};">${entry.count} pr</strong></div></div><div class="low-stock-actions"><span class="vanish-tag no-print">${entry.vanished ? 'Vanished' : 'Vanish'}</span><button type="button" class="btn btn-primary low-stock-plus-btn no-print" data-toggle-restock-key="${entry.key}">+</button></div></div>${drawerHtml}</div>`;
+          const drawerHtml = isOpen ? `<div class="low-stock-restock-drawer no-print" data-restock-drawer="true">${[1,2,5,10].map(p => `<button type="button" class="preset-pair-chip ${p === 1 ? 'active' : ''}" data-preset-qty="${p}">+${p}</button>`).join('')}<input type="number" step="any" class="ctrl" data-custom-pairs-input min="0.5" max="999" value="1" style="width:76px;height:34px;font-size:14px;" /><button type="button" class="btn btn-primary btn-sm" data-confirm-restock-cat="${entry.cat.id}" data-confirm-restock-grp="${entry.item.groupId}" data-confirm-restock-pwr="${entry.item.power}">Add</button><button type="button" class="btn btn-outline btn-sm" data-cancel-restock="true">Cancel</button></div>` : '';
+          return `<div class="sale-item low-stock-row ${entry.vanished ? 'vanished' : ''}" data-vanish-key="${entry.key}" style="flex-direction:column;align-items:stretch;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div><div class="sale-meta low-stock-text" style="color:${entry.cat.color};">${entry.cat.short} &bull; ${entry.item.power} <span style="font-size:13px;color:#64748b;">(${entry.item.groupTitle})</span></div><div class="sale-sub low-stock-text">Remaining: <strong style="color:${entry.count === 0 ? '#dc2626' : '#d97706'};">${entry.count} pr</strong></div></div><div class="low-stock-actions"><span class="vanish-tag no-print">${entry.vanished ? 'Vanished' : 'Vanish'}</span><button type="button" class="btn btn-primary low-stock-plus-btn no-print" data-toggle-restock-key="${entry.key}">+</button></div></div>${drawerHtml}</div>`;
         }).join('');
         listEl.querySelectorAll('[data-toggle-restock-key]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const k = btn.getAttribute('data-toggle-restock-key'); activeLowStockRestockKey = activeLowStockRestockKey === k ? null : k; renderLowStock(); }));
-        listEl.querySelectorAll('[data-preset-qty]').forEach(chip => chip.addEventListener('click', (e) => { e.stopPropagation(); const d = chip.closest('[data-restock-drawer]'); d.querySelector('[data-custom-pairs-input]').value = parseFloat(chip.getAttribute('data-preset-qty')) || 1; d.querySelectorAll('[data-preset-qty]').forEach(c => c.classList.remove('active')); chip.classList.add('active'); }));
+        listEl.querySelectorAll('[data-preset-qty]').forEach(chip => chip.addEventListener('click', (e) => { e.stopPropagation(); const d = chip.closest('[data-restock-drawer]'); d.querySelector('[data-custom-pairs-input]').value = parseFloat(chip.getAttribute('data-preset-qty')) || 1; }));
         listEl.querySelectorAll('[data-custom-pairs-input]').forEach(inp => inp.addEventListener('click', (e) => e.stopPropagation()));
         listEl.querySelectorAll('[data-cancel-restock]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); activeLowStockRestockKey = null; renderLowStock(); }));
-        listEl.querySelectorAll('[data-confirm-restock-cat]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const d = btn.closest('[data-restock-drawer]'); const qty = Math.max(0.5, parseFloat(d.querySelector('[data-custom-pairs-input]').value) || 1); addStockPairs(btn.getAttribute('data-confirm-restock-cat'), btn.getAttribute('data-confirm-restock-grp'), btn.getAttribute('data-confirm-restock-pwr'), getDefaultCompanyName(), qty); activeLowStockRestockKey = null; refreshAllViews(); showToast(`Added ${qty} pr`); }));
+        listEl.querySelectorAll('[data-confirm-restock-cat]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const d = btn.closest('[data-restock-drawer]'); const qty = Math.max(0.5, parseFloat(d.querySelector('[data-custom-pairs-input]').value) || 1); addStockPairs(btn.getAttribute('data-confirm-restock-cat'), btn.getAttribute('data-confirm-restock-grp'), btn.getAttribute('data-confirm-restock-pwr'), getDefaultCompanyName(), qty); activeLowStockRestockKey = null; refreshAllViews(); }));
         listEl.querySelectorAll('.low-stock-row').forEach(row => row.addEventListener('click', () => { const vKey = row.getAttribute('data-vanish-key'); const idx = ws.vanishedLowStockKeys.indexOf(vKey); if (idx >= 0) ws.vanishedLowStockKeys.splice(idx, 1); else ws.vanishedLowStockKeys.push(vKey); saveState(appState); renderLowStock(); }));
       }
 
       function buildLowStockReportLines() {
-        const ws = getActiveWorkspace(); const p = ws.profile || {}; const shopTitle = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens'; const visibleItems = getCurrentLowStockEntries().filter(x => !x.vanished);
+        const ws = getActiveWorkspace(); const shopTitle = (ws.profile && ws.profile.shopName) || 'Optical Lens'; const visibleItems = getCurrentLowStockEntries().filter(x => !x.vanished);
         return { shopTitle, visibleItems, text: [`${shopTitle} - Low Stock PDF Report`, `Date: ${new Date().toLocaleDateString()}`, ...visibleItems.map((x, i) => `${i + 1}. ${x.cat.short} | ${x.item.power} : ${x.count} pr`)].join('\n') };
       }
 
@@ -1990,18 +1918,12 @@
 
       function sendLowStockPdfViaWhatsapp() {
         const ws = getActiveWorkspace(); const pdfUrl = generateLowStockPdfBlobUrl(); const a = document.createElement('a'); a.href = pdfUrl; a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(pdfUrl), 4000);
-        const report = buildLowStockReportLines(); const rawWa = ((ws.profile && ws.profile.whatsappId) || '').trim(); const digits = rawWa.replace(/[^0-9]/g, ''); const enc = encodeURIComponent(report.text);
+        const report = buildLowStockReportLines(); const digits = (((ws.profile && ws.profile.whatsappId) || '').trim()).replace(/[^0-9]/g, ''); const enc = encodeURIComponent(report.text);
         window.open(digits.length >= 6 ? `https://wa.me/${digits}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank', 'noopener,noreferrer');
       }
 
-      function bindPasswordEyeToggles(rootEl) {
-        (rootEl || document).querySelectorAll('[data-toggle-pass]').forEach(btn => { if (btn.dataset.eyeBound === '1') return; btn.dataset.eyeBound = '1'; btn.addEventListener('click', () => { const inp = document.getElementById(btn.getAttribute('data-toggle-pass')); if (!inp) return; const isPass = inp.type === 'password'; inp.type = isPass ? 'text' : 'password'; btn.textContent = isPass ? '🙈' : '👁'; }); });
-      }
-
-      function bindAuthInputGuards() {
-        const authScreenEl = document.getElementById('authScreen'); if (!authScreenEl) return;
-        authScreenEl.querySelectorAll('input').forEach(inp => { let composing = false; inp.addEventListener('compositionstart', () => { composing = true; }); inp.addEventListener('compositionend', () => { composing = false; }); inp.addEventListener('beforeinput', (e) => { if (composing) e.stopPropagation(); }); });
-      }
+      function bindPasswordEyeToggles(rootEl) { (rootEl || document).querySelectorAll('[data-toggle-pass]').forEach(btn => { if (btn.dataset.eyeBound === '1') return; btn.dataset.eyeBound = '1'; btn.addEventListener('click', () => { const inp = document.getElementById(btn.getAttribute('data-toggle-pass')); if (!inp) return; const isPass = inp.type === 'password'; inp.type = isPass ? 'text' : 'password'; btn.textContent = isPass ? '🙈' : '👁'; }); }); }
+      function bindAuthInputGuards() { const authScreenEl = document.getElementById('authScreen'); if (!authScreenEl) return; authScreenEl.querySelectorAll('input').forEach(inp => { let composing = false; inp.addEventListener('compositionstart', () => { composing = true; }); inp.addEventListener('compositionend', () => { composing = false; }); inp.addEventListener('beforeinput', (e) => { if (composing) e.stopPropagation(); }); }); }
 
       function showAuthPanel(mode) {
         const tabs = document.getElementById('authModeTabs'), tabLogin = document.getElementById('tabLoginBtn'), tabReg = document.getElementById('tabRegisterBtn'), loginForm = document.getElementById('loginForm'), regForm = document.getElementById('registerRequestForm'), forgotPanel = document.getElementById('forgotPasswordPanel');
@@ -2013,7 +1935,7 @@
 
       function refreshAllViews() {
         renderMarquee(); renderProfitHeader(); renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry'); renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale');
-        renderSalesHistoryTable(); renderLowStock(); updateBackupStatusUI(); if (isCurrentUserAdmin()) renderAdminPanel();
+        renderSalesHistoryTable(); renderLowStock(); renderRetailCustomers(); updateBackupStatusUI(); if (isCurrentUserAdmin()) renderAdminPanel();
       }
 
       function ensureDefaultCloudConfig() {
@@ -2023,40 +1945,52 @@
       }
 
       function initApp() {
-        ensureDefaultCloudConfig(); bindAuthInputGuards(); scanAndRecoverLegacyBrowserStorage(false); checkAndRunScheduled24hBackup(); syncAuthAndShellVisibility(); populateSettingsForms(); setupMarqueeInteraction(); bindPasswordEyeToggles(document); renderJumpPills('entryJumpPills', 'entryMatrixScroll'); renderJumpPills('saleJumpPills', 'saleMatrixScroll');
+        ensureDefaultCloudConfig(); bindAuthInputGuards(); scanAndRecoverLegacyBrowserStorage(false); checkAndRunScheduled24hBackup(); syncAuthAndShellVisibility(); populateSettingsForms(); setupMarqueeInteraction(); bindPasswordEyeToggles(document); renderJumpPills('entryJumpPills', 'entryMatrixScroll'); renderJumpPills('saleJumpPills', 'saleMatrixScroll'); setupQtyPicker('retailFrameQty', 'retailFrameQtyPicker'); setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
+
+        document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
+        document.getElementById('retailCustomerSearch').addEventListener('input', renderRetailCustomers);
+        document.getElementById('selectAllCustomersBtn').addEventListener('click', () => {
+          const custs = getActiveWorkspace().customers || [];
+          const allSelected = custs.length > 0 && custs.every(c => selectedCustomerIds.has(c.id));
+          selectedCustomerIds.clear();
+          if (!allSelected) custs.forEach(c => selectedCustomerIds.add(c.id));
+          renderRetailCustomers();
+        });
+        document.getElementById('openBulkWhatsappBtn').addEventListener('click', () => {
+          const custs = (getActiveWorkspace().customers || []).filter(c => selectedCustomerIds.has(c.id));
+          openWhatsappComposerModal(custs);
+        });
 
         document.getElementById('adminCredentialsForm').addEventListener('submit', async (e) => {
-          e.preventDefault(); if (!isCurrentUserAdmin()) { showToast('Admin access required'); return; }
+          e.preventDefault(); if (!isCurrentUserAdmin()) return;
           const adminUser = getAdminUser(); if (!adminUser) return;
           const nextId = sanitizeId(document.getElementById('adminCustomIdInput').value), nextName = (document.getElementById('adminCustomNameInput').value || '').trim(), nextPass = (document.getElementById('adminCustomPassInput').value || '').trim();
-          if (!nextId || !nextPass) { showToast('Enter valid Admin ID and Password'); return; }
-          if ((appState.users || []).some(u => u !== adminUser && u.userId.toLowerCase() === nextId)) { showToast('This ID is already used by another account'); return; }
+          if (!nextId || !nextPass) return;
+          if ((appState.users || []).some(u => u !== adminUser && u.userId.toLowerCase() === nextId)) { showToast('ID already used'); return; }
           const oldId = adminUser.userId; adminUser.userId = nextId; adminUser.username = nextId; adminUser.fullName = nextName || nextId; adminUser.password = nextPass; adminUser.passwordUpdatedAt = Date.now();
           try { window.localStorage.setItem(ADMIN_ID_KEY, nextId); } catch (err) {}
           if (activeUserId === oldId) setSessionUser(nextId, impersonatorAdminId); if (impersonatorAdminId === oldId) setSessionUser(activeUserId, nextId);
-          saveState(appState, true); await syncActiveUserNode(adminUser); await pushStateToCloud(true); syncAuthAndShellVisibility(); renderAdminPanel(); showToast(`Admin ID updated to "${nextId}"`);
+          saveState(appState, true); await syncActiveUserNode(adminUser); await pushStateToCloud(true); syncAuthAndShellVisibility(); renderAdminPanel(); showToast('Admin ID updated');
         });
 
-        document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => { const recovered = scanAndRecoverLegacyBrowserStorage(true); rebuildCatalog(); refreshAllViews(); showToast(recovered > 0 ? `Recovered ${recovered} legacy pairs!` : 'No additional legacy stock keys found'); });
+        document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => { const recovered = scanAndRecoverLegacyBrowserStorage(true); rebuildCatalog(); refreshAllViews(); showToast(recovered > 0 ? `Recovered ${recovered} pairs` : 'No legacy stock found'); });
         document.getElementById('tabLoginBtn').addEventListener('click', () => showAuthPanel('login')); document.getElementById('tabRegisterBtn').addEventListener('click', () => showAuthPanel('register')); document.getElementById('openForgotPasswordBtn').addEventListener('click', () => showAuthPanel('forgot')); document.getElementById('backToLoginFromForgotBtn').addEventListener('click', () => showAuthPanel('login'));
 
         async function triggerEmailOtpChallenge() {
           ensureDefaultCloudConfig(); await pullStateFromCloud(true);
-          const emailVal = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase(); if (!emailVal) { showToast('Enter registered email'); return; }
+          const emailVal = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase();
           const matchedUser = (appState.users || []).find(u => (u.email || '').trim().toLowerCase() === emailVal && (u.role === 'owner' || u.role === 'admin'));
-          if (!matchedUser) { showToast('No owner account found with this email'); return; }
+          if (!matchedUser) { showToast('No owner account found'); return; }
           const code = String(Math.floor(100000 + Math.random() * 900000)); pendingOtpChallenge = { email: emailVal, userId: matchedUser.userId, code, expiresAt: Date.now() + 10 * 60 * 1000 };
           document.getElementById('forgotStep1SendOtp').classList.add('hidden'); document.getElementById('forgotStep2VerifyOtp').classList.remove('hidden'); document.getElementById('otpDemoNotice').innerHTML = `OTP sent to <strong>${matchedUser.email}</strong>.<br/>Verification OTP: <strong>${code}</strong>`;
         }
         document.getElementById('sendOtpBtn').addEventListener('click', triggerEmailOtpChallenge); document.getElementById('resendOtpBtn').addEventListener('click', triggerEmailOtpChallenge);
         document.getElementById('verifyOtpAndResetBtn').addEventListener('click', async () => {
           const enteredOtp = (document.getElementById('otpCodeInput').value || '').trim(), newPass = (document.getElementById('newResetPasswordInput').value || '').trim();
-          if (!pendingOtpChallenge || Date.now() > pendingOtpChallenge.expiresAt) { showToast('OTP expired'); return; }
-          if (enteredOtp !== pendingOtpChallenge.code) { showToast('Invalid OTP code'); return; }
-          if (newPass.length < 4) { showToast('Password must be at least 4 characters'); return; }
+          if (!pendingOtpChallenge || Date.now() > pendingOtpChallenge.expiresAt || enteredOtp !== pendingOtpChallenge.code || newPass.length < 4) { showToast('Invalid or expired OTP'); return; }
           const targetUser = (appState.users || []).find(u => u.userId === pendingOtpChallenge.userId); if (!targetUser) return;
           targetUser.password = newPass; targetUser.passwordUpdatedAt = Date.now(); pendingOtpChallenge = null;
-          saveState(appState, true); await pushStateToCloud(true); showAuthPanel('login'); showToast('New password saved');
+          saveState(appState, true); await pushStateToCloud(true); showAuthPanel('login'); showToast('Password updated');
         });
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -2064,52 +1998,43 @@
           const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase(), pass = (document.getElementById('loginPasswordInput').value || '').trim();
           const foundUser = (appState.users || []).find(u => (u.userId.toLowerCase() === ident || (u.username || '').toLowerCase() === ident || (u.email || '').toLowerCase() === ident || (u.phone || '').toLowerCase() === ident) && u.password === pass);
           if (!foundUser) { showToast('Invalid credentials'); return; }
-          if (foundUser.locked) { showToast('This account is locked'); return; }
+          if (foundUser.locked) { showToast('Account locked'); return; }
           foundUser.status = 'approved'; foundUser.allowedDevices = { ...(foundUser.allowedDevices || {}), [encodeAuthKey(CURRENT_DEVICE_ID)]: { lastLoginAt: Date.now() } };
           setSessionUser(foundUser.userId, null); document.getElementById('loginPasswordInput').value = ''; saveState(appState, true); await syncActiveUserNode(foundUser);
-          rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Welcome, ${foundUser.userId} (${foundUser.role})`);
+          rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Welcome, ${foundUser.userId}`);
         });
 
         document.getElementById('registerRequestForm').addEventListener('submit', async (e) => {
           e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud(true);
           const fullName = (document.getElementById('regNameInput').value || '').trim(), rawOwnerId = (document.getElementById('regUsernameInput').value || '').trim(), shopName = (document.getElementById('regShopNameInput').value || '').trim(), email = (document.getElementById('regEmailInput').value || '').trim().toLowerCase(), phone = (document.getElementById('regPhoneInput').value || '').trim(), password = (document.getElementById('regPasswordInput').value || '').trim();
-          if (!fullName || !rawOwnerId || !shopName || !email || !phone || !password) { showToast('সব তথ্য সঠিকভাবে পূরণ করুন'); return; }
+          if (!fullName || !rawOwnerId || !shopName || !email || !phone || !password) return;
           const cleanOwnerId = sanitizeId(rawOwnerId) || 'owner';
-          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanOwnerId)) { showToast('এই Owner User ID ইতিমধ্যে ব্যবহৃত হচ্ছে'); return; }
-          if ((appState.users || []).some(u => (u.email || '').toLowerCase() === email)) { showToast('এই Email দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে'); return; }
+          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanOwnerId)) { showToast('Owner ID already in use'); return; }
           const newOwner = { userId: cleanOwnerId, username: cleanOwnerId, fullName, shopName, email, phone, password, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now(), allowedDevices: { [encodeAuthKey(CURRENT_DEVICE_ID)]: { registeredAt: Date.now() } } };
           appState.users.push(newOwner); const ws = createWorkspaceData(shopName, fullName); ws.profile.ownerName = fullName; ws.profile.shopName = shopName; appState.workspacesByOwnerId[cleanOwnerId] = ws;
-          setSessionUser(cleanOwnerId, null); saveState(appState, true); await syncActiveUserNode(newOwner); const synced = await pushStateToCloud(true, cleanOwnerId);
-          document.getElementById('registerRequestForm').reset(); rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews();
-          showToast(synced ? `Isolated shop "${cleanOwnerId}" created` : 'Account created locally — will sync when online');
+          setSessionUser(cleanOwnerId, null); saveState(appState, true); await syncActiveUserNode(newOwner); await pushStateToCloud(true, cleanOwnerId);
+          document.getElementById('registerRequestForm').reset(); rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Shop "${cleanOwnerId}" created`);
         });
 
         document.getElementById('createSubUserForm').addEventListener('submit', async (e) => {
-          e.preventDefault(); const cur = getCurrentUser(); if (!cur || cur.role !== 'owner') { showToast('Only shop owner can add sub-users'); return; }
-          const ownerId = cur.userId; if (getSubUsersOfOwner(ownerId).length >= MAX_SUB_USERS_PER_OWNER) { showToast('Maximum 2 sub-users allowed'); return; }
-          const rawId = (document.getElementById('subUserIdInput').value || '').trim(), pass = (document.getElementById('subUserPassInput').value || '').trim(), phone = (document.getElementById('subUserPhoneInput').value || '').trim();
-          if (!rawId || !pass) return; const cleanId = sanitizeId(rawId);
-          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) { showToast('User ID already exists'); return; }
-          const subObj = { userId: cleanId, username: cleanId, fullName: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId, locked: false, status: 'approved', createdAt: Date.now() };
-          appState.users.push(subObj); saveState(appState); await syncActiveUserNode(subObj); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel(); showToast(`Sub-user "${cleanId}" added`);
+          e.preventDefault(); const cur = getCurrentUser(); if (!cur || cur.role !== 'owner') return;
+          if (getSubUsersOfOwner(cur.userId).length >= MAX_SUB_USERS_PER_OWNER) return;
+          const cleanId = sanitizeId(document.getElementById('subUserIdInput').value), pass = (document.getElementById('subUserPassInput').value || '').trim(), phone = (document.getElementById('subUserPhoneInput').value || '').trim();
+          if (!cleanId || !pass || (appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) return;
+          const subObj = { userId: cleanId, username: cleanId, fullName: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId: cur.userId, locked: false, status: 'approved', createdAt: Date.now() };
+          appState.users.push(subObj); saveState(appState); await syncActiveUserNode(subObj); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel();
         });
 
-        document.getElementById('logoutBtn').addEventListener('click', () => { setSessionUser(null, null); showAuthPanel('login'); syncAuthAndShellVisibility(); showToast('Logged out'); });
+        document.getElementById('logoutBtn').addEventListener('click', () => { setSessionUser(null, null); showAuthPanel('login'); syncAuthAndShellVisibility(); });
         document.getElementById('exitImpersonateBtn').addEventListener('click', exitImpersonationToAdmin);
-        document.getElementById('requestRestoreBtn').addEventListener('click', () => { const u = getCurrentUser(); if (!u) return; if (isCurrentUserAdmin()) { switchMainView('admin'); return; } appState.restoreRequests.unshift({ id: 'RES_' + Date.now(), requestedBy: u.userId, status: 'pending', requestedAt: Date.now() }); saveState(appState); showToast('Backup restore request sent'); });
         document.getElementById('runAutoBackupNowBtn').addEventListener('click', () => runAutoBackupNow('Manual Admin Auto Snapshot', false));
         document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchMainView(btn.dataset.view)));
         document.getElementById('closeActionModal').addEventListener('click', () => document.getElementById('actionModal').classList.remove('open'));
-        document.getElementById('addCompanyBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); const inp = document.getElementById('newCompanyNameInput'); const name = (inp.value || '').trim(); if (!name) return; if (!ws.brands.some(b => b.toLowerCase() === name.toLowerCase())) { ws.brands.push(name); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); renderCompanyManager(); showToast(`Added "${name}"`); } inp.value = ''; });
-        document.getElementById('managerAccessForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.subUserPermissions = { stock: document.getElementById('permStock').checked, sale: document.getElementById('permSale').checked, low: document.getElementById('permLow').checked, settings: document.getElementById('permSettings').checked }; saveState(appState); showToast('Sub-user tab access saved'); });
-
-        document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => {
-          e.preventDefault(); const btn = document.getElementById('connectSyncBtn'); if (btn) btn.disabled = true;
-          appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL, roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE });
-          clearTimeout(pushTimer); saveState(appState, true); await pullStateFromCloud(true); await pushStateToCloud(true); if (btn) btn.disabled = false; showToast('Cloud sync settings saved');
-        });
+        document.getElementById('addCompanyBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); const inp = document.getElementById('newCompanyNameInput'); const name = (inp.value || '').trim(); if (!name) return; if (!ws.brands.some(b => b.toLowerCase() === name.toLowerCase())) { ws.brands.push(name); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); renderCompanyManager(); } inp.value = ''; });
+        document.getElementById('managerAccessForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.subUserPermissions = { stock: document.getElementById('permStock').checked, wholesale: document.getElementById('permWholesale').checked, retail: document.getElementById('permRetail').checked, settings: document.getElementById('permSettings').checked }; saveState(appState); showToast('Sub-user tab access saved'); });
+        document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => { e.preventDefault(); appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL, roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE }); clearTimeout(pushTimer); saveState(appState, true); await pullStateFromCloud(true); await pushStateToCloud(true); showToast('Cloud sync saved'); });
         document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud(false));
-        document.getElementById('profLogoInput').addEventListener('change', (e) => { const ws = getActiveWorkspace(); const file = e.target.files && e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { ws.profile.logoDataUrl = ev.target.result; saveState(appState); renderShopHeader(); showToast('Shop logo updated'); }; reader.readAsDataURL(file); });
+        document.getElementById('profLogoInput').addEventListener('change', (e) => { const ws = getActiveWorkspace(); const file = e.target.files && e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { ws.profile.logoDataUrl = ev.target.result; saveState(appState); renderShopHeader(); }; reader.readAsDataURL(file); });
         document.getElementById('removeLogoBtn').addEventListener('click', () => { getActiveWorkspace().profile.logoDataUrl = ''; saveState(appState); renderShopHeader(); });
         document.getElementById('shopProfileForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.profile.shopName = document.getElementById('profShopName').value.trim(); ws.profile.address = document.getElementById('profAddress').value.trim(); ws.profile.ownerName = document.getElementById('profOwnerName').value.trim(); ws.profile.whatsappId = document.getElementById('profWhatsappId').value.trim(); saveState(appState); renderShopHeader(); showToast('Shop profile saved'); });
         document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const def = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: parseFloat(document.getElementById(`rate_${c.id}_base_buy`).value) || def.baseBuy, baseSell: parseFloat(document.getElementById(`rate_${c.id}_base_sell`).value) || def.baseSell, moonBuy: parseFloat(document.getElementById(`rate_${c.id}_moon_buy`).value) || def.moonBuy, moonSell: parseFloat(document.getElementById(`rate_${c.id}_moon_sell`).value) || def.moonSell, progBuy: parseFloat(document.getElementById(`rate_${c.id}_prog_buy`).value) || def.progBuy, progSell: parseFloat(document.getElementById(`rate_${c.id}_prog_sell`).value) || def.progSell }; }); saveState(appState); refreshAllViews(); showToast('Rates saved'); });
