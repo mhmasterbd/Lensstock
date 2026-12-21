@@ -124,12 +124,12 @@
     .lens-matrix tbody tr.group-header-row td.mcell-greencut_photosun { background: rgba(15, 118, 110, 0.2); color: #0f766e; }
     .main-wrap { width: 100%; max-width: 100vw; margin: 0; padding: 6px 4px 10px; overflow-x: hidden; }
     .impersonate-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; border-radius: var(--radius-md); padding: 7px 10px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; flex-wrap: wrap; }
-    .shop-backup-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #ffffff; border: 1px solid var(--border-med); border-radius: var(--radius-md); padding: 7px 8px; margin-bottom: 6px; box-shadow: var(--shadow-sm); }
-    .shop-identity { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
-    .shop-logo-thumb { width: 36px; height: 36px; border-radius: 9px; background: #0f172a; color: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border-light); }
+    .shop-backup-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #ffffff; border: 1px solid var(--border-med); border-radius: var(--radius-md); padding: 8px; margin-bottom: 6px; box-shadow: var(--shadow-sm); min-width: 0; }
+    .shop-identity { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .shop-logo-thumb { width: 40px; height: 40px; border-radius: 10px; background: #0f172a; color: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border-light); }
     .shop-logo-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .shop-title-text { margin: 0; font-size: 16px; font-weight: 900; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .role-badge-row { display: flex; align-items: center; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+    .shop-title-text { margin: 0; font-size: clamp(19px, 4.4vw, 25px); line-height: 1.12; letter-spacing: -0.015em; font-weight: 900; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .role-badge-row { display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
     .role-pill { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: #0f172a; color: #ffffff; }
     .role-pill.admin { background: #dc2626; color: #ffffff; }
     .role-pill.owner { background: #047857; color: #ffffff; }
@@ -141,20 +141,25 @@
     .backup-due-hint { font-size: 11px; font-weight: 800; color: var(--text-muted); line-height: 1.05; }
     .view-panel { display: none; }
     .view-panel.active { display: block; }
-    .panel-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 8px 5px; box-shadow: var(--shadow-sm); width: 100%; max-width: 100%; overflow-x: hidden; margin-bottom: 8px; }
-    .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 0 3px; flex-wrap: wrap; }
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 8px 5px; box-shadow: var(--shadow-sm); width: 100%; max-width: 100%; overflow: hidden; margin-bottom: 8px; }
+    .panel-header { display: flex; flex-direction: column; align-items: stretch; gap: 7px; margin-bottom: 8px; padding: 0 2px; min-width: 0; }
+    .panel-header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .panel-title { margin: 0; font-size: 19px; font-weight: 900; color: var(--text-main); }
-    .profit-strip { display: grid; grid-template-columns: repeat(3, minmax(128px, 1fr)); gap: 6px; flex: 1 1 auto; max-width: 560px; }
-    .profit-pill { border-radius: 10px; padding: 6px 8px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 3px; }
+    .profit-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; max-width: 100%; min-width: 0; }
+    .profit-pill { min-width: 0; overflow: hidden; border-radius: 9px; padding: 5px 6px; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 2px; }
     .profit-pill.daily { background: #fefce8; border: 1px solid #facc15; color: #713f12; }
     .profit-pill.monthly { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
     .profit-pill.lifetime { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
-    .profit-pill-lbl { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; border-bottom: 1px solid rgba(15, 23, 42, 0.1); padding-bottom: 2px; }
-    .profit-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 800; line-height: 1.15; }
-    .profit-sub-tag { font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 1px 5px; border-radius: 5px; }
+    .profit-pill-lbl { font-size: clamp(9px, 2.3vw, 10.5px); font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.1; border-bottom: 1px solid rgba(15, 23, 42, 0.1); padding-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profit-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 3px; font-size: clamp(10.5px, 2.6vw, 12px); font-weight: 800; line-height: 1.15; min-width: 0; }
+    .profit-sub-tag { font-size: clamp(8.5px, 2.1vw, 9.5px); font-weight: 900; text-transform: uppercase; padding: 1px 4px; border-radius: 4px; flex-shrink: 0; }
     .profit-sub-tag.own { background: #dbeafe; color: #1d4ed8; }
     .profit-sub-tag.others { background: #fef3c7; color: #92400e; }
-    .profit-sub-val { font-weight: 900; font-size: 12.5px; }
+    .profit-sub-val { font-weight: 900; font-size: clamp(10.5px, 2.7vw, 12.5px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    @media (max-width: 380px) {
+      .profit-pill { padding: 5px 4px; }
+      .profit-sub-row { flex-direction: column; align-items: flex-start; gap: 1px; }
+    }
     .ctrl { width: 100%; height: 40px; padding: 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-med); background: #ffffff; font-size: 15px; font-weight: 800; color: var(--text-main); outline: none; }
     .btn { height: 38px; padding: 0 11px; border-radius: var(--radius-sm); border: none; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .btn:active { transform: scale(0.98); }
@@ -432,8 +437,10 @@
       <section class="view-panel active" id="view-stock">
         <div class="panel-card" id="stockContentBox">
           <div class="panel-header">
-            <h2 class="panel-title">Stock</h2>
-            <span style="font-size:12px;font-weight:800;color:#475569;">Tap a cell to edit company &amp; pairs</span>
+            <div class="panel-header-top">
+              <h2 class="panel-title">Stock</h2>
+              <span style="font-size:12px;font-weight:800;color:#475569;">Tap a cell to edit company &amp; pairs</span>
+            </div>
           </div>
           <div class="matrix-toolbar">
             <div class="jump-pills" id="entryJumpPills"></div>
@@ -445,16 +452,18 @@
 
           <div class="stock-low-section" id="lowContentBox">
             <div class="panel-header">
-              <h3 class="recent-sales-title">Low Stock (&lt; 3 Pairs)</h3>
-              <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;cursor:pointer;">
-                  <input type="checkbox" id="includeZeroToggle" />
-                  <span>0-pair</span>
-                </label>
-                <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
-                <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
-                <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
-                <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
+              <div class="panel-header-top">
+                <h3 class="recent-sales-title">Low Stock (&lt; 3 Pairs)</h3>
+                <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                  <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;cursor:pointer;">
+                    <input type="checkbox" id="includeZeroToggle" />
+                    <span>0-pair</span>
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
+                  <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
+                </div>
               </div>
             </div>
             <div id="lowStockList"></div>
@@ -466,7 +475,9 @@
       <section class="view-panel" id="view-wholesale">
         <div class="panel-card" id="saleContentBox">
           <div class="panel-header">
-            <h2 class="panel-title">Wholesale</h2>
+            <div class="panel-header-top">
+              <h2 class="panel-title">Wholesale</h2>
+            </div>
             <div class="profit-strip" aria-label="Profit summary">
               <div class="profit-pill daily">
                 <span class="profit-pill-lbl">Daily Profit</span>
@@ -509,8 +520,10 @@
       <section class="view-panel" id="view-retail">
         <div class="panel-card">
           <div class="panel-header">
-            <h2 class="panel-title">Retail</h2>
-            <span style="font-size:12px;font-weight:800;color:#475569;">Private Customer Profiles per Shop Owner</span>
+            <div class="panel-header-top">
+              <h2 class="panel-title">Retail</h2>
+              <span style="font-size:12px;font-weight:800;color:#475569;">Private Customer Profiles per Shop Owner</span>
+            </div>
           </div>
 
           <form id="retailSaleForm" class="settings-box" autocomplete="off">
@@ -574,8 +587,10 @@
       <section class="view-panel" id="view-admin">
         <div class="panel-card">
           <div class="panel-header">
-            <h2 class="panel-title">Admin Panel</h2>
-            <span class="status-badge status-active" id="autoBackupTimerBadge">24h Auto Backup Active</span>
+            <div class="panel-header-top">
+              <h2 class="panel-title">Admin Panel</h2>
+              <span class="status-badge status-active" id="autoBackupTimerBadge">24h Auto Backup Active</span>
+            </div>
           </div>
 
           <div class="settings-box">
@@ -633,7 +648,7 @@
       <!-- SETTINGS -->
       <section class="view-panel" id="view-settings">
         <div class="panel-card" id="settingsContentBox">
-          <div class="panel-header"><h2 class="panel-title">Settings</h2></div>
+          <div class="panel-header"><div class="panel-header-top"><h2 class="panel-title">Settings</h2></div></div>
 
           <div class="settings-box" id="ownerSubUsersSection">
             <h3 class="settings-box-title">Sub-User Access (Max 2 — Shared Stock &amp; Wholesale)</h3>
