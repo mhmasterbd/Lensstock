@@ -40,6 +40,9 @@
             });
 
             window.__applySwUpdate = function () {
+              if (typeof window.__flushBeforeReload === "function") {
+                window.__flushBeforeReload();
+              }
               if (pendingSwWorker) {
                 pendingSwWorker.postMessage({ type: "SKIP_WAITING" });
               } else {
@@ -788,6 +791,7 @@
       const DEFAULT_ROOM_CODE = 'default_shop';
 
       const STORAGE_KEY = 'optical_lens_owner_workspaces_v4';
+      const STORAGE_MIRROR_KEY = 'optical_lens_owner_workspaces_v4_backup_mirror';
       const CLOUD_CFG_KEY = 'optical_lens_cloud_sync_v4';
       const LEGACY_MIGRATED_FLAG = 'optical_lens_legacy_recovered_v4';
       const SESSION_KEY = 'optical_lens_session_user_id_v4';
@@ -798,6 +802,7 @@
       const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
       const MAX_SUB_USERS_PER_OWNER = 2;
       let memoryStore = null;
+      let hasUnsyncedLocalChanges = false;
 
       function escapeHtml(val) {
         return String(val ?? '')
@@ -851,8 +856,17 @@
       }
 
       function loadState() {
-        try { const raw = window.localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); }
-        catch (err) { if (memoryStore) return JSON.parse(memoryStore); }
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (err) {}
+        try {
+          const mirrorRaw = window.localStorage.getItem(STORAGE_MIRROR_KEY);
+          if (mirrorRaw) return JSON.parse(mirrorRaw);
+        } catch (err) {}
+        if (memoryStore) {
+          try { return JSON.parse(memoryStore); } catch (err) {}
+        }
         return null;
       }
 
@@ -860,6 +874,7 @@
         const serialized = JSON.stringify(stateObj);
         memoryStore = serialized;
         try { window.localStorage.setItem(STORAGE_KEY, serialized); } catch (err) {}
+        try { window.localStorage.setItem(STORAGE_MIRROR_KEY, serialized); } catch (err) {}
       }
 
       const DEFAULT_LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"></circle><circle cx="18" cy="15" r="4"></circle><path d="M10 15h4"></path></svg>`;
@@ -979,6 +994,14 @@
         return Math.round(totalPairs * 100) / 100;
       }
 
+      function workspaceHasMeaningfulData(ws) {
+        if (!ws) return false;
+        const stockPairs = countStockEntriesInWorkspace(ws);
+        const salesLen = Array.isArray(ws.sales) ? ws.sales.length : 0;
+        const custLen = Array.isArray(ws.customers) ? ws.customers.length : 0;
+        return stockPairs > 0 || salesLen > 0 || custLen > 0;
+      }
+
       function extractLegacyPayloadFromObject(parsed) {
         if (!parsed || typeof parsed !== 'object') return null;
         const inner = (parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
@@ -996,7 +1019,7 @@
         try {
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
-            if (!k || k === STORAGE_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === ADMIN_ID_KEY || k === LEGACY_MIGRATED_FLAG || k === DEVICE_ID_KEY) continue;
+            if (!k || k === STORAGE_KEY || k === STORAGE_MIRROR_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === ADMIN_ID_KEY || k === LEGACY_MIGRATED_FLAG || k === DEVICE_ID_KEY) continue;
             const rawVal = window.localStorage.getItem(k);
             if (!rawVal || rawVal.length < 10 || rawVal[0] !== '{') continue;
             try {
@@ -1142,6 +1165,29 @@
 
       let syncInFlight = null, pendingSyncQueued = false;
 
+      function flushCloudSyncKeepalive() {
+        const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
+        if (!baseUrl) return;
+        const ownerKey = getActiveOwnerId() || 'admin_workspace';
+        const wsObj = appState.workspacesByOwnerId && appState.workspacesByOwnerId[ownerKey];
+        if (!wsObj) return;
+        try {
+          fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(ownerKey)}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(wsObj),
+            keepalive: true
+          }).catch(() => {});
+          fetch(`${baseUrl}/lens_shops/${room}/updatedAt.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(appState.updatedAt || Date.now()),
+            keepalive: true
+          }).catch(() => {});
+        } catch (e) {}
+      }
+      window.__flushBeforeReload = flushCloudSyncKeepalive;
+
       async function pushStateToCloud(immediate, targetOwnerIdOverride) {
         const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
         if (!baseUrl) { setSyncBadge('', 'Local'); return false; }
@@ -1162,7 +1208,11 @@
               promises.push(fetch(`${baseUrl}/lens_shops/${room}/autoBackups.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.autoBackups.slice(0, 30)) }));
             }
             const results = await Promise.all(promises);
-            if (results.every(r => r.ok)) { setSyncBadge('live', 'Live Sync'); return true; }
+            if (results.every(r => r.ok)) {
+              hasUnsyncedLocalChanges = false;
+              setSyncBadge('live', 'Live Sync');
+              return true;
+            }
             setSyncBadge('err', 'Sync Err'); return false;
           } catch (err) { setSyncBadge('err', 'Offline'); return false; }
           finally { syncInFlight = null; if (pendingSyncQueued) { pendingSyncQueued = false; setTimeout(() => pushStateToCloud(true), 250); } }
@@ -1183,10 +1233,22 @@
             appState.users = mergeUsersList(appState.users, remote.users);
             const remoteWs = remote.workspacesByOwnerId && typeof remote.workspacesByOwnerId === 'object' ? remote.workspacesByOwnerId : {};
             const mergedWs = { ...(appState.workspacesByOwnerId || {}) };
+            let anyRemoteAdopted = false;
             Object.entries(remoteWs).forEach(([oid, rWs]) => {
               const normRemote = normalizeSingleWorkspaceObject(rWs, oid);
               const localWs = mergedWs[oid];
-              if (!localWs || safeNum(normRemote.updatedAt, 0) >= safeNum(localWs.updatedAt, 0)) mergedWs[oid] = normRemote;
+              const localHasData = workspaceHasMeaningfulData(localWs);
+              const remoteHasData = workspaceHasMeaningfulData(normRemote);
+              if (!localWs) {
+                mergedWs[oid] = normRemote;
+                anyRemoteAdopted = true;
+              } else if (localHasData && !remoteHasData) {
+                // Guard: never let an empty/0-stock remote node wipe out non-empty local calculations
+                hasUnsyncedLocalChanges = true;
+              } else if (!hasUnsyncedLocalChanges && safeNum(normRemote.updatedAt, 0) >= safeNum(localWs.updatedAt, 0)) {
+                mergedWs[oid] = normRemote;
+                anyRemoteAdopted = true;
+              }
             });
             appState.workspacesByOwnerId = mergedWs;
             if (Array.isArray(remote.autoBackups) && remote.autoBackups.length > (appState.autoBackups || []).length) appState.autoBackups = remote.autoBackups;
@@ -1194,7 +1256,10 @@
             const activeEl = document.activeElement;
             const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
             persistLocalOnly(appState);
-            if (!modalOpen && !isTyping) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
+            if (hasUnsyncedLocalChanges) {
+              setTimeout(() => pushStateToCloud(true), 300);
+            }
+            if (anyRemoteAdopted && !modalOpen && !isTyping) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
             if (!silent) showToast('Synced latest data from Cloud');
             return true;
           } catch (err) { setSyncBadge('err', 'Offline'); return false; }
@@ -1209,7 +1274,11 @@
         const ownerKey = getActiveOwnerId() || 'admin_workspace';
         if (stateObj.workspacesByOwnerId && stateObj.workspacesByOwnerId[ownerKey]) stateObj.workspacesByOwnerId[ownerKey].updatedAt = now;
         persistLocalOnly(stateObj);
-        if (!skipCloudPush) { clearTimeout(pushTimer); pushTimer = setTimeout(() => { pushStateToCloud(false, ownerKey); }, 450); }
+        if (!skipCloudPush) {
+          hasUnsyncedLocalChanges = true;
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => { pushStateToCloud(false, ownerKey); }, 350);
+        }
       }
 
       function createDataSnapshotPayload() {
@@ -1252,6 +1321,7 @@
         } else if (extracted.type === 'single_workspace') {
           appState.workspacesByOwnerId[activeOwner] = extracted.workspace;
         }
+        hasUnsyncedLocalChanges = true;
         saveState(appState); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews();
         return true;
       }
@@ -1585,7 +1655,6 @@
         container.querySelectorAll('[data-cancel-sale-id]').forEach(btn => btn.addEventListener('click', () => reverseSaleEntry(btn.getAttribute('data-cancel-sale-id'))));
       }
 
-      // RETAIL CUSTOMER CRM & WHATSAPP
       const selectedCustomerIds = new Set();
 
       function setupQtyPicker(inputId, pickerId) {
@@ -1627,13 +1696,7 @@
 
         let existing = (ws.customers || []).find(c => (phoneKey && normalizePhoneKey(c.phone) === phoneKey) || (!phoneKey && custName !== 'Walk-in Customer' && String(c.name || '').toLowerCase() === custName.toLowerCase()));
         if (!existing) {
-          existing = {
-            id: 'CUST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-            name: custName,
-            phone: custPhone,
-            createdAt: Date.now(),
-            purchases: []
-          };
+          existing = { id: 'CUST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: custName, phone: custPhone, createdAt: Date.now(), purchases: [] };
           ws.customers.unshift(existing);
         } else {
           if (custName && custName !== 'Walk-in Customer') existing.name = custName;
@@ -1982,6 +2045,17 @@
       function initApp() {
         ensureDefaultCloudConfig(); bindAuthInputGuards(); scanAndRecoverLegacyBrowserStorage(false); checkAndRunScheduled24hBackup(); syncAuthAndShellVisibility(); populateSettingsForms(); setupMarqueeInteraction(); bindPasswordEyeToggles(document); renderJumpPills('entryJumpPills', 'entryMatrixScroll'); renderJumpPills('saleJumpPills', 'saleMatrixScroll'); setupQtyPicker('retailFrameQty', 'retailFrameQtyPicker'); setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
 
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            clearTimeout(pushTimer);
+            flushCloudSyncKeepalive();
+          } else if (getFirebaseEndpoint()) {
+            pullStateFromCloud(true);
+          }
+        });
+        window.addEventListener('pagehide', () => { clearTimeout(pushTimer); flushCloudSyncKeepalive(); });
+        window.addEventListener('beforeunload', () => { clearTimeout(pushTimer); flushCloudSyncKeepalive(); });
+
         document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
         document.getElementById('retailCustomerSearch').addEventListener('input', renderRetailCustomers);
         document.getElementById('selectAllCustomersBtn').addEventListener('click', () => {
@@ -2060,7 +2134,7 @@
           appState.users.push(subObj); saveState(appState); await syncActiveUserNode(subObj); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel();
         });
 
-        document.getElementById('logoutBtn').addEventListener('click', () => { setSessionUser(null, null); showAuthPanel('login'); syncAuthAndShellVisibility(); });
+        document.getElementById('logoutBtn').addEventListener('click', () => { flushCloudSyncKeepalive(); setSessionUser(null, null); showAuthPanel('login'); syncAuthAndShellVisibility(); });
         document.getElementById('exitImpersonateBtn').addEventListener('click', exitImpersonationToAdmin);
         document.getElementById('runAutoBackupNowBtn').addEventListener('click', () => runAutoBackupNow('Manual Admin Auto Snapshot', false));
         document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchMainView(btn.dataset.view)));
