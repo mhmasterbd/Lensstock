@@ -884,12 +884,12 @@
       const DEFAULT_LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"></circle><circle cx="18" cy="15" r="4"></circle><path d="M10 15h4"></path></svg>`;
 
       const CATEGORIES = [
-        { id: 'white', label: 'White', short: 'WT', color: '#0f172a', cardClass: 'card-white', rates: { baseBuy: 80, baseSell: 120, moonBuy: 150, moonSell: 220, progBuy: 240, progSell: 340 } },
-        { id: 'bluecut', label: 'Bluecut', short: 'BL', color: '#1d4ed8', cardClass: 'card-bluecut', rates: { baseBuy: 170, baseSell: 250, moonBuy: 270, moonSell: 380, progBuy: 380, progSell: 520 } },
-        { id: 'greencut', label: 'Greencut', short: 'GC', color: '#047857', cardClass: 'card-greencut', rates: { baseBuy: 190, baseSell: 280, moonBuy: 290, moonSell: 410, progBuy: 410, progSell: 560 } },
-        { id: 'photosun', label: 'Photosun', short: 'PG', color: '#be185d', cardClass: 'card-photosun', rates: { baseBuy: 210, baseSell: 300, moonBuy: 320, moonSell: 450, progBuy: 460, progSell: 620 } },
-        { id: 'bluecut_photosun', label: 'Bluecut Photosun', short: 'BLPG', color: '#dc2626', cardClass: 'card-bluecut_photosun', rates: { baseBuy: 320, baseSell: 450, moonBuy: 450, moonSell: 620, progBuy: 590, progSell: 800 } },
-        { id: 'greencut_photosun', label: 'Greencut Photosun', short: 'GCPG', color: '#0f766e', cardClass: 'card-greencut_photosun', rates: { baseBuy: 340, baseSell: 480, moonBuy: 470, moonSell: 650, progBuy: 620, progSell: 840 } }
+        { id: 'white', label: 'White', short: 'WT', color: '#0f172a', cardClass: 'card-white', rates: { baseBuy: 80, baseSell: 120, moonBuy: 150, moonSell: 220, progBuy: 240, progSell: 340, hsphBuy: 140, hsphSell: 210, hcylBuy: 130, hcylSell: 195 } },
+        { id: 'bluecut', label: 'Bluecut', short: 'BL', color: '#1d4ed8', cardClass: 'card-bluecut', rates: { baseBuy: 170, baseSell: 250, moonBuy: 270, moonSell: 380, progBuy: 380, progSell: 520, hsphBuy: 240, hsphSell: 340, hcylBuy: 220, hcylSell: 310 } },
+        { id: 'greencut', label: 'Greencut', short: 'GC', color: '#047857', cardClass: 'card-greencut', rates: { baseBuy: 190, baseSell: 280, moonBuy: 290, moonSell: 410, progBuy: 410, progSell: 560, hsphBuy: 260, hsphSell: 370, hcylBuy: 240, hcylSell: 340 } },
+        { id: 'photosun', label: 'Photosun', short: 'PG', color: '#be185d', cardClass: 'card-photosun', rates: { baseBuy: 210, baseSell: 300, moonBuy: 320, moonSell: 450, progBuy: 460, progSell: 620, hsphBuy: 280, hsphSell: 390, hcylBuy: 260, hcylSell: 365 } },
+        { id: 'bluecut_photosun', label: 'Bluecut Photosun', short: 'BLPG', color: '#dc2626', cardClass: 'card-bluecut_photosun', rates: { baseBuy: 320, baseSell: 450, moonBuy: 450, moonSell: 620, progBuy: 590, progSell: 800, hsphBuy: 400, hsphSell: 550, hcylBuy: 380, hcylSell: 520 } },
+        { id: 'greencut_photosun', label: 'Greencut Photosun', short: 'GCPG', color: '#0f766e', cardClass: 'card-greencut_photosun', rates: { baseBuy: 340, baseSell: 480, moonBuy: 470, moonSell: 650, progBuy: 620, progSell: 840, hsphBuy: 420, hsphSell: 580, hcylBuy: 400, hcylSell: 550 } }
       ];
 
       function getCategory(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[0]; }
@@ -903,7 +903,11 @@
           moonBuy: Math.max(0, safeNum(r.moonBuy ?? r.moon, def.moonBuy)),
           moonSell: Math.max(0, safeNum(r.moonSell ?? r.moon, def.moonSell)),
           progBuy: Math.max(0, safeNum(r.progBuy ?? r.progressive, def.progBuy)),
-          progSell: Math.max(0, safeNum(r.progSell ?? r.progressive, def.progSell))
+          progSell: Math.max(0, safeNum(r.progSell ?? r.progressive, def.progSell)),
+          hsphBuy: Math.max(0, safeNum(r.hsphBuy ?? r.highSphBuy, def.hsphBuy)),
+          hsphSell: Math.max(0, safeNum(r.hsphSell ?? r.highSphSell, def.hsphSell)),
+          hcylBuy: Math.max(0, safeNum(r.hcylBuy ?? r.highCylBuy, def.hcylBuy)),
+          hcylSell: Math.max(0, safeNum(r.hcylSell ?? r.highCylSell, def.hcylSell))
         };
       }
 
@@ -1561,7 +1565,7 @@
         document.getElementById('cloudDbUrlInput').value = syncCfg.dbUrl || DEFAULT_FIREBASE_URL; document.getElementById('cloudRoomCodeInput').value = syncCfg.roomCode || DEFAULT_ROOM_CODE;
         document.getElementById('rateSettingsFields').innerHTML = CATEGORIES.map(c => {
           const pr = normalizeCategoryRates(c.id, ws.pricing[c.id]);
-          return `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#ffffff;"><div style="font-size:14.5px;font-weight:900;color:${c.color};margin-bottom:4px;">${c.label} (${c.short})</div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_base_buy">Base Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_base_buy" min="0" value="${pr.baseBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_base_sell">Base Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_base_sell" min="0" value="${pr.baseSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_moon_buy">Moon Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_buy" min="0" value="${pr.moonBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_moon_sell">Moon Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_sell" min="0" value="${pr.moonSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row" style="margin-bottom:0;"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_prog_buy">VLX Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_buy" min="0" value="${pr.progBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_prog_sell">VLX Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_sell" min="0" value="${pr.progSell}" style="height:36px;font-size:14px;" /></div></div></div>`;
+          return `<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#ffffff;"><div style="font-size:14.5px;font-weight:900;color:${c.color};margin-bottom:4px;">${c.label} (${c.short})</div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_base_buy">Base Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_base_buy" min="0" value="${pr.baseBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_base_sell">Base Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_base_sell" min="0" value="${pr.baseSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_moon_buy">Moon Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_buy" min="0" value="${pr.moonBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_moon_sell">Moon Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_moon_sell" min="0" value="${pr.moonSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_prog_buy">VLX Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_buy" min="0" value="${pr.progBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_prog_sell">VLX Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_prog_sell" min="0" value="${pr.progSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_hsph_buy">H.SPH Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_hsph_buy" min="0" value="${pr.hsphBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_hsph_sell">H.SPH Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_hsph_sell" min="0" value="${pr.hsphSell}" style="height:36px;font-size:14px;" /></div></div><div class="rate-variant-row" style="margin-bottom:0;"><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_hcyl_buy">H.CYL Buy (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_hcyl_buy" min="0" value="${pr.hcylBuy}" style="height:36px;font-size:14px;" /></div><div class="field-group" style="margin-bottom:0;"><label for="rate_${c.id}_hcyl_sell">H.CYL Sell (৳)</label><input class="ctrl" type="number" step="any" id="rate_${c.id}_hcyl_sell" min="0" value="${pr.hcylSell}" style="height:36px;font-size:14px;" /></div></div></div>`;
         }).join('');
       }
 
@@ -1587,7 +1591,7 @@
 
         const highPower = [];
         for (let v = 625; v <= 1000; v += 25) highPower.push({ power: `-${v}`, dividerAfter: v === 1000 });
-        addGroup('high_power', 'H.SPH', 'H.SPH', '-625 to -1000', highPower);
+        addGroup('high_power', 'H.SPH', 'H.SPH', null, highPower);
 
         const plusSph = [{ power: 'plano', dividerAfter: false }];
         for (let v = 25; v <= 600; v += 25) plusSph.push({ power: `+${v}`, dividerAfter: v === 600 });
@@ -1599,7 +1603,7 @@
 
         const highCyl = [];
         for (let v = 225; v <= 400; v += 25) highCyl.push({ power: `-${v}c`, dividerAfter: v === 400 });
-        addGroup('high_cyl', 'H.CYL', 'H.CYL', '-225 to -400c', highCyl);
+        addGroup('high_cyl', 'H.CYL', 'H.CYL', null, highCyl);
 
         const plusCyl = [];
         for (let v = 25; v <= 200; v += 25) plusCyl.push({ power: `+${v}c`, dividerAfter: v === 200 });
@@ -1607,7 +1611,7 @@
 
         for (let cyl = 25; cyl <= 200; cyl += 25) {
           const compList = []; for (let sph = 25; sph <= 600; sph += 25) compList.push({ power: `-${sph}-${cyl}c`, dividerAfter: sph === 600 });
-          addGroup(`comp_${cyl}`, `-sph-${cyl}cyl`, (cyl === 25 || cyl === 125) ? 'com' : null, cyl === 25 ? '100cyl' : (cyl === 125 ? '-200cyl' : null), compList);
+          addGroup(`comp_${cyl}`, `-sph-${cyl}cyl`, (cyl === 25 || cyl === 125) ? 'com' : null, cyl === 25 ? '-100cyl' : (cyl === 125 ? '-200cyl' : null), compList);
         }
         function buildStackedAdditionList(suffix) {
           const list = []; for (let add = 75; add <= 300; add += 25) list.push({ power: `plano/+${add}${suffix}`, dividerAfter: add === 300 });
@@ -1622,7 +1626,15 @@
       function rebuildCatalog() { CATALOG = buildCatalog(); }
       function getVisionTitleByGroupId(groupId) { const g = CATALOG.groups.find(x => x.id === groupId); if (g) return g.title; if (!groupId) return '-'; if (groupId === 'high_power') return 'H.SPH'; if (groupId === 'high_cyl') return 'H.CYL'; if (groupId.startsWith('comp_')) return `-sph-${groupId.replace('comp_', '')}cyl`; return groupId; }
       function stockKey(catId, groupId, power) { return `${catId}|${groupId}|${power}`; }
-      function getVariantPrices(catId, groupId) { const ws = getActiveWorkspace(); const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]); if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell }; if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell }; return { buy: pr.baseBuy, sell: pr.baseSell }; }
+      function getVariantPrices(catId, groupId) {
+        const ws = getActiveWorkspace();
+        const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]);
+        if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell };
+        if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell };
+        if (groupId === 'high_power') return { buy: pr.hsphBuy, sell: pr.hsphSell };
+        if (groupId === 'high_cyl') return { buy: pr.hcylBuy, sell: pr.hcylSell };
+        return { buy: pr.baseBuy, sell: pr.baseSell };
+      }
       function getCellTotal(catId, groupId, power) { const entry = getActiveWorkspace().stock[stockKey(catId, groupId, power)]; return entry ? Object.values(entry).reduce((s, n) => s + safeNum(n, 0), 0) : 0; }
       function getCompanyCellStock(catId, groupId, power, companyName) { const entry = getActiveWorkspace().stock[stockKey(catId, groupId, power)]; if (!entry) return 0; const found = findCompanyKeyCaseInsensitive(entry, companyName); return found ? safeNum(entry[found], 0) : 0; }
       function getGroupCategoryTotal(catId, groupId) { const grp = CATALOG.groups.find(g => g.id === groupId); if (!grp) return 0; let sum = 0; for (let i = 0; i < grp.powers.length; i++) sum += getCellTotal(catId, groupId, grp.powers[i].power); return sum; }
@@ -2209,7 +2221,7 @@
         document.getElementById('profLogoInput').addEventListener('change', (e) => { const ws = getActiveWorkspace(); const file = e.target.files && e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { ws.profile.logoDataUrl = ev.target.result; saveState(appState); renderShopHeader(); }; reader.readAsDataURL(file); });
         document.getElementById('removeLogoBtn').addEventListener('click', () => { getActiveWorkspace().profile.logoDataUrl = ''; saveState(appState); renderShopHeader(); });
         document.getElementById('shopProfileForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.profile.shopName = document.getElementById('profShopName').value.trim(); ws.profile.address = document.getElementById('profAddress').value.trim(); ws.profile.ownerName = document.getElementById('profOwnerName').value.trim(); ws.profile.whatsappId = document.getElementById('profWhatsappId').value.trim(); saveState(appState); renderShopHeader(); showToast('Shop profile saved'); });
-        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const def = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_base_buy`).value) || def.baseBuy), baseSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_base_sell`).value) || def.baseSell), moonBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_moon_buy`).value) || def.moonBuy), moonSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_moon_sell`).value) || def.moonSell), progBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_prog_buy`).value) || def.progBuy), progSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_prog_sell`).value) || def.progSell) }; }); saveState(appState); refreshAllViews(); showToast('Rates saved'); });
+        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const def = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_base_buy`).value) || def.baseBuy), baseSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_base_sell`).value) || def.baseSell), moonBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_moon_buy`).value) || def.moonBuy), moonSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_moon_sell`).value) || def.moonSell), progBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_prog_buy`).value) || def.progBuy), progSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_prog_sell`).value) || def.progSell), hsphBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_hsph_buy`).value) || def.hsphBuy), hsphSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_hsph_sell`).value) || def.hsphSell), hcylBuy: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_hcyl_buy`).value) || def.hcylBuy), hcylSell: Math.max(0, parseFloat(document.getElementById(`rate_${c.id}_hcyl_sell`).value) || def.hcylSell) }; }); saveState(appState); refreshAllViews(); showToast('Rates saved'); });
         document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile);
         document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
         document.getElementById('restoreBackupInput').addEventListener('change', (e) => { restoreBackupFromFile(e.target.files && e.target.files[0]); e.target.value = ''; });
