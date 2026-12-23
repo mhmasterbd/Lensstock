@@ -380,8 +380,8 @@
         <button type="button" class="btn btn-success" id="verifyOtpAndResetBtn" style="width:100%;">Set Password</button>
       </div>
 
-      <details style="margin-top:14px;">
-        <summary style="font-size:13px;font-weight:900;cursor:pointer;">☁ Cloud Login (প্রতি ফোনে একবার)</summary>
+      <details id="cloudLoginDetails" class="hidden" style="margin-top:14px;">
+        <summary style="font-size:13px;font-weight:900;cursor:pointer;">☁ Cloud Login (Setup)</summary>
         <form id="cloudAuthForm" style="margin-top:8px;">
           <div class="field-group"><label for="caKey">Firebase Web API Key</label><input class="ctrl" type="text" id="caKey" autocapitalize="none" spellcheck="false" required /></div>
           <div class="field-group"><label for="caEmail">Cloud Email</label><input class="ctrl" type="email" id="caEmail" required /></div>
@@ -424,7 +424,6 @@
         </div>
       </div>
 
-      <!-- STOCK + LOW STOCK AT BOTTOM -->
       <section class="view-panel active" id="view-stock">
         <div class="panel-card" id="stockContentBox">
           <div class="panel-header">
@@ -462,7 +461,6 @@
         </div>
       </section>
 
-      <!-- WHOLESALE -->
       <section class="view-panel" id="view-wholesale">
         <div class="panel-card" id="saleContentBox">
           <div class="panel-header">
@@ -507,7 +505,6 @@
         </div>
       </section>
 
-      <!-- RETAIL + PRIVATE OWNER CUSTOMERS -->
       <section class="view-panel" id="view-retail">
         <div class="panel-card">
           <div class="panel-header">
@@ -574,7 +571,6 @@
         </div>
       </section>
 
-      <!-- ADMIN -->
       <section class="view-panel" id="view-admin">
         <div class="panel-card">
           <div class="panel-header">
@@ -636,7 +632,6 @@
         </div>
       </section>
 
-      <!-- SETTINGS -->
       <section class="view-panel" id="view-settings">
         <div class="panel-card" id="settingsContentBox">
           <div class="panel-header"><div class="panel-header-top"><h2 class="panel-title">Settings</h2></div></div>
@@ -777,6 +772,8 @@
 
       const DEFAULT_FIREBASE_URL = 'https://lensstock-8ae74-default-rtdb.asia-southeast1.firebasedatabase.app';
       const DEFAULT_ROOM_CODE = 'default_shop';
+      const DEFAULT_CLOUD_API_KEY = 'AIzaSyAXnxggK9gjNcJiIMK0DNdFH8rpSVR0WOA';
+      const DEFAULT_CLOUD_EMAIL = 'mhmasterbd@gmail.com';
 
       const STORAGE_KEY = 'optical_lens_owner_workspaces_v4';
       const STORAGE_MIRROR_KEY = 'optical_lens_owner_workspaces_v4_backup_mirror';
@@ -1171,7 +1168,6 @@
       const META_KEY = 'optical_lens_sync_meta_v5';
       const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
 
-      // Firebase key-এ . # $ / [ ] চলে না, তাই এনকোড/ডিকোড
       const encKey = k => k.replace(/[%.#$\/\[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
       const decKey = k => k.replace(/%(25|2E|23|24|2F|5B|5D)/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
       function mapKeys(v, fn) {
@@ -1199,7 +1195,7 @@
         const B = toMap(base), L = toMap(local), R = toMap(remote), out = [];
         new Set([...L.keys(), ...R.keys()]).forEach(id => {
           const b = B.get(id), l = L.get(id), r = R.get(id);
-          if (b && (!l || !r)) return;               // এক ডিভাইসে ডিলিট হয়েছে
+          if (b && (!l || !r)) return;
           if (l && r) out.push(mergeItem ? mergeItem(b || {}, l, r) : pick(b, l, r));
           else out.push(clone(l || r));
         });
@@ -1211,7 +1207,6 @@
         new Set([...Object.keys(l || {}), ...Object.keys(r || {})]).forEach(k => {
           const bk = (b || {})[k] || {}, lk = (l || {})[k] || {}, rk = (r || {})[k] || {};
           new Set([...Object.keys(lk), ...Object.keys(rk)]).forEach(c => {
-            // ক্লাউডের পরিমাণ + এই ডিভাইসে যতটুকু বদলেছে
             const q = Math.round((safeNum(rk[c]) + safeNum(lk[c]) - safeNum(bk[c])) * 1000) / 1000;
             if (q > 0) (out[k] = out[k] || {})[c] = q;
           });
@@ -1242,7 +1237,6 @@
         return out;
       }
 
-      // এই আপডেটের পর প্রথম সিঙ্ক
       function firstWorkspace(local, remote) {
         if (!workspaceHasMeaningfulData(local)) return normWs(remote);
         if (!workspaceHasMeaningfulData(remote)) return normWs(local);
@@ -1266,30 +1260,89 @@
         return cleanUsers(Array.from(map.values()));
       }
 
-      /* ---- Firebase Authentication ---- */
+      /* ---- Firebase Authentication + Default API Key Lock ---- */
       function loadAuth() { try { return JSON.parse(window.localStorage.getItem(AUTH_KEY)) || null; } catch (e) { return null; } }
       let cloudAuth = loadAuth(), idToken = '', idTokenExp = 0;
+
+      function getEffectiveCloudApiKey() {
+        const savedKey = cloudAuth && cloudAuth.apiKey ? String(cloudAuth.apiKey).trim() : '';
+        return savedKey || DEFAULT_CLOUD_API_KEY;
+      }
+
+      function getEffectiveCloudEmail() {
+        const savedEmail = cloudAuth && cloudAuth.email ? String(cloudAuth.email).trim() : '';
+        return savedEmail || DEFAULT_CLOUD_EMAIL;
+      }
+
+      function lockCloudLoginUi() {
+        const det = document.getElementById('cloudLoginDetails');
+        const allowSetup = new URLSearchParams(window.location.search).get('cloud_setup') === '1';
+        if (det) det.classList.toggle('hidden', !allowSetup);
+
+        const keyInput = document.getElementById('caKey');
+        const emailInput = document.getElementById('caEmail');
+        if (keyInput) {
+          keyInput.value = getEffectiveCloudApiKey();
+          keyInput.readOnly = !allowSetup;
+        }
+        if (emailInput) {
+          emailInput.value = getEffectiveCloudEmail();
+          emailInput.readOnly = !allowSetup;
+        }
+      }
+
       async function firebaseSignIn(apiKey, email, password) {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, returnSecureToken: true }) });
+        const effectiveKey = (apiKey || getEffectiveCloudApiKey()).trim();
+        const effectiveEmail = (email || getEffectiveCloudEmail()).trim();
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(effectiveKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: effectiveEmail, password, returnSecureToken: true }) });
         if (!res.ok) return false;
         const d = await res.json();
-        cloudAuth = { apiKey, email, refreshToken: d.refreshToken };
+        cloudAuth = { apiKey: effectiveKey, email: effectiveEmail, refreshToken: d.refreshToken };
         idToken = d.idToken; idTokenExp = Date.now() + (safeNum(d.expiresIn, 3600) - 120) * 1000;
         window.localStorage.setItem(AUTH_KEY, JSON.stringify(cloudAuth));
         return true;
       }
+
       async function getIdToken() {
-        if (!cloudAuth) return '';
+        const apiKey = getEffectiveCloudApiKey();
+        if (!cloudAuth || !cloudAuth.refreshToken || !apiKey) return '';
         if (idToken && Date.now() < idTokenExp) return idToken;
-        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(cloudAuth.apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cloudAuth.refreshToken)}` });
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cloudAuth.refreshToken)}` });
         if (!res.ok) throw new Error('auth');
         const d = await res.json();
         idToken = d.id_token; idTokenExp = Date.now() + (safeNum(d.expires_in, 3600) - 120) * 1000;
+        if (d.refresh_token) {
+          cloudAuth.refreshToken = d.refresh_token;
+          cloudAuth.apiKey = apiKey;
+          window.localStorage.setItem(AUTH_KEY, JSON.stringify(cloudAuth));
+        }
         return idToken;
       }
+
       async function cloudFetch(url, options) {
         const token = await getIdToken();
         return fetch(token ? `${url}${url.includes('?') ? '&' : '?'}auth=${encodeURIComponent(token)}` : url, options);
+      }
+
+      async function autoRestoreCloudSession() {
+        const apiKey = getEffectiveCloudApiKey();
+        if (!apiKey) {
+          setSyncBadge('err', 'API Key Missing');
+          return false;
+        }
+        if (!cloudAuth || !cloudAuth.refreshToken) {
+          setSyncBadge('', 'Cloud Login দিন');
+          return false;
+        }
+        cloudAuth.apiKey = apiKey;
+        try {
+          await getIdToken();
+          setSyncBadge('live', 'Live Sync');
+          return true;
+        } catch (err) {
+          setSyncBadge('err', 'Cloud Login দিন');
+          return false;
+        }
       }
 
       /* ---- Sync ---- */
@@ -1319,7 +1372,6 @@
           if (modalIsOpen()) return false;
           const remote = data ? o.fromRemote(data) : null;
           const pend = meta.pending[name];
-          // আগের আপলোড পৌঁছেছিল কিন্তু উত্তর আসেনি: একই বিক্রি দুবার বাদ যাবে না
           if (pend && data && Object.values(data._writes || {}).includes(pend.id)) meta.bases[name] = pend.snap;
           delete meta.pending[name];
           const snap = clone(o.get());
@@ -1338,12 +1390,12 @@
             const headers = { 'Content-Type': 'application/json' };
             if (etag) headers['if-match'] = etag;
             const res = await cloudFetch(url, { method: 'PUT', headers, body: JSON.stringify(mapKeys(payload, encKey)) });
-            if (res.status === 412) { delete meta.pending[name]; continue; }  // অন্য ডিভাইস আগে লিখেছে, আবার মার্জ
+            if (res.status === 412) { delete meta.pending[name]; continue; }
             if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'auth' : 'net');
           }
           meta.bases[name] = merged; delete meta.pending[name];
           const now = o.get();
-          const result = same(now, snap) ? merged : o.merge(snap, now, merged); // আপলোডের সময়ে করা নতুন বদল
+          const result = same(now, snap) ? merged : o.merge(snap, now, merged);
           const changed = !same(now, result);
           o.set(result);
           saveMeta(meta);
@@ -1440,7 +1492,6 @@
       function saveState(stateObj, skipCloudPush) {
         const now = Date.now(); stateObj.updatedAt = now;
         const ownerKey = getActiveOwnerId() || 'admin_workspace';
-        // আসল ডেটা বদলালেই কেবল দোকানের সময় আপডেট হবে (লগইন/ব্যাকআপে নয়)
         const cur = stateObj.workspacesByOwnerId && stateObj.workspacesByOwnerId[ownerKey];
         const prev = loadState()?.workspacesByOwnerId?.[ownerKey];
         const content = w => w && [w.stock, (w.sales || []).map(x => [x.id, x.qty, x.amount, x.saleFor]), w.customers, w.profile];
@@ -2264,7 +2315,20 @@
       }
 
       async function initApp() {
-        ensureDefaultCloudConfig(); bindAuthInputGuards(); if (!window.localStorage.getItem(LEGACY_MIGRATED_FLAG)) { scanAndRecoverLegacyBrowserStorage(false); window.localStorage.setItem(LEGACY_MIGRATED_FLAG, '1'); } checkAndRunScheduled24hBackup(); syncAuthAndShellVisibility(); populateSettingsForms(); setupMarqueeInteraction(); bindPasswordEyeToggles(document); renderJumpPills('entryJumpPills', 'entryMatrixScroll'); renderJumpPills('saleJumpPills', 'saleMatrixScroll'); setupQtyPicker('retailFrameQty', 'retailFrameQtyPicker'); setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
+        ensureDefaultCloudConfig();
+        lockCloudLoginUi();
+        await autoRestoreCloudSession();
+        bindAuthInputGuards();
+        if (!window.localStorage.getItem(LEGACY_MIGRATED_FLAG)) { scanAndRecoverLegacyBrowserStorage(false); window.localStorage.setItem(LEGACY_MIGRATED_FLAG, '1'); }
+        checkAndRunScheduled24hBackup();
+        syncAuthAndShellVisibility();
+        populateSettingsForms();
+        setupMarqueeInteraction();
+        bindPasswordEyeToggles(document);
+        renderJumpPills('entryJumpPills', 'entryMatrixScroll');
+        renderJumpPills('saleJumpPills', 'saleMatrixScroll');
+        setupQtyPicker('retailFrameQty', 'retailFrameQtyPicker');
+        setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
 
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') {
@@ -2309,20 +2373,25 @@
           const ident = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase(), cloudPass = document.getElementById('forgotCloudPassInput').value, newPass = (document.getElementById('newResetPasswordInput').value || '').trim();
           if (!cloudAuth) { showToast('আগে Cloud Login দিন, অথবা Admin-কে বলুন'); return; }
           if (!ident || newPass.length < 6) { showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর'); return; }
-          if (!(await firebaseSignIn(cloudAuth.apiKey, cloudAuth.email, cloudPass).catch(() => false))) { showToast('Cloud পাসওয়ার্ড ভুল'); return; }
+          if (!(await firebaseSignIn(getEffectiveCloudApiKey(), getEffectiveCloudEmail(), cloudPass).catch(() => false))) { showToast('Cloud পাসওয়ার্ড ভুল'); return; }
           await syncNow();
           const target = (appState.users || []).find(u => u.userId.toLowerCase() === ident || (u.email || '').toLowerCase() === ident);
           if (!target) { showToast('অ্যাকাউন্ট পাওয়া যায়নি'); return; }
           await setUserPassword(target, newPass); saveState(appState); showAuthPanel('login'); showToast('Password updated');
         });
+
         document.getElementById('cloudAuthForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const ok = await firebaseSignIn(document.getElementById('caKey').value.trim(), document.getElementById('caEmail').value.trim(), document.getElementById('caPass').value).catch(() => false);
+          const apiKey = getEffectiveCloudApiKey();
+          const email = getEffectiveCloudEmail();
+          const pass = document.getElementById('caPass').value;
+          const ok = await firebaseSignIn(apiKey, email, pass).catch(() => false);
           document.getElementById('caPass').value = '';
           if (!ok) { showToast('Cloud Login ব্যর্থ'); return; }
-          await syncNow(); showToast('Cloud সংযুক্ত হয়েছে');
+          lockCloudLoginUi();
+          await syncNow();
+          showToast('Cloud সংযুক্ত হয়েছে');
         });
-        if (cloudAuth) { document.getElementById('caKey').value = cloudAuth.apiKey; document.getElementById('caEmail').value = cloudAuth.email; }
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
           e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud(true);
