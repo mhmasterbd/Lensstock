@@ -447,7 +447,7 @@
           </div>
           <div class="matrix-toolbar">
             <div class="jump-pills" id="entryJumpPills"></div>
-            <input type="text" class="search-box" id="entrySearch" placeholder="Filter power / group (e.g. High Power, high cylender, -750, -300c)..." />
+            <input type="text" class="search-box" id="entrySearch" placeholder="Filter power / group (e.g. H.SPH, H.CYL, -750, -300c)..." />
           </div>
           <div class="matrix-scroll" id="entryMatrixScroll">
             <table class="lens-matrix" id="entryMatrixTable"></table>
@@ -502,7 +502,7 @@
 
           <div class="matrix-toolbar">
             <div class="jump-pills" id="saleJumpPills"></div>
-            <input type="text" class="search-box" id="saleSearch" placeholder="Filter power / group (e.g. High Power, high cylender, -750, -300c)..." />
+            <input type="text" class="search-box" id="saleSearch" placeholder="Filter power / group (e.g. H.SPH, H.CYL, -750, -300c)..." />
           </div>
 
           <div class="matrix-scroll" id="saleMatrixScroll">
@@ -831,6 +831,10 @@
       const CURRENT_DEVICE_ID = getDeviceId();
 
       function encodeAuthKey(val) { return String(val || '').trim().toLowerCase().replace(/\./g, ',').replace(/[@#$[\]/]/g, '_'); }
+      function safeFirebaseKey(val) {
+        const clean = String(val || '').trim().replace(/[.#$[\]/]/g, '_').replace(/[^a-zA-Z0-9_-]/g, '_');
+        return clean || 'default_key';
+      }
       function normalizeSaleFor(val) { return String(val || '').trim().toLowerCase() === 'own' ? 'own' : 'others'; }
       function sanitizeId(raw) { return String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'); }
       function normalizePhoneKey(raw) { return String(raw || '').replace(/[^0-9]/g, ''); }
@@ -1123,7 +1127,7 @@
 
       function getDefaultCompanyName() { const ws = getActiveWorkspace(); const found = ws.brands.find(b => b.toLowerCase() === 'others'); return found || ws.brands[0] || 'Others'; }
       function getFirebaseBaseUrl() { const cfg = appState.cloudSync || loadCloudConfig(); const baseUrl = (cfg.dbUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, ''); return baseUrl && baseUrl.startsWith('http') ? baseUrl : ''; }
-      function getRoomCode() { const cfg = appState.cloudSync || loadCloudConfig(); return (cfg.roomCode || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '_'); }
+      function getRoomCode() { const cfg = appState.cloudSync || loadCloudConfig(); return safeFirebaseKey(cfg.roomCode || DEFAULT_ROOM_CODE); }
       function getFirebaseEndpoint() { const baseUrl = getFirebaseBaseUrl(); return baseUrl ? `${baseUrl}/lens_shops/${getRoomCode()}.json` : ''; }
 
       function setSyncBadge(status, label) {
@@ -1150,20 +1154,29 @@
 
       async function syncActiveUserNode(userObj) {
         const baseUrl = getFirebaseBaseUrl(); if (!baseUrl || !userObj || !userObj.userId) return;
-        const authKey = encodeAuthKey(userObj.email || userObj.userId); if (!authKey) return;
+        const authKey = safeFirebaseKey(encodeAuthKey(userObj.email || userObj.userId)); if (!authKey) return;
         try {
           await fetch(`${baseUrl}/activeUsers/${authKey}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: userObj.userId, username: userObj.username || userObj.userId, fullName: userObj.fullName || userObj.username || '', shopName: userObj.shopName || '', email: userObj.email || '', phone: userObj.phone || '', role: userObj.role || 'owner', ownerId: userObj.ownerId || null, status: userObj.locked ? 'locked' : 'approved', updatedAt: Date.now() }) });
-          await fetch(`${baseUrl}/activeUsers/${authKey}/allowedDevices/${encodeAuthKey(CURRENT_DEVICE_ID)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lastLoginAt: Date.now() }) });
+          await fetch(`${baseUrl}/activeUsers/${authKey}/allowedDevices/${safeFirebaseKey(CURRENT_DEVICE_ID)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lastLoginAt: Date.now() }) });
         } catch (err) {}
       }
 
       async function deleteActiveUserNode(userObj) {
         const baseUrl = getFirebaseBaseUrl(); if (!baseUrl || !userObj) return;
-        const authKey = encodeAuthKey(userObj.email || userObj.userId); if (!authKey) return;
+        const authKey = safeFirebaseKey(encodeAuthKey(userObj.email || userObj.userId)); if (!authKey) return;
         try { await fetch(`${baseUrl}/activeUsers/${authKey}.json`, { method: 'DELETE' }); } catch (err) {}
       }
 
       let syncInFlight = null, pendingSyncQueued = false;
+
+      async function putJsonSafe(url, payload) {
+        try {
+          const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          return res.ok;
+        } catch (err) {
+          return false;
+        }
+      }
 
       function flushCloudSyncKeepalive() {
         const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
@@ -1172,7 +1185,7 @@
         const wsObj = appState.workspacesByOwnerId && appState.workspacesByOwnerId[ownerKey];
         if (!wsObj) return;
         try {
-          fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(ownerKey)}.json`, {
+          fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${safeFirebaseKey(ownerKey)}.json`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(wsObj),
@@ -1191,45 +1204,58 @@
       async function pushStateToCloud(immediate, targetOwnerIdOverride) {
         const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
         if (!baseUrl) { setSyncBadge('', 'Local'); return false; }
+        if (navigator.onLine === false) { setSyncBadge('err', 'Offline'); return false; }
         if (syncInFlight) { pendingSyncQueued = true; return syncInFlight; }
         syncInFlight = (async () => {
           try {
             setSyncBadge('', 'Syncing...');
             const ownerKey = targetOwnerIdOverride || getActiveOwnerId() || 'admin_workspace';
             const wsObj = appState.workspacesByOwnerId[ownerKey];
-            const promises = [
-              fetch(`${baseUrl}/lens_shops/${room}/users.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.users || []) }),
-              fetch(`${baseUrl}/lens_shops/${room}/updatedAt.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.updatedAt || Date.now()) })
-            ];
+            const usersOk = await putJsonSafe(`${baseUrl}/lens_shops/${room}/users.json`, appState.users || []);
+            let wsOk = true;
             if (wsObj) {
-              promises.push(fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(ownerKey)}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(wsObj) }));
+              wsOk = await putJsonSafe(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${safeFirebaseKey(ownerKey)}.json`, wsObj);
             }
-            if (isCurrentUserAdmin() && Array.isArray(appState.autoBackups)) {
-              promises.push(fetch(`${baseUrl}/lens_shops/${room}/autoBackups.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState.autoBackups.slice(0, 30)) }));
-            }
-            const results = await Promise.all(promises);
-            if (results.every(r => r.ok)) {
+            if (usersOk && wsOk) {
+              await putJsonSafe(`${baseUrl}/lens_shops/${room}/updatedAt.json`, appState.updatedAt || Date.now());
+              if (isCurrentUserAdmin() && Array.isArray(appState.autoBackups)) {
+                await putJsonSafe(`${baseUrl}/lens_shops/${room}/autoBackups.json`, appState.autoBackups.slice(0, 20));
+              }
               hasUnsyncedLocalChanges = false;
               setSyncBadge('live', 'Live Sync');
               return true;
             }
-            setSyncBadge('err', 'Sync Err'); return false;
-          } catch (err) { setSyncBadge('err', 'Offline'); return false; }
-          finally { syncInFlight = null; if (pendingSyncQueued) { pendingSyncQueued = false; setTimeout(() => pushStateToCloud(true), 250); } }
+            setSyncBadge('err', 'Sync Err');
+            return false;
+          } catch (err) {
+            setSyncBadge('err', 'Offline');
+            return false;
+          } finally {
+            syncInFlight = null;
+            if (pendingSyncQueued) { pendingSyncQueued = false; setTimeout(() => pushStateToCloud(true), 250); }
+          }
         })();
         return syncInFlight;
       }
 
       async function pullStateFromCloud(silent) {
         const url = getFirebaseEndpoint(); if (!url) { setSyncBadge('', 'Local'); return false; }
+        if (navigator.onLine === false) { setSyncBadge('err', 'Offline'); return false; }
         if (syncInFlight) return syncInFlight;
         syncInFlight = (async () => {
           try {
             if (!silent) setSyncBadge('', 'Syncing...');
             const res = await fetch(url, { cache: 'no-store' });
-            if (!res.ok) { setSyncBadge('err', 'Sync Err'); return false; }
-            const remote = await res.json(); setSyncBadge('live', 'Live Sync');
-            if (!remote || typeof remote !== 'object') return true;
+            if (!res.ok) {
+              setSyncBadge('err', res.status === 401 || res.status === 403 ? 'Rule Err' : 'Sync Err');
+              return false;
+            }
+            const remote = await res.json();
+            if (!remote || typeof remote !== 'object') {
+              if (hasUnsyncedLocalChanges) await pushStateToCloud(true);
+              else setSyncBadge('live', 'Live Sync');
+              return true;
+            }
             appState.users = mergeUsersList(appState.users, remote.users);
             const remoteWs = remote.workspacesByOwnerId && typeof remote.workspacesByOwnerId === 'object' ? remote.workspacesByOwnerId : {};
             const mergedWs = { ...(appState.workspacesByOwnerId || {}) };
@@ -1256,13 +1282,17 @@
             const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
             persistLocalOnly(appState);
             if (hasUnsyncedLocalChanges) {
-              setTimeout(() => pushStateToCloud(true), 300);
+              await pushStateToCloud(true);
+            } else {
+              setSyncBadge('live', 'Live Sync');
             }
             if (anyRemoteAdopted && !modalOpen && !isTyping) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
             if (!silent) showToast('Synced latest data from Cloud');
             return true;
-          } catch (err) { setSyncBadge('err', 'Offline'); return false; }
-          finally { syncInFlight = null; }
+          } catch (err) {
+            setSyncBadge('err', 'Offline');
+            return false;
+          } finally { syncInFlight = null; }
         })();
         return syncInFlight;
       }
@@ -1435,7 +1465,7 @@
           for (const sub of subUsers) await deleteActiveUserNode(sub);
           appState.users = (appState.users || []).filter(u => u.userId !== target.userId && !(u.role === 'subuser' && u.ownerId === target.userId));
           delete appState.workspacesByOwnerId[target.userId];
-          if (baseUrl) { try { await fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${encodeAuthKey(target.userId)}.json`, { method: 'DELETE' }); } catch (e) {} }
+          if (baseUrl) { try { await fetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${safeFirebaseKey(target.userId)}.json`, { method: 'DELETE' }); } catch (e) {} }
         } else { appState.users = (appState.users || []).filter(u => u.userId !== target.userId); }
         if (activeUserId === target.userId) setSessionUser(null, null);
         saveState(appState, true); await pushStateToCloud(true); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel(); refreshAllViews();
@@ -1552,7 +1582,7 @@
 
         const highPower = [];
         for (let v = 625; v <= 1000; v += 25) highPower.push({ power: `-${v}`, dividerAfter: v === 1000 });
-        addGroup('high_power', 'High Power', 'High Power', '-625 to -1000', highPower);
+        addGroup('high_power', 'H.SPH', 'H.SPH', '-625 to -1000', highPower);
 
         const plusSph = [{ power: 'plano', dividerAfter: false }];
         for (let v = 25; v <= 600; v += 25) plusSph.push({ power: `+${v}`, dividerAfter: v === 600 });
@@ -1564,7 +1594,7 @@
 
         const highCyl = [];
         for (let v = 225; v <= 400; v += 25) highCyl.push({ power: `-${v}c`, dividerAfter: v === 400 });
-        addGroup('high_cyl', 'high cylender', 'high cylender', '-225 to -400c', highCyl);
+        addGroup('high_cyl', 'H.CYL', 'H.CYL', '-225 to -400c', highCyl);
 
         const plusCyl = [];
         for (let v = 25; v <= 200; v += 25) plusCyl.push({ power: `+${v}c`, dividerAfter: v === 200 });
@@ -1585,7 +1615,7 @@
 
       let CATALOG = buildCatalog();
       function rebuildCatalog() { CATALOG = buildCatalog(); }
-      function getVisionTitleByGroupId(groupId) { const g = CATALOG.groups.find(x => x.id === groupId); if (g) return g.title; if (!groupId) return '-'; if (groupId === 'high_power') return 'High Power'; if (groupId === 'high_cyl') return 'high cylender'; if (groupId.startsWith('comp_')) return `-sph-${groupId.replace('comp_', '')}cyl`; return groupId; }
+      function getVisionTitleByGroupId(groupId) { const g = CATALOG.groups.find(x => x.id === groupId); if (g) return g.title; if (!groupId) return '-'; if (groupId === 'high_power') return 'H.SPH'; if (groupId === 'high_cyl') return 'H.CYL'; if (groupId.startsWith('comp_')) return `-sph-${groupId.replace('comp_', '')}cyl`; return groupId; }
       function stockKey(catId, groupId, power) { return `${catId}|${groupId}|${power}`; }
       function getVariantPrices(catId, groupId) { const ws = getActiveWorkspace(); const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]); if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell }; if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell }; return { buy: pr.baseBuy, sell: pr.baseSell }; }
       function getCellTotal(catId, groupId, power) { const entry = getActiveWorkspace().stock[stockKey(catId, groupId, power)]; return entry ? Object.values(entry).reduce((s, n) => s + safeNum(n, 0), 0) : 0; }
@@ -2136,7 +2166,7 @@
           const foundUser = (appState.users || []).find(u => (u.userId.toLowerCase() === ident || (u.username || '').toLowerCase() === ident || (u.email || '').toLowerCase() === ident || (u.phone || '').toLowerCase() === ident) && u.password === pass);
           if (!foundUser) { showToast('Invalid credentials'); return; }
           if (foundUser.locked) { showToast('Account locked'); return; }
-          foundUser.status = 'approved'; foundUser.allowedDevices = { ...(foundUser.allowedDevices || {}), [encodeAuthKey(CURRENT_DEVICE_ID)]: { lastLoginAt: Date.now() } };
+          foundUser.status = 'approved'; foundUser.allowedDevices = { ...(foundUser.allowedDevices || {}), [safeFirebaseKey(CURRENT_DEVICE_ID)]: { lastLoginAt: Date.now() } };
           setSessionUser(foundUser.userId, null); document.getElementById('loginPasswordInput').value = ''; saveState(appState, true); await syncActiveUserNode(foundUser);
           rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Welcome, ${foundUser.userId}`);
         });
@@ -2147,7 +2177,7 @@
           if (!fullName || !rawOwnerId || !shopName || !email || !phone || !password) return;
           const cleanOwnerId = sanitizeId(rawOwnerId) || 'owner';
           if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanOwnerId)) { showToast('Owner ID already in use'); return; }
-          const newOwner = { userId: cleanOwnerId, username: cleanOwnerId, fullName, shopName, email, phone, password, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now(), allowedDevices: { [encodeAuthKey(CURRENT_DEVICE_ID)]: { registeredAt: Date.now() } } };
+          const newOwner = { userId: cleanOwnerId, username: cleanOwnerId, fullName, shopName, email, phone, password, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now(), allowedDevices: { [safeFirebaseKey(CURRENT_DEVICE_ID)]: { registeredAt: Date.now() } } };
           appState.users.push(newOwner); const ws = createWorkspaceData(shopName, fullName); ws.profile.ownerName = fullName; ws.profile.shopName = shopName; appState.workspacesByOwnerId[cleanOwnerId] = ws;
           setSessionUser(cleanOwnerId, null); saveState(appState, true); await syncActiveUserNode(newOwner); await pushStateToCloud(true, cleanOwnerId);
           document.getElementById('registerRequestForm').reset(); rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Shop "${cleanOwnerId}" created`);
