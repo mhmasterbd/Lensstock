@@ -242,6 +242,7 @@
     .sale-sub { font-size: 13.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
     .settings-box { border: 1px solid var(--border-light); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
     .settings-box-title { margin: 0 0 8px; font-size: 16px; font-weight: 900; color: var(--text-main); }
+    .settings-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
     .field-group label { font-size: 13px; font-weight: 800; color: var(--text-muted); }
     .qty-picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
@@ -686,7 +687,14 @@
           </div>
 
           <div class="settings-box">
-            <h3 class="settings-box-title">Live Cloud Sync (Scoped per Owner)</h3>
+            <div class="settings-box-head">
+              <h3 class="settings-box-title" style="margin:0;">Live Cloud Sync (Scoped per Owner)</h3>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="sync-pill" id="settingsCloudAuthPill">Not Connected</span>
+                <button type="button" class="btn btn-primary btn-sm" id="openCloudLoginModalBtn">☁ Cloud Log In</button>
+                <button type="button" class="btn btn-outline btn-sm hidden" id="disconnectCloudAuthBtn">Disconnect</button>
+              </div>
+            </div>
             <form id="cloudSyncForm">
               <div class="field-group">
                 <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
@@ -1141,11 +1149,81 @@
       function getRoomCode() { const cfg = appState.cloudSync || loadCloudConfig(); return safeFirebaseKey(cfg.roomCode || DEFAULT_ROOM_CODE); }
       function getFirebaseEndpoint() { const baseUrl = getFirebaseBaseUrl(); return baseUrl ? `${baseUrl}/lens_shops/${getRoomCode()}.json` : ''; }
 
+      function updateSettingsCloudAuthUI() {
+        const pill = document.getElementById('settingsCloudAuthPill');
+        const loginBtn = document.getElementById('openCloudLoginModalBtn');
+        const discBtn = document.getElementById('disconnectCloudAuthBtn');
+        const connected = !!(cloudAuth && cloudAuth.refreshToken);
+        if (pill) {
+          pill.className = 'sync-pill' + (connected ? ' live' : '');
+          pill.textContent = connected ? `Connected (${getEffectiveCloudEmail()})` : 'Not Connected';
+        }
+        if (loginBtn) loginBtn.textContent = connected ? '☁ Switch Account' : '☁ Cloud Log In';
+        if (discBtn) discBtn.classList.toggle('hidden', !connected);
+      }
+
       function setSyncBadge(status, label) {
         const pill = document.getElementById('cloudSyncPill');
         if (pill) { pill.className = 'sync-pill' + (status === 'live' ? ' live' : status === 'err' ? ' err' : ''); pill.textContent = label; }
         const authPill = document.getElementById('authCloudStatus');
         if (authPill) { authPill.className = 'sync-pill' + (status === 'live' ? ' live' : status === 'err' ? ' err' : ''); authPill.textContent = label; }
+        updateSettingsCloudAuthUI();
+      }
+
+      function openCloudLoginModal() {
+        const modal = document.getElementById('actionModal');
+        const allowSetup = new URLSearchParams(window.location.search).get('cloud_setup') === '1';
+        const curKey = getEffectiveCloudApiKey();
+        const curEmail = getEffectiveCloudEmail();
+        document.getElementById('actionModalTitle').textContent = '☁ Cloud Log In';
+        document.getElementById('actionModalBody').innerHTML = `
+          <div class="stock-breakdown-box">Firebase Cloud অ্যাকাউন্ট দিয়ে কানেক্ট করলে Stock, Wholesale ও Retail লাইভ সিঙ্ক হবে।</div>
+          <form id="modalCloudLoginForm" autocomplete="off">
+            <div class="field-group">
+              <label for="mCaKey">Firebase Web API Key</label>
+              <input class="ctrl" type="text" id="mCaKey" value="${escapeHtml(curKey)}" autocapitalize="none" spellcheck="false" ${allowSetup ? '' : 'readonly'} required />
+            </div>
+            <div class="field-group">
+              <label for="mCaEmail">Cloud Email</label>
+              <input class="ctrl" type="email" id="mCaEmail" value="${escapeHtml(curEmail)}" ${allowSetup ? '' : 'readonly'} required />
+            </div>
+            <div class="field-group" style="margin-bottom:12px;">
+              <label for="mCaPass">Cloud Password</label>
+              <div class="password-wrap">
+                <input class="ctrl" type="password" id="mCaPass" placeholder="Enter cloud password" autocomplete="current-password" required />
+                <button type="button" class="eye-toggle-btn" data-toggle-pass="mCaPass">👁</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline" id="modalCancelCloudBtn">Cancel</button>
+              <button type="submit" class="btn btn-success" id="modalSubmitCloudBtn">Connect &amp; Sync</button>
+            </div>
+          </form>
+        `;
+        modal.classList.add('open');
+        bindPasswordEyeToggles(document.getElementById('actionModalBody'));
+        document.getElementById('modalCancelCloudBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('modalCloudLoginForm').onsubmit = async (e) => {
+          e.preventDefault();
+          const apiKey = (document.getElementById('mCaKey').value || getEffectiveCloudApiKey()).trim();
+          const email = (document.getElementById('mCaEmail').value || getEffectiveCloudEmail()).trim();
+          const pass = document.getElementById('mCaPass').value;
+          const submitBtn = document.getElementById('modalSubmitCloudBtn');
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Connecting...';
+          const ok = await firebaseSignIn(apiKey, email, pass).catch(() => false);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Connect & Sync';
+          if (!ok) {
+            showToast('Cloud Log In ব্যর্থ—Email বা Password চেক করুন');
+            return;
+          }
+          lockCloudLoginUi();
+          modal.classList.remove('open');
+          setSyncBadge('live', 'Live Sync');
+          await syncNow();
+          showToast('Cloud কানেক্ট ও সিঙ্ক হয়েছে');
+        };
       }
 
       async function syncActiveUserNode(userObj) {
@@ -1289,6 +1367,7 @@
           emailInput.value = getEffectiveCloudEmail();
           emailInput.readOnly = !allowSetup;
         }
+        updateSettingsCloudAuthUI();
       }
 
       async function firebaseSignIn(apiKey, email, password) {
@@ -1300,7 +1379,18 @@
         cloudAuth = { apiKey: effectiveKey, email: effectiveEmail, refreshToken: d.refreshToken };
         idToken = d.idToken; idTokenExp = Date.now() + (safeNum(d.expiresIn, 3600) - 120) * 1000;
         window.localStorage.setItem(AUTH_KEY, JSON.stringify(cloudAuth));
+        updateSettingsCloudAuthUI();
         return true;
+      }
+
+      function disconnectCloudAuth() {
+        cloudAuth = null;
+        idToken = '';
+        idTokenExp = 0;
+        try { window.localStorage.removeItem(AUTH_KEY); } catch (e) {}
+        lockCloudLoginUi();
+        setSyncBadge('', 'Cloud Login দিন');
+        showToast('Cloud disconnected');
       }
 
       async function getIdToken() {
@@ -1743,7 +1833,7 @@
       }
 
       function populateSettingsForms() {
-        renderOwnerSubUsersUI(); renderCompanyManager();
+        renderOwnerSubUsersUI(); renderCompanyManager(); updateSettingsCloudAuthUI();
         const ws = getActiveWorkspace(); const p = ws.profile || {};
         document.getElementById('profShopName').value = p.shopName || ''; document.getElementById('profAddress').value = p.address || ''; document.getElementById('profOwnerName').value = p.ownerName || ''; document.getElementById('profWhatsappId').value = p.whatsappId || '';
         const perms = ws.subUserPermissions || { stock: true, wholesale: true, retail: true, settings: false };
@@ -2393,6 +2483,9 @@
           showToast('Cloud সংযুক্ত হয়েছে');
         });
 
+        document.getElementById('openCloudLoginModalBtn').addEventListener('click', openCloudLoginModal);
+        document.getElementById('disconnectCloudAuthBtn').addEventListener('click', disconnectCloudAuth);
+
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
           e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud(true);
           const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase(), pass = (document.getElementById('loginPasswordInput').value || '').trim();
@@ -2447,29 +2540,21 @@
         document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile);
         document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
         document.getElementById('restoreBackupInput').addEventListener('change', (e) => { restoreBackupFromFile(e.target.files && e.target.files[0]); e.target.value = ''; });
-        ['entryMatrixTable', 'saleMatrixTable'].forEach(tId => document.getElementById(tId).addEventListener('click', (e) => { const expandBtn = e.target.closest('[data-expand-grp]'); if (expandBtn) { openExpandPowerModal(expandBtn.getAttribute('data-expand-grp')); return; } const removeBtn = e.target.closest('[data-remove-grp]'); if (removeBtn) { openRemoveRowModal(removeBtn.getAttribute('data-remove-grp')); return; } const td = e.target.closest('td[data-cat]'); if (td) openQuickActionModal(td.dataset.mode, td.dataset.cat, td.dataset.grp, td.dataset.pwr); }));
-        document.getElementById('entrySearch').addEventListener('input', (e) => renderMatrixTable('entryMatrixTable', e.target.value, 'entry'));
-        document.getElementById('saleSearch').addEventListener('input', (e) => renderMatrixTable('saleMatrixTable', e.target.value, 'sale'));
+        document.getElementById('entrySearch').addEventListener('input', () => renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry'));
+        document.getElementById('saleSearch').addEventListener('input', () => renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale'));
         document.getElementById('includeZeroToggle').addEventListener('change', renderLowStock);
         document.getElementById('restoreVanishedBtn').addEventListener('click', () => { getActiveWorkspace().vanishedLowStockKeys = []; saveState(appState); renderLowStock(); });
-        document.getElementById('exportLowPdfBtn').addEventListener('click', () => { const u = generateLowStockPdfBlobUrl(); const a = document.createElement('a'); a.href = u; a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); });
+        document.getElementById('exportLowPdfBtn').addEventListener('click', () => { const url = generateLowStockPdfBlobUrl(); const a = document.createElement('a'); a.href = url; a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); });
         document.getElementById('shareLowWhatsappBtn').addEventListener('click', sendLowStockPdfViaWhatsapp);
         document.getElementById('printLowStockBtn').addEventListener('click', () => window.print());
-
+        function handleMatrixDelegateClick(e) { const expandBtn = e.target.closest('[data-expand-grp]'); if (expandBtn) { openExpandPowerModal(expandBtn.getAttribute('data-expand-grp')); return; } const removeBtn = e.target.closest('[data-remove-grp]'); if (removeBtn) { openRemoveRowModal(removeBtn.getAttribute('data-remove-grp')); return; } const td = e.target.closest('td[data-mode]'); if (!td) return; openQuickActionModal(td.getAttribute('data-mode'), td.getAttribute('data-cat'), td.getAttribute('data-grp'), td.getAttribute('data-pwr')); }
+        document.getElementById('entryMatrixTable').addEventListener('click', handleMatrixDelegateClick);
+        document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixDelegateClick);
         refreshAllViews();
-        await migratePasswords();
-        setInterval(() => { checkAndRunScheduled24hBackup(); updateBackupStatusUI(); }, 60000);
-        pullStateFromCloud(true);
-        setInterval(() => {
-          if (document.visibilityState !== 'visible') return;
-          const authScreenEl = document.getElementById('authScreen');
-          const authVisible = authScreenEl && !authScreenEl.classList.contains('hidden');
-          if (!authVisible && getFirebaseEndpoint()) syncNow();
-        }, 60000);
+        if (getFirebaseEndpoint()) syncNow();
       }
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
-      else initApp();
+      initApp();
     })();
   </script>
 </body>
