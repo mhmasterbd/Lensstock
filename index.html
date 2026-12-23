@@ -422,7 +422,7 @@
             <h1 class="shop-title-text" id="topShopName">Optical Lens</h1>
             <div class="role-badge-row">
               <span class="role-pill" id="currentUserBadge">User</span>
-              <span class="sync-pill" id="cloudSyncPill">Local</span>
+              <span class="sync-pill" id="cloudSyncPill">Connecting</span>
               <button type="button" class="btn btn-outline btn-sm" id="logoutBtn" style="height:24px;padding:0 7px;font-size:11px;">Logout</button>
             </div>
           </div>
@@ -1126,7 +1126,14 @@
       }
 
       function getDefaultCompanyName() { const ws = getActiveWorkspace(); const found = ws.brands.find(b => b.toLowerCase() === 'others'); return found || ws.brands[0] || 'Others'; }
-      function getFirebaseBaseUrl() { const cfg = appState.cloudSync || loadCloudConfig(); const baseUrl = (cfg.dbUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, ''); return baseUrl && baseUrl.startsWith('http') ? baseUrl : ''; }
+
+      function getFirebaseBaseUrl() {
+        const cfg = appState.cloudSync || loadCloudConfig();
+        const raw = String((cfg && cfg.dbUrl) || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, '');
+        if (!raw) return DEFAULT_FIREBASE_URL;
+        return raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`;
+      }
+
       function getRoomCode() { const cfg = appState.cloudSync || loadCloudConfig(); return safeFirebaseKey(cfg.roomCode || DEFAULT_ROOM_CODE); }
       function getFirebaseEndpoint() { const baseUrl = getFirebaseBaseUrl(); return baseUrl ? `${baseUrl}/lens_shops/${getRoomCode()}.json` : ''; }
 
@@ -1203,8 +1210,7 @@
 
       async function pushStateToCloud(immediate, targetOwnerIdOverride) {
         const baseUrl = getFirebaseBaseUrl(); const room = getRoomCode();
-        if (!baseUrl) { setSyncBadge('', 'Local'); return false; }
-        if (navigator.onLine === false) { setSyncBadge('err', 'Offline'); return false; }
+        if (!baseUrl) { setSyncBadge('err', 'No URL'); return false; }
         if (syncInFlight) { pendingSyncQueued = true; return syncInFlight; }
         syncInFlight = (async () => {
           try {
@@ -1228,7 +1234,7 @@
             setSyncBadge('err', 'Sync Err');
             return false;
           } catch (err) {
-            setSyncBadge('err', 'Offline');
+            setSyncBadge('err', 'Sync Err');
             return false;
           } finally {
             syncInFlight = null;
@@ -1239,8 +1245,7 @@
       }
 
       async function pullStateFromCloud(silent) {
-        const url = getFirebaseEndpoint(); if (!url) { setSyncBadge('', 'Local'); return false; }
-        if (navigator.onLine === false) { setSyncBadge('err', 'Offline'); return false; }
+        const url = getFirebaseEndpoint(); if (!url) { setSyncBadge('err', 'No URL'); return false; }
         if (syncInFlight) return syncInFlight;
         syncInFlight = (async () => {
           try {
@@ -1290,7 +1295,7 @@
             if (!silent) showToast('Synced latest data from Cloud');
             return true;
           } catch (err) {
-            setSyncBadge('err', 'Offline');
+            setSyncBadge('err', 'Sync Err');
             return false;
           } finally { syncInFlight = null; }
         })();
