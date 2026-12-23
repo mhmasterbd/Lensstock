@@ -10,11 +10,17 @@
 
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (swRefreshing) return;
+        const guardKey = "sw_reloaded_once";
+        try {
+          if (sessionStorage.getItem(guardKey) === "1") return;
+          sessionStorage.setItem(guardKey, "1");
+        } catch (e) {}
         swRefreshing = true;
         window.location.reload();
       });
 
       window.addEventListener("load", () => {
+        try { sessionStorage.removeItem("sw_reloaded_once"); } catch (e) {}
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
           .then((reg) => {
             reg.update();
@@ -164,7 +170,7 @@
       .profit-sub-row { flex-direction: column; align-items: flex-start; gap: 1px; }
     }
     .ctrl { width: 100%; height: 40px; padding: 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-med); background: #ffffff; font-size: 15px; font-weight: 800; color: var(--text-main); outline: none; }
-    .btn { height: 38px; padding: 0 11px; border-radius: var(--radius-sm); border: none; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .btn { height: 38px; padding: 0 11px; border-radius: var(--radius-sm); border: none; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-decoration: none; }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: #0f172a; color: #ffffff; }
     .btn-success { background: #059669; color: #ffffff; }
@@ -362,7 +368,7 @@
         <div class="field-group" style="margin-bottom:12px;">
           <label for="regPasswordInput">Password</label>
           <div class="password-wrap">
-            <input class="ctrl" type="password" id="regPasswordInput" placeholder="Create password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="4" required />
+            <input class="ctrl" type="password" id="regPasswordInput" placeholder="Create password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" minlength="6" required />
             <button type="button" class="eye-toggle-btn" data-toggle-pass="regPasswordInput" title="Show / Hide Password" aria-label="Show or hide password">👁</button>
           </div>
         </div>
@@ -451,7 +457,7 @@
                     <span>0-pair</span>
                   </label>
                   <button type="button" class="btn btn-outline btn-sm" id="restoreVanishedBtn">Restore All</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="exportLowPdfBtn">PDF/PNG</button>
                   <button type="button" class="btn btn-whatsapp btn-sm" id="shareLowWhatsappBtn">WhatsApp</button>
                   <button type="button" class="btn btn-outline btn-sm" id="printLowStockBtn">Print</button>
                 </div>
@@ -718,7 +724,7 @@
                 <div class="shop-logo-thumb" id="settingsLogoPreview" style="width:46px;height:46px;"></div>
                 <div style="flex:1;min-width:0;">
                   <label for="profLogoInput" style="display:block;font-size:13px;font-weight:800;margin-bottom:3px;">Shop Logo</label>
-                  <input type="file" id="profLogoInput" accept="image/*" style="font-size:12.5px;max-width:100%;" />
+                  <input type="file" id="profLogoInput" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12.5px;max-width:100%;" />
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" id="removeLogoBtn">Clear</button>
               </div>
@@ -791,6 +797,15 @@
       const IMPERSONATOR_KEY = 'optical_lens_impersonator_admin_id_v4';
       const ADMIN_ID_KEY = 'optical_lens_admin_id_v4';
       const DEVICE_ID_KEY = 'optical_lens_device_id_v4';
+      const AUTH_KEY = 'optical_lens_cloud_auth_v5';
+      const META_KEY = 'optical_lens_sync_meta_v5';
+
+      const SKIP_LEGACY_KEYS = new Set([
+        STORAGE_KEY, STORAGE_MIRROR_KEY, CLOUD_CFG_KEY, SESSION_KEY,
+        IMPERSONATOR_KEY, ADMIN_ID_KEY, LEGACY_MIGRATED_FLAG, DEVICE_ID_KEY,
+        AUTH_KEY, META_KEY
+      ]);
+
       const DEFAULT_COMPANIES = ['Others', 'PRO UV 420', 'Opticon'];
       const AUTO_BACKUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
       const MAX_SUB_USERS_PER_OWNER = 2;
@@ -803,6 +818,10 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
+      }
+
+      function isSafeImageDataUrl(url) {
+        return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(url || '').trim());
       }
 
       function safeNum(val, fallback = 0) {
@@ -874,7 +893,10 @@
           try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj)); storageWarned = false; return true; }
           catch (err) {
             if (stateObj.autoBackups && stateObj.autoBackups.length) { stateObj.autoBackups.pop(); continue; }
-            if (!storageWarned) { storageWarned = true; alert('ফোনের স্টোরেজ ভরে গেছে, ডেটা সেভ হচ্ছে না! এখনই Backup ডাউনলোড করুন।'); }
+            if (!storageWarned) {
+              storageWarned = true;
+              showToast('স্টোরেজ পূর্ণ! Settings থেকে Backup ডাউনলোড করুন');
+            }
             return false;
           }
         }
@@ -944,6 +966,7 @@
             { userId: 'admin', username: 'admin', fullName: 'System Admin', email: 'admin@shop.local', phone: '01700000000', password: 'admin123', isDefault: true, role: 'admin', ownerId: null, locked: false, status: 'approved', createdAt: Date.now() }
           ],
           workspacesByOwnerId: { admin_workspace: createWorkspaceData('Admin Console', 'System Admin') },
+          deletedUsers: {},
           autoBackups: [],
           lastAutoBackupAt: 0
         };
@@ -955,6 +978,7 @@
       if (!Array.isArray(appState.users) || appState.users.length === 0) appState.users = buildDefaultState().users;
       if (!appState.workspacesByOwnerId || typeof appState.workspacesByOwnerId !== 'object') appState.workspacesByOwnerId = {};
       if (!appState.workspacesByOwnerId.admin_workspace) appState.workspacesByOwnerId.admin_workspace = createWorkspaceData('Admin Console', 'System Admin');
+      if (!appState.deletedUsers || typeof appState.deletedUsers !== 'object') appState.deletedUsers = {};
       if (!Array.isArray(appState.autoBackups)) appState.autoBackups = [];
       if (!appState.lastAutoBackupAt) appState.lastAutoBackupAt = 0;
 
@@ -962,7 +986,10 @@
         const ws = createWorkspaceData(fallbackTitle || 'Optical Lens');
         if (!rawObj || typeof rawObj !== 'object') return ws;
         ws.updatedAt = safeNum(rawObj.updatedAt, 0);
-        if (rawObj.profile && typeof rawObj.profile === 'object') ws.profile = { ...ws.profile, ...rawObj.profile };
+        if (rawObj.profile && typeof rawObj.profile === 'object') {
+          ws.profile = { ...ws.profile, ...rawObj.profile };
+          if (ws.profile.logoDataUrl && !isSafeImageDataUrl(ws.profile.logoDataUrl)) ws.profile.logoDataUrl = '';
+        }
         if (rawObj.subUserPermissions && typeof rawObj.subUserPermissions === 'object') {
           ws.subUserPermissions = {
             stock: rawObj.subUserPermissions.stock !== false,
@@ -1003,10 +1030,7 @@
 
       function workspaceHasMeaningfulData(ws) {
         if (!ws) return false;
-        const stockPairs = countStockEntriesInWorkspace(ws);
-        const salesLen = Array.isArray(ws.sales) ? ws.sales.length : 0;
-        const custLen = Array.isArray(ws.customers) ? ws.customers.length : 0;
-        return stockPairs > 0 || salesLen > 0 || custLen > 0;
+        return countStockEntriesInWorkspace(ws) > 0 || (Array.isArray(ws.sales) && ws.sales.length > 0) || (Array.isArray(ws.customers) && ws.customers.length > 0);
       }
 
       function extractLegacyPayloadFromObject(parsed) {
@@ -1026,7 +1050,7 @@
         try {
           for (let i = 0; i < window.localStorage.length; i++) {
             const k = window.localStorage.key(i);
-            if (!k || k.startsWith('optical_lens_') && k !== 'optical_lens_owner_workspaces_v3' || k === STORAGE_KEY || k === STORAGE_MIRROR_KEY || k === CLOUD_CFG_KEY || k === SESSION_KEY || k === IMPERSONATOR_KEY || k === ADMIN_ID_KEY || k === LEGACY_MIGRATED_FLAG || k === DEVICE_ID_KEY) continue;
+            if (!k || SKIP_LEGACY_KEYS.has(k)) continue;
             const rawVal = window.localStorage.getItem(k);
             if (!rawVal || rawVal.length < 10 || rawVal[0] !== '{') continue;
             try {
@@ -1242,8 +1266,6 @@
       }
 
       /* ===== CLOUD AUTH + SAFE SYNC (v5) ===== */
-      const AUTH_KEY = 'optical_lens_cloud_auth_v5';
-      const META_KEY = 'optical_lens_sync_meta_v5';
       const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
 
       const encKey = k => k.replace(/[%.#$\/\[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -1338,7 +1360,6 @@
         return cleanUsers(Array.from(map.values()));
       }
 
-      /* ---- Firebase Authentication + Default API Key Lock ---- */
       function loadAuth() { try { return JSON.parse(window.localStorage.getItem(AUTH_KEY)) || null; } catch (e) { return null; } }
       let cloudAuth = loadAuth(), idToken = '', idTokenExp = 0;
 
@@ -1416,14 +1437,8 @@
 
       async function autoRestoreCloudSession() {
         const apiKey = getEffectiveCloudApiKey();
-        if (!apiKey) {
-          setSyncBadge('err', 'API Key Missing');
-          return false;
-        }
-        if (!cloudAuth || !cloudAuth.refreshToken) {
-          setSyncBadge('', 'Cloud Login দিন');
-          return false;
-        }
+        if (!apiKey) { setSyncBadge('err', 'API Key Missing'); return false; }
+        if (!cloudAuth || !cloudAuth.refreshToken) { setSyncBadge('', 'Cloud Login দিন'); return false; }
         cloudAuth.apiKey = apiKey;
         try {
           await getIdToken();
@@ -1435,7 +1450,6 @@
         }
       }
 
-      /* ---- Sync ---- */
       let etagOk = true;
       function loadMeta() {
         const id = getFirebaseBaseUrl() + '|' + getRoomCode();
@@ -1467,7 +1481,6 @@
           const snap = clone(o.get());
           const base = meta.bases[name];
           let merged = !remote ? snap : base ? o.merge(base, snap, remote) : o.first(snap, remote);
-          if (!base && remote && !same(snap, merged)) { try { window.localStorage.setItem('optical_lens_before_update_' + name, JSON.stringify(snap)); } catch (e) {} }
 
           if (!remote || !same(merged, remote)) {
             let payload = merged;
@@ -1552,7 +1565,9 @@
       }
       window.__flushBeforeReload = () => { syncNow(); };
 
-      /* ---- Password hashing ---- */
+      const pushStateToCloud = () => syncNow();
+      const pullStateFromCloud = () => syncNow();
+
       async function hashPassword(pass, salt) {
         salt = salt || Math.random().toString(36).slice(2, 10);
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pass));
@@ -1574,9 +1589,6 @@
         if (d.length === 11 && d.startsWith('01')) d = '88' + d;
         return d;
       }
-
-      const pushStateToCloud = () => syncNow();
-      const pullStateFromCloud = () => syncNow();
 
       let pushTimer = null;
       function saveState(stateObj, skipCloudPush) {
@@ -1633,8 +1645,8 @@
         } else if (extracted.type === 'single_workspace') {
           appState.workspacesByOwnerId[activeOwner] = extracted.workspace;
         }
-        Object.entries(appState.workspacesByOwnerId).forEach(([o, w]) => { if (w.profile && !w.profile.logoDataUrl && logos[o]) w.profile.logoDataUrl = logos[o]; });
-        migratePasswords().then(() => saveState(appState));
+        Object.entries(appState.workspacesByOwnerId).forEach(([o, w]) => { if (w.profile && !w.profile.logoDataUrl && logos[o] && isSafeImageDataUrl(logos[o])) w.profile.logoDataUrl = logos[o]; });
+        migratePasswords();
         saveState(appState); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews();
         return true;
       }
@@ -1702,7 +1714,8 @@
       function setupPwaManifestAndIcon() {
         const ws = getActiveWorkspace();
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><circle cx="62" cy="104" r="34" fill="none" stroke="#38bdf8" stroke-width="10"/><circle cx="130" cy="104" r="34" fill="none" stroke="#facc15" stroke-width="10"/><line x1="94" y1="96" x2="98" y2="96" stroke="#ffffff" stroke-width="8"/></svg>`;
-        const activeIcon = (ws.profile && ws.profile.logoDataUrl) ? ws.profile.logoDataUrl : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+        const logoUrl = (ws.profile && ws.profile.logoDataUrl && isSafeImageDataUrl(ws.profile.logoDataUrl)) ? ws.profile.logoDataUrl : '';
+        const activeIcon = logoUrl || `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
         const appleLink = document.getElementById('appleTouchIconLink');
         if (appleLink) appleLink.href = activeIcon;
       }
@@ -1712,7 +1725,8 @@
         const nameText = (p.shopName && p.shopName.trim()) ? p.shopName.trim() : 'Optical Lens';
         const topTitle = document.getElementById('topShopName'); const authTitle = document.getElementById('authShopTitle');
         if (topTitle) topTitle.textContent = nameText; if (authTitle) authTitle.textContent = nameText;
-        const logoHtml = p.logoDataUrl ? `<img src="${escapeHtml(p.logoDataUrl)}" alt="Logo" />` : DEFAULT_LOGO_SVG;
+        const safeLogo = (p.logoDataUrl && isSafeImageDataUrl(p.logoDataUrl)) ? p.logoDataUrl : '';
+        const logoHtml = safeLogo ? `<img src="${escapeHtml(safeLogo)}" alt="Logo" />` : DEFAULT_LOGO_SVG;
         ['topShopLogo', 'authShopLogo', 'settingsLogoPreview'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = logoHtml; });
         setupPwaManifestAndIcon();
       }
@@ -1754,7 +1768,7 @@
           if (baseUrl) { try { await cloudFetch(`${baseUrl}/lens_shops/${room}/workspacesByOwnerId/${safeFirebaseKey(target.userId)}.json`, { method: 'DELETE' }); } catch (e) {} }
         } else { appState.users = (appState.users || []).filter(u => u.userId !== target.userId); }
         if (activeUserId === target.userId) setSessionUser(null, null);
-        saveState(appState, true); await pushStateToCloud(true); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel(); refreshAllViews();
+        saveState(appState, true); await pushStateToCloud(); syncAuthAndShellVisibility(); renderOwnerSubUsersUI(); renderAdminPanel(); refreshAllViews();
       }
 
       function renderAdminPanel() {
@@ -2104,7 +2118,7 @@
           <div id="waDirectLinksBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-outline" id="modalCancelWaBtn">Close</button>
-            <button type="button" class="btn btn-whatsapp" id="modalConfirmWaBtn">Open First / Batch</button>
+            <button type="button" class="btn btn-whatsapp" id="modalConfirmWaBtn">Open First Chat</button>
           </div>
         `;
         modal.classList.add('open');
@@ -2123,7 +2137,7 @@
           const msg = encodeURIComponent((document.getElementById('waComposeText').value || '').trim());
           const first = list[0];
           if (first) window.open(`https://wa.me/${waNumber(first.phone)}?text=${msg}`, '_blank', 'noopener,noreferrer');
-          showToast(`Use the buttons above to open each chat without pop-up blocks`);
+          showToast('পপ-আপ ব্লক এড়াতে উপরের বাটনগুলো ব্যবহার করুন');
         };
       }
 
@@ -2215,10 +2229,14 @@
       function restoreBackupFromFile(file) {
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (ev) => {
+        reader.onload = async (ev) => {
           try {
             const parsed = JSON.parse(String(ev.target.result || '').replace(/^\uFEFF/, '').trim());
-            if (applySnapshotToAppState(parsed)) { populateSettingsForms(); showToast('Restored into your own workspace only'); } else showToast('Invalid or unauthorized backup file');
+            if (applySnapshotToAppState(parsed)) {
+              populateSettingsForms();
+              showToast('Restored into your own workspace only');
+              await syncNow();
+            } else showToast('Invalid or unauthorized backup file');
           } catch (err) { showToast('Invalid JSON backup file'); }
         };
         reader.readAsText(file);
@@ -2364,20 +2382,37 @@
 
       function buildLowStockReportLines() {
         const ws = getActiveWorkspace(); const shopTitle = (ws.profile && ws.profile.shopName) || 'Optical Lens'; const visibleItems = getCurrentLowStockEntries().filter(x => !x.vanished);
-        return { shopTitle, visibleItems, text: [`${shopTitle} - Low Stock PDF Report`, `Date: ${new Date().toLocaleDateString()}`, ...visibleItems.map((x, i) => `${i + 1}. ${x.cat.short} | ${x.item.power} : ${x.count} pr`)].join('\n') };
+        return { shopTitle, visibleItems, text: [`${shopTitle} - Low Stock Report`, `Date: ${new Date().toLocaleDateString()}`, ...visibleItems.map((x, i) => `${i + 1}. ${x.cat.short} | ${x.item.power} : ${x.count} pr`)].join('\n') };
       }
 
-      function generateLowStockPdfBlobUrl() {
-        const report = buildLowStockReportLines(); const esc = s => String(s).replace(/[^\x20-\x7E]/g, '-').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-        const lines = [report.shopTitle, ...report.visibleItems.slice(0, 42).map((x, i) => `${i + 1}. ${x.cat.short} ${x.item.power} - ${x.count} pr`)];
-        let cmd = 'BT\n/F1 12 Tf\n40 760 Td\n16 TL\n'; lines.forEach((l, i) => { cmd += i === 0 ? `/F1 15 Tf\n(${esc(l)}) Tj\n/F1 10 Tf\nT*\n` : `(${esc(l)}) Tj\nT*\n`; }); cmd += 'ET';
-        const objs = ['1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n', '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n', '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n', `4 0 obj\n<< /Length ${cmd.length} >>\nstream\n${cmd}\nendstream\nendobj\n`, '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n'];
-        let pdf = '%PDF-1.4\n'; const offs = [0]; objs.forEach(o => { offs.push(pdf.length); pdf += o; }); const xref = pdf.length; pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`; for (let i = 1; i < offs.length; i++) pdf += `${String(offs[i]).padStart(10, '0')} 00000 n \n`; pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-        return URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+      function exportLowStockUnicodePng() {
+        const report = buildLowStockReportLines();
+        const lines = [report.shopTitle, `Date: ${new Date().toLocaleDateString()}`, ...report.visibleItems.slice(0, 50).map((x, i) => `${i + 1}. ${x.cat.short} ${x.item.power} - ${x.count} pr`)];
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = Math.max(220, 70 + lines.length * 28);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(lines[0], 28, 42);
+        ctx.font = '16px sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(lines[1], 28, 70);
+        ctx.fillStyle = '#0f172a';
+        lines.slice(2).forEach((l, idx) => ctx.fillText(l, 28, 102 + idx * 26));
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.png`;
+        a.click();
+        showToast('Unicode Low Stock PNG exported');
       }
 
-      function sendLowStockPdfViaWhatsapp() {
-        const ws = getActiveWorkspace(); const pdfUrl = generateLowStockPdfBlobUrl(); const a = document.createElement('a'); a.href = pdfUrl; a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(pdfUrl), 4000);
+      function sendLowStockViaWhatsapp() {
+        const ws = getActiveWorkspace();
+        exportLowStockUnicodePng();
         const report = buildLowStockReportLines(); const digits = waNumber(ws.profile && ws.profile.whatsappId); const enc = encodeURIComponent(report.text);
         window.open(digits.length >= 6 ? `https://wa.me/${digits}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank', 'noopener,noreferrer');
       }
@@ -2421,11 +2456,8 @@
         setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'hidden') {
-            syncNow();
-          } else if (getFirebaseEndpoint()) {
-            syncNow();
-          }
+          if (document.visibilityState === 'hidden') syncNow();
+          else if (getFirebaseEndpoint()) syncNow();
         });
         window.addEventListener('online', () => syncNow());
 
@@ -2453,7 +2485,7 @@
           const oldId = adminUser.userId; adminUser.userId = nextId; adminUser.username = nextId; adminUser.fullName = nextName || nextId; delete adminUser.isDefault; if (nextPass) await setUserPassword(adminUser, nextPass);
           try { window.localStorage.setItem(ADMIN_ID_KEY, nextId); } catch (err) {}
           if (activeUserId === oldId) setSessionUser(nextId, impersonatorAdminId); if (impersonatorAdminId === oldId) setSessionUser(activeUserId, nextId);
-          saveState(appState, true); await syncActiveUserNode(adminUser); await pushStateToCloud(true); syncAuthAndShellVisibility(); renderAdminPanel(); showToast('Admin ID updated');
+          saveState(appState, true); await syncActiveUserNode(adminUser); await pushStateToCloud(); syncAuthAndShellVisibility(); renderAdminPanel(); showToast('Admin ID updated');
         });
 
         document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => { const recovered = scanAndRecoverLegacyBrowserStorage(true); rebuildCatalog(); refreshAllViews(); showToast(recovered > 0 ? `Recovered ${recovered} pairs` : 'No legacy stock found'); });
@@ -2487,7 +2519,7 @@
         document.getElementById('disconnectCloudAuthBtn').addEventListener('click', disconnectCloudAuth);
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
-          e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud(true);
+          e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud();
           const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase(), pass = (document.getElementById('loginPasswordInput').value || '').trim();
           let ok = null; for (const u of [].concat((appState.users || []).filter(u => [u.userId, u.username, u.email, u.phone].some(v => String(v || '').toLowerCase() === ident)))) { if (await checkPassword(u, pass)) { ok = u; break; } }
           const foundUser = ok;
@@ -2504,14 +2536,14 @@
         });
 
         document.getElementById('registerRequestForm').addEventListener('submit', async (e) => {
-          e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud(true);
+          e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud();
           const fullName = (document.getElementById('regNameInput').value || '').trim(), rawOwnerId = (document.getElementById('regUsernameInput').value || '').trim(), shopName = (document.getElementById('regShopNameInput').value || '').trim(), email = (document.getElementById('regEmailInput').value || '').trim().toLowerCase(), phone = (document.getElementById('regPhoneInput').value || '').trim(), password = (document.getElementById('regPasswordInput').value || '').trim();
           if (!fullName || !rawOwnerId || !shopName || !email || !phone || !password) return;
           const cleanOwnerId = sanitizeId(rawOwnerId) || 'owner';
           if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanOwnerId)) { showToast('Owner ID already in use'); return; }
-          const newOwner = { userId: cleanOwnerId, username: cleanOwnerId, fullName, shopName, email, phone, password, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now(), allowedDevices: { [safeFirebaseKey(CURRENT_DEVICE_ID)]: { registeredAt: Date.now() } } };
+          const newOwner = { userId: cleanOwnerId, username: cleanOwnerId, fullName, shopName, email, phone, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now(), allowedDevices: { [safeFirebaseKey(CURRENT_DEVICE_ID)]: { registeredAt: Date.now() } } };
           await setUserPassword(newOwner, password); delete (appState.deletedUsers || {})[cleanOwnerId]; appState.users.push(newOwner); const ws = createWorkspaceData(shopName, fullName); ws.profile.ownerName = fullName; ws.profile.shopName = shopName; appState.workspacesByOwnerId[cleanOwnerId] = ws;
-          setSessionUser(cleanOwnerId, null); saveState(appState, true); await syncActiveUserNode(newOwner); await pushStateToCloud(true, cleanOwnerId);
+          setSessionUser(cleanOwnerId, null); saveState(appState, true); await syncActiveUserNode(newOwner); await pushStateToCloud();
           document.getElementById('registerRequestForm').reset(); rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Shop "${cleanOwnerId}" created`);
         });
 
@@ -2520,7 +2552,7 @@
           if (getSubUsersOfOwner(cur.userId).length >= MAX_SUB_USERS_PER_OWNER) return;
           const cleanId = sanitizeId(document.getElementById('subUserIdInput').value), pass = (document.getElementById('subUserPassInput').value || '').trim(), phone = (document.getElementById('subUserPhoneInput').value || '').trim();
           if (!cleanId || !pass || (appState.users || []).some(u => u.userId.toLowerCase() === cleanId.toLowerCase())) return;
-          const subObj = { userId: cleanId, username: cleanId, fullName: cleanId, email: '', phone, password: pass, role: 'subuser', ownerId: cur.userId, locked: false, status: 'approved', createdAt: Date.now() };
+          const subObj = { userId: cleanId, username: cleanId, fullName: cleanId, email: '', phone, role: 'subuser', ownerId: cur.userId, locked: false, status: 'approved', createdAt: Date.now() };
           await setUserPassword(subObj, pass); appState.users.push(subObj); saveState(appState); await syncActiveUserNode(subObj); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel();
         });
 
@@ -2531,30 +2563,48 @@
         document.getElementById('closeActionModal').addEventListener('click', () => document.getElementById('actionModal').classList.remove('open'));
         document.getElementById('addCompanyBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); const inp = document.getElementById('newCompanyNameInput'); const name = (inp.value || '').trim(); if (!name) return; if (!ws.brands.some(b => b.toLowerCase() === name.toLowerCase())) { ws.brands.push(name); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); renderCompanyManager(); } inp.value = ''; });
         document.getElementById('managerAccessForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.subUserPermissions = { stock: document.getElementById('permStock').checked, wholesale: document.getElementById('permWholesale').checked, retail: document.getElementById('permRetail').checked, settings: document.getElementById('permSettings').checked }; saveState(appState); showToast('Sub-user tab access saved'); });
-        document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => { e.preventDefault(); appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL, roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE }); clearTimeout(pushTimer); saveState(appState, true); await pullStateFromCloud(true); await pushStateToCloud(true); showToast('Cloud sync saved'); });
-        document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud(false));
-        document.getElementById('profLogoInput').addEventListener('change', (e) => { const ws = getActiveWorkspace(); const file = e.target.files && e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { ws.profile.logoDataUrl = ev.target.result; saveState(appState); renderShopHeader(); }; reader.readAsDataURL(file); });
+        document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => { e.preventDefault(); appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL, roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE }); clearTimeout(pushTimer); saveState(appState, true); await syncNow(); showToast('Cloud sync saved'); });
+        document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud());
+        document.getElementById('profLogoInput').addEventListener('change', (e) => {
+          const ws = getActiveWorkspace(); const file = e.target.files && e.target.files[0]; if (!file) return;
+          if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type || '')) { showToast('শুধু PNG, JPG, WEBP বা GIF ছবি দিন'); e.target.value = ''; return; }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = String(ev.target.result || '');
+            if (!isSafeImageDataUrl(dataUrl)) { showToast('Invalid image file'); return; }
+            ws.profile.logoDataUrl = dataUrl; saveState(appState); renderShopHeader();
+          };
+          reader.readAsDataURL(file);
+        });
         document.getElementById('removeLogoBtn').addEventListener('click', () => { getActiveWorkspace().profile.logoDataUrl = ''; saveState(appState); renderShopHeader(); });
         document.getElementById('shopProfileForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.profile.shopName = document.getElementById('profShopName').value.trim(); ws.profile.address = document.getElementById('profAddress').value.trim(); ws.profile.ownerName = document.getElementById('profOwnerName').value.trim(); ws.profile.whatsappId = document.getElementById('profWhatsappId').value.trim(); saveState(appState); renderShopHeader(); showToast('Shop profile saved'); });
-        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const def = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: rateVal(`rate_${c.id}_base_buy`, def.baseBuy), baseSell: rateVal(`rate_${c.id}_base_sell`, def.baseSell), moonBuy: rateVal(`rate_${c.id}_moon_buy`, def.moonBuy), moonSell: rateVal(`rate_${c.id}_moon_sell`, def.moonSell), progBuy: rateVal(`rate_${c.id}_prog_buy`, def.progBuy), progSell: rateVal(`rate_${c.id}_prog_sell`, def.progSell), hsphBuy: rateVal(`rate_${c.id}_hsph_buy`, def.hsphBuy), hsphSell: rateVal(`rate_${c.id}_hsph_sell`, def.hsphSell), hcylBuy: rateVal(`rate_${c.id}_hcyl_buy`, def.hcylBuy), hcylSell: rateVal(`rate_${c.id}_hcyl_sell`, def.hcylSell) }; }); saveState(appState); refreshAllViews(); showToast('Rates saved'); });
-        document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile);
-        document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
-        document.getElementById('restoreBackupInput').addEventListener('change', (e) => { restoreBackupFromFile(e.target.files && e.target.files[0]); e.target.value = ''; });
-        document.getElementById('entrySearch').addEventListener('input', () => renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry'));
-        document.getElementById('saleSearch').addEventListener('input', () => renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale'));
+        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const def = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: rateVal(`rate_${c.id}_base_buy`, def.baseBuy), baseSell: rateVal(`rate_${c.id}_base_sell`, def.baseSell), moonBuy: rateVal(`rate_${c.id}_moon_buy`, def.moonBuy), moonSell: rateVal(`rate_${c.id}_moon_sell`, def.moonSell), progBuy: rateVal(`rate_${c.id}_prog_buy`, def.progBuy), progSell: rateVal(`rate_${c.id}_prog_sell`, def.progSell), hsphBuy: rateVal(`rate_${c.id}_hsph_buy`, def.hsphBuy), hsphSell: rateVal(`rate_${c.id}_hsph_sell`, def.hsphSell), hcylBuy: rateVal(`rate_${c.id}_hcyl_buy`, def.hcylBuy), hcylSell: rateVal(`rate_${c.id}_hcyl_sell`, def.hcylSell) }; }); saveState(appState); renderMarquee(); renderProfitHeader(); renderSalesHistoryTable(); showToast('Rates saved'); });
+        document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile); document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
+        document.getElementById('restoreBackupInput').addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) restoreBackupFromFile(e.target.files[0]); e.target.value = ''; });
+        document.getElementById('entrySearch').addEventListener('input', (e) => renderMatrixTable('entryMatrixTable', e.target.value, 'entry'));
+        document.getElementById('saleSearch').addEventListener('input', (e) => renderMatrixTable('saleMatrixTable', e.target.value, 'sale'));
         document.getElementById('includeZeroToggle').addEventListener('change', renderLowStock);
         document.getElementById('restoreVanishedBtn').addEventListener('click', () => { getActiveWorkspace().vanishedLowStockKeys = []; saveState(appState); renderLowStock(); });
-        document.getElementById('exportLowPdfBtn').addEventListener('click', () => { const url = generateLowStockPdfBlobUrl(); const a = document.createElement('a'); a.href = url; a.download = `low_stock_report_${new Date().toISOString().slice(0, 10)}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); });
-        document.getElementById('shareLowWhatsappBtn').addEventListener('click', sendLowStockPdfViaWhatsapp);
+        document.getElementById('exportLowPdfBtn').addEventListener('click', exportLowStockUnicodePng);
+        document.getElementById('shareLowWhatsappBtn').addEventListener('click', sendLowStockViaWhatsapp);
         document.getElementById('printLowStockBtn').addEventListener('click', () => window.print());
-        function handleMatrixDelegateClick(e) { const expandBtn = e.target.closest('[data-expand-grp]'); if (expandBtn) { openExpandPowerModal(expandBtn.getAttribute('data-expand-grp')); return; } const removeBtn = e.target.closest('[data-remove-grp]'); if (removeBtn) { openRemoveRowModal(removeBtn.getAttribute('data-remove-grp')); return; } const td = e.target.closest('td[data-mode]'); if (!td) return; openQuickActionModal(td.getAttribute('data-mode'), td.getAttribute('data-cat'), td.getAttribute('data-grp'), td.getAttribute('data-pwr')); }
-        document.getElementById('entryMatrixTable').addEventListener('click', handleMatrixDelegateClick);
-        document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixDelegateClick);
+
+        function handleMatrixClick(e) {
+          const expandBtn = e.target.closest('[data-expand-grp]'); if (expandBtn) { openExpandPowerModal(expandBtn.dataset.expandGrp); return; }
+          const removeBtn = e.target.closest('[data-remove-grp]'); if (removeBtn) { openRemoveRowModal(removeBtn.dataset.removeGrp); return; }
+          const cell = e.target.closest('td[data-cat][data-grp][data-pwr]'); if (!cell) return;
+          openQuickActionModal(cell.dataset.mode, cell.dataset.cat, cell.dataset.grp, cell.dataset.pwr);
+        }
+        document.getElementById('entryMatrixTable').addEventListener('click', handleMatrixClick);
+        document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixClick);
+
         refreshAllViews();
-        if (getFirebaseEndpoint()) syncNow();
+        if (getFirebaseEndpoint()) { syncNow(); setInterval(() => { if (!modalIsOpen()) syncNow(); }, 8000); }
+        setInterval(() => { checkAndRunScheduled24hBackup(); }, 60 * 60 * 1000);
       }
 
-      initApp();
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+      else initApp();
     })();
   </script>
 </body>
