@@ -447,7 +447,7 @@
           </div>
           <div class="matrix-toolbar">
             <div class="jump-pills" id="entryJumpPills"></div>
-            <input type="text" class="search-box" id="entrySearch" placeholder="Filter power..." />
+            <input type="text" class="search-box" id="entrySearch" placeholder="Filter power / group (e.g. High Power, high cylender, -750, -300c)..." />
           </div>
           <div class="matrix-scroll" id="entryMatrixScroll">
             <table class="lens-matrix" id="entryMatrixTable"></table>
@@ -502,7 +502,7 @@
 
           <div class="matrix-toolbar">
             <div class="jump-pills" id="saleJumpPills"></div>
-            <input type="text" class="search-box" id="saleSearch" placeholder="Filter power..." />
+            <input type="text" class="search-box" id="saleSearch" placeholder="Filter power / group (e.g. High Power, high cylender, -750, -300c)..." />
           </div>
 
           <div class="matrix-scroll" id="saleMatrixScroll">
@@ -1243,7 +1243,6 @@
                 mergedWs[oid] = normRemote;
                 anyRemoteAdopted = true;
               } else if (localHasData && !remoteHasData) {
-                // Guard: never let an empty/0-stock remote node wipe out non-empty local calculations
                 hasUnsyncedLocalChanges = true;
               } else if (!hasUnsyncedLocalChanges && safeNum(normRemote.updatedAt, 0) >= safeNum(localWs.updatedAt, 0)) {
                 mergedWs[oid] = normRemote;
@@ -1546,10 +1545,31 @@
           groups.push({ id, title, jumpLabel, jumpSub, powers: finalPowers });
           finalPowers.forEach(p => { allItems.push({ groupId: id, groupTitle: title, power: p.power, dividerAfter: !!p.dividerAfter }); });
         }
-        const minusSph = [{ power: 'plano', dividerAfter: false }]; for (let v = 25; v <= 600; v += 25) minusSph.push({ power: `-${v}`, dividerAfter: v === 600 }); addGroup('minus_sph', '-SPH', '-SPH', null, minusSph);
-        const plusSph = [{ power: 'plano', dividerAfter: false }]; for (let v = 25; v <= 600; v += 25) plusSph.push({ power: `+${v}`, dividerAfter: v === 600 }); addGroup('plus_sph', '+SPH', '+SPH', null, plusSph);
-        const minusCyl = []; for (let v = 25; v <= 200; v += 25) minusCyl.push({ power: `-${v}c`, dividerAfter: v === 200 }); addGroup('minus_cyl', '-CYL', '-CYL', null, minusCyl);
-        const plusCyl = []; for (let v = 25; v <= 200; v += 25) plusCyl.push({ power: `+${v}c`, dividerAfter: v === 200 }); addGroup('plus_cyl', '+CYL', '+CYL', null, plusCyl);
+
+        const minusSph = [{ power: 'plano', dividerAfter: false }];
+        for (let v = 25; v <= 600; v += 25) minusSph.push({ power: `-${v}`, dividerAfter: v === 600 });
+        addGroup('minus_sph', '-SPH', '-SPH', null, minusSph);
+
+        const highPower = [];
+        for (let v = 625; v <= 1000; v += 25) highPower.push({ power: `-${v}`, dividerAfter: v === 1000 });
+        addGroup('high_power', 'High Power', 'High Power', '-625 to -1000', highPower);
+
+        const plusSph = [{ power: 'plano', dividerAfter: false }];
+        for (let v = 25; v <= 600; v += 25) plusSph.push({ power: `+${v}`, dividerAfter: v === 600 });
+        addGroup('plus_sph', '+SPH', '+SPH', null, plusSph);
+
+        const minusCyl = [];
+        for (let v = 25; v <= 200; v += 25) minusCyl.push({ power: `-${v}c`, dividerAfter: v === 200 });
+        addGroup('minus_cyl', '-CYL', '-CYL', null, minusCyl);
+
+        const highCyl = [];
+        for (let v = 225; v <= 400; v += 25) highCyl.push({ power: `-${v}c`, dividerAfter: v === 400 });
+        addGroup('high_cyl', 'high cylender', 'high cylender', '-225 to -400c', highCyl);
+
+        const plusCyl = [];
+        for (let v = 25; v <= 200; v += 25) plusCyl.push({ power: `+${v}c`, dividerAfter: v === 200 });
+        addGroup('plus_cyl', '+CYL', '+CYL', null, plusCyl);
+
         for (let cyl = 25; cyl <= 200; cyl += 25) {
           const compList = []; for (let sph = 25; sph <= 600; sph += 25) compList.push({ power: `-${sph}-${cyl}c`, dividerAfter: sph === 600 });
           addGroup(`comp_${cyl}`, `-sph-${cyl}cyl`, (cyl === 25 || cyl === 125) ? 'com' : null, cyl === 25 ? '100cyl' : (cyl === 125 ? '-200cyl' : null), compList);
@@ -1565,7 +1585,7 @@
 
       let CATALOG = buildCatalog();
       function rebuildCatalog() { CATALOG = buildCatalog(); }
-      function getVisionTitleByGroupId(groupId) { const g = CATALOG.groups.find(x => x.id === groupId); if (g) return g.title; if (!groupId) return '-'; if (groupId.startsWith('comp_')) return `-sph-${groupId.replace('comp_', '')}cyl`; return groupId; }
+      function getVisionTitleByGroupId(groupId) { const g = CATALOG.groups.find(x => x.id === groupId); if (g) return g.title; if (!groupId) return '-'; if (groupId === 'high_power') return 'High Power'; if (groupId === 'high_cyl') return 'high cylender'; if (groupId.startsWith('comp_')) return `-sph-${groupId.replace('comp_', '')}cyl`; return groupId; }
       function stockKey(catId, groupId, power) { return `${catId}|${groupId}|${power}`; }
       function getVariantPrices(catId, groupId) { const ws = getActiveWorkspace(); const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]); if (groupId === 'moon') return { buy: pr.moonBuy, sell: pr.moonSell }; if (groupId === 'vlx') return { buy: pr.progBuy, sell: pr.progSell }; return { buy: pr.baseBuy, sell: pr.baseSell }; }
       function getCellTotal(catId, groupId, power) { const entry = getActiveWorkspace().stock[stockKey(catId, groupId, power)]; return entry ? Object.values(entry).reduce((s, n) => s + safeNum(n, 0), 0) : 0; }
@@ -1873,7 +1893,7 @@
 
       function renderJumpPills(containerId, scrollBoxId) {
         const container = document.getElementById(containerId); const jumpGroups = CATALOG.groups.filter(g => g.jumpLabel);
-        container.innerHTML = jumpGroups.map((g, idx) => `<button type="button" class="pill-btn ${idx === 0 ? 'active' : ''}" data-target-grp="${g.id}"><span>${g.jumpLabel}</span>${g.jumpSub ? `<span class="pill-sub-tag">${g.jumpSub}</span>` : ''}</button>`).join('');
+        container.innerHTML = jumpGroups.map((g, idx) => `<button type="button" class="pill-btn ${idx === 0 ? 'active' : ''}" data-target-grp="${g.id}"><span>${escapeHtml(g.jumpLabel)}</span>${g.jumpSub ? `<span class="pill-sub-tag">${escapeHtml(g.jumpSub)}</span>` : ''}</button>`).join('');
         container.querySelectorAll('.pill-btn').forEach(btn => btn.addEventListener('click', () => {
           container.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
           const scrollBox = document.getElementById(scrollBoxId); const row = scrollBox.querySelector(`tr[data-group-anchor="${btn.dataset.targetGrp}"]`);
@@ -1888,8 +1908,15 @@
 
       function suggestNextPowerForGroup(grp) {
         if (!grp || grp.powers.length === 0) return '-625';
-        if (grp.id === 'minus_sph') return '-625'; if (grp.id === 'plus_sph') return '+625'; if (grp.id === 'minus_cyl') return '-225c'; if (grp.id === 'plus_cyl') return '+225c';
-        if (grp.id.startsWith('comp_')) return `-625-${grp.id.replace('comp_', '')}c`; if (grp.id === 'moon') return '+325/+300m'; if (grp.id === 'vlx') return '+325/+300v';
+        if (grp.id === 'minus_sph') return '-625';
+        if (grp.id === 'high_power') return '-1025';
+        if (grp.id === 'plus_sph') return '+625';
+        if (grp.id === 'minus_cyl') return '-225c';
+        if (grp.id === 'high_cyl') return '-425c';
+        if (grp.id === 'plus_cyl') return '+225c';
+        if (grp.id.startsWith('comp_')) return `-625-${grp.id.replace('comp_', '')}c`;
+        if (grp.id === 'moon') return '+325/+300m';
+        if (grp.id === 'vlx') return '+325/+300v';
         return grp.powers[grp.powers.length - 1].power;
       }
 
@@ -1899,7 +1926,8 @@
         let theadHtml = `<thead><tr><th>Power</th>`; CATEGORIES.forEach(c => { theadHtml += `<th class="mth-${c.id}">${c.short}</th>`; }); theadHtml += `</tr></thead>`;
         let tbodyHtml = '<tbody>';
         CATALOG.groups.forEach(grp => {
-          const matchingPowers = q ? grp.powers.filter(p => p.power.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)) : grp.powers;
+          const groupMatches = q && (grp.title.toLowerCase().includes(q) || grp.id.toLowerCase().includes(q) || (grp.jumpSub && grp.jumpSub.toLowerCase().includes(q)));
+          const matchingPowers = (!q || groupMatches) ? grp.powers : grp.powers.filter(p => p.power.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q));
           if (!matchingPowers.length) return;
           tbodyHtml += `<tr class="group-header-row" data-group-anchor="${grp.id}"><td>${escapeHtml(grp.title)}</td>`; CATEGORIES.forEach(c => { const grpSum = getGroupCategoryTotal(c.id, grp.id); tbodyHtml += `<td class="mcell-${c.id}">${grpSum > 0 ? grpSum : '-'}</td>`; }); tbodyHtml += `</tr>`;
           matchingPowers.forEach(pObj => {
