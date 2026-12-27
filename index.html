@@ -316,7 +316,7 @@
     <button type="button" class="btn btn-warning btn-sm" onclick="window.__applySwUpdate && window.__applySwUpdate()">এখনই আপডেট</button>
   </div>
 
-  <div id="bootSplash" style="position:fixed;inset:0;z-index:200;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">Lens Stock v25.12-3</div>
+  <div id="bootSplash" style="position:fixed;inset:0;z-index:200;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">Lens Stock v25.12-4</div>
 
   <div class="auth-screen hidden" id="authScreen">
     <div class="auth-card">
@@ -327,7 +327,7 @@
             <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
             <span class="sync-pill" id="authCloudStatus">Connecting</span>
           </div>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts • v25.12-3</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts • v25.12-4</div>
         </div>
       </div>
 
@@ -551,7 +551,10 @@
                 <div class="field-group"><label for="retailFrameCat">Frame Category</label><select class="ctrl" id="retailFrameCat"></select></div>
                 <div class="field-group"><label for="retailFrameName">Frame Name</label><select class="ctrl" id="retailFrameName"></select></div>
               </div>
-              <div class="field-group"><label for="retailFrameShape">Frame Shape</label><select class="ctrl" id="retailFrameShape"></select></div>
+              <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;">
+                <div class="field-group"><label for="retailFrameGender">Gender</label><select class="ctrl" id="retailFrameGender"></select></div>
+                <div class="field-group"><label for="retailFrameShape">Shape</label><select class="ctrl" id="retailFrameShape"></select></div>
+              </div>
               <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;">
                 <div class="field-group"><label for="retailFrameQty">Quantity</label><input class="ctrl" type="number" id="retailFrameQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" /><div class="qty-picker-grid hidden" id="retailFrameQtyPicker"></div></div>
                 <div class="field-group"><label for="retailFramePrice">Frame Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="retailFramePrice" placeholder="0" /></div>
@@ -564,12 +567,12 @@
                 <div class="field-group"><label for="retailLensVision">Lens Vision</label><select class="ctrl" id="retailLensVision"></select></div>
               </div>
               <div class="hidden" id="retailUniBox">
-                <div class="field-group"><label for="retailPowerGroup">Power Group</label><select class="ctrl" id="retailPowerGroup"></select></div>
+                <div class="field-group"><label for="retailPowerGroup">Power Group</label><input class="ctrl" type="text" id="retailPowerGroup" list="retailGroupList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailGroupList"></datalist></div>
                 <div class="field-group"><label for="retailPower">Power</label><div class="affix-wrap"><input class="ctrl" type="text" id="retailPower" list="retailPowerList" autocomplete="off" /><span id="retailCylSuffix"></span></div><datalist id="retailPowerList"></datalist></div>
               </div>
               <div class="hidden" id="retailAddBox">
-                <div class="field-group"><label for="retailAddition">Addition</label><select class="ctrl" id="retailAddition"></select></div>
-                <div class="field-group"><label for="retailDistPower">দূরের পাওয়ার (Optional)</label><input class="ctrl" type="text" id="retailDistPower" autocomplete="off" /></div>
+                <div class="field-group"><label for="retailDistPower">দূরের পাওয়ার (Optional)</label><input class="ctrl" type="text" id="retailDistPower" list="retailDistList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailDistList"></datalist></div>
+                <div class="field-group"><label for="retailAddition">Addition</label><input class="ctrl" type="text" id="retailAddition" list="retailAddList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailAddList"></datalist></div>
               </div>
               <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;">
                 <div class="field-group"><label for="retailLensQty">Quantity</label><input class="ctrl" type="number" id="retailLensQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" /><div class="qty-picker-grid hidden" id="retailLensQtyPicker"></div></div>
@@ -898,10 +901,11 @@
         return clean;
       }
 
+      let lastStoredRaw = null;
       function loadState() {
         try {
           const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) return JSON.parse(raw);
+          if (raw) { const parsed = JSON.parse(raw); if (lastStoredRaw === null) lastStoredRaw = raw; return parsed; }
         } catch (err) {
           try { window.localStorage.setItem(STORAGE_KEY + '_corrupt', window.localStorage.getItem(STORAGE_KEY)); } catch (e) {}
         }
@@ -920,7 +924,7 @@
         memoryStore = JSON.stringify(stateObj);
         try { window.localStorage.removeItem(STORAGE_MIRROR_KEY); } catch (err) {}
         for (;;) {
-          try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj)); storageWarned = false; return true; }
+          try { const raw = JSON.stringify(stateObj); window.localStorage.setItem(STORAGE_KEY, raw); lastStoredRaw = raw; storageWarned = false; return true; }
           catch (err) {
             if (stateObj.autoBackups && stateObj.autoBackups.length) { stateObj.autoBackups.pop(); continue; }
             if (!storageWarned) {
@@ -1495,12 +1499,34 @@
       }
 
       let etagOk = true;
+      // Set only while the sync bookkeeping cannot be written to storage.
+      let unsavedMeta = null;
       function loadMeta() {
         const id = getFirebaseBaseUrl() + '|' + getRoomCode();
+        if (unsavedMeta && unsavedMeta.id === id) return unsavedMeta;
         try { const m = JSON.parse(window.localStorage.getItem(META_KEY)); if (m && m.id === id) return m; } catch (e) {}
         return { id, bases: {}, pending: {} };
       }
-      function saveMeta(meta) { try { window.localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) { showToast('ফোনের স্টোরেজ ভরে গেছে! Backup নিন'); } }
+      function saveMeta(meta) {
+        for (;;) {
+          try { window.localStorage.setItem(META_KEY, JSON.stringify(meta)); unsavedMeta = null; return; }
+          catch (e) {
+            if (appState.autoBackups && appState.autoBackups.length > 1) { appState.autoBackups.pop(); persistLocalOnly(appState); continue; }
+            // A stale base would add the same quantity again on every sync: keep it in memory, drop the old copy.
+            unsavedMeta = meta;
+            try { window.localStorage.removeItem(META_KEY); } catch (err) {}
+            showToast('ফোনের স্টোরেজ ভরে গেছে! Backup নিন');
+            return;
+          }
+        }
+      }
+
+      function adoptStoredState() {
+        let raw = null;
+        try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        if (!raw || raw === lastStoredRaw) return false;
+        try { appState = JSON.parse(raw); lastStoredRaw = raw; return true; } catch (e) { return false; }
+      }
 
       async function readNode(url) {
         let res;
@@ -1545,7 +1571,8 @@
           const result = same(now, snap) ? merged : o.merge(snap, now, merged);
           const changed = !same(now, result);
           o.set(result);
-          saveMeta(meta);
+          // Data first, then bookkeeping. If data cannot be stored, the old bookkeeping still matches it.
+          if (persistLocalOnly(appState)) saveMeta(meta); else unsavedMeta = meta;
           return changed;
         }
         throw new Error('busy');
@@ -1602,7 +1629,8 @@
       let syncInFlight = null, syncQueued = false;
       function syncNow() {
         if (syncInFlight) { syncQueued = true; return syncInFlight.then(() => syncInFlight || true); }
-        syncInFlight = runSync()
+        const job = () => { adoptStoredState(); return runSync(); };
+        syncInFlight = (navigator.locks ? navigator.locks.request('lens_stock_sync', job) : job())
           .catch(err => { setSyncBadge('err', err.message === 'auth' ? 'Cloud Login দিন' : 'Offline / Sync Err'); return false; })
           .finally(() => { syncInFlight = null; if (syncQueued) { syncQueued = false; syncNow(); } });
         return syncInFlight;
@@ -2393,7 +2421,7 @@
         if (mode === 'entry') {
           let stockOp = 'add'; document.getElementById('actionModalTitle').textContent = `Stock • ${cat.short} ${power}`;
           const entryObj = ws.stock[stockKey(catId, groupId, power)] || {}; const activeEntries = Object.entries(entryObj).filter(([, n]) => safeNum(n, 0) > 0);
-          document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong></div><div class="comp-edit-card"><div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${safeNum(compQty, 0)}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div><div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div></div><div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ Quick Add</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- Quick Subtract</button></div><div class="field-group"><label>Company</label><select class="ctrl" id="modalBrandSelect">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div><div class="field-group" style="margin-bottom:10px;"><label id="modalStockQtyLabel">Pairs to Add</label><input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" /><div class="quick-qty-chips" id="modalAddQtyChips"></div><div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div></div><div style="display:flex;justify-content:flex-end;gap:6px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button></div>`;
+          document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong></div><div class="comp-edit-card"><div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${(ws.brands.some(b => b.toLowerCase() === String(compName).toLowerCase()) ? ws.brands : [...ws.brands, compName]).map(b => `<option value="${escapeHtml(b)}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${safeNum(compQty, 0)}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div><div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div></div><div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ Quick Add</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- Quick Subtract</button></div><div class="field-group"><label>Company</label><select class="ctrl" id="modalBrandSelect">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div><div class="field-group" style="margin-bottom:10px;"><label id="modalStockQtyLabel">Pairs to Add</label><input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" /><div class="quick-qty-chips" id="modalAddQtyChips"></div><div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div></div><div style="display:flex;justify-content:flex-end;gap:6px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button></div>`;
           modal.classList.add('open'); bindQuickQtyChips('modalQtyInput', 'modalAddQtyChips', 1);
           const rowsContainer = document.getElementById('existingStockRowsContainer'); rowsContainer.querySelectorAll('[data-remove-row]').forEach(delBtn => delBtn.addEventListener('click', () => delBtn.closest('.comp-edit-row').remove()));
           document.getElementById('addBlankEditRowBtn').addEventListener('click', () => { const div = document.createElement('div'); div.className = 'comp-edit-row'; div.innerHTML = `<select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="1" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button>`; div.querySelector('[data-remove-row]').addEventListener('click', () => div.remove()); rowsContainer.appendChild(div); });
@@ -2495,38 +2523,48 @@
         if (options.some(o => String(o[0]) === prev)) el.value = prev;
       }
       const val = id => document.getElementById(id).value.trim();
-      function cylSuffix() { const g = val('retailPowerGroup'); return g.startsWith('comp_') ? `-${g.slice(5)}c` : ''; }
+      const uniGroups = () => CATALOG.groups.filter(g => g.id !== 'moon' && g.id !== 'vlx');
+      // Power group is a type-or-pick box: find the known group, if the text is one.
+      function retailGroup() { const t = val('retailPowerGroup').toLowerCase(); return uniGroups().find(g => g.title.toLowerCase() === t) || null; }
+      function cylSuffix() { const g = retailGroup(); return g && g.id.startsWith('comp_') ? `-${g.id.slice(5)}c` : ''; }
+      function setDatalist(id, values) {
+        const el = document.getElementById(id); const html = values.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+        if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+      }
 
       function fillRetailSelectors() {
         setOptions('retailFrameCat', FRAME_GROUPS.map(g => [g.id, g.title]), '— Select —');
         const names = getActiveWorkspace().frameRows.filter(r => r.group === val('retailFrameCat')).map(r => [r.name, r.name]);
         setOptions('retailFrameName', names, !val('retailFrameCat') ? 'আগে Category দিন' : names.length ? '— Select —' : 'Stock টেবিলে নাম নেই');
+        setOptions('retailFrameGender', FRAME_COLS.filter(c => c[0] !== 'uni'), '— Select —');
         setOptions('retailFrameShape', FRAME_SHAPES.map(x => [x, x]), '— Select —');
         setOptions('retailLensCat', CATEGORIES.map(c => [c.id, c.label]), '— Select —');
         setOptions('retailLensVision', LENS_VISIONS, '— Select —');
-        const groups = CATALOG.groups.filter(g => g.id !== 'moon' && g.id !== 'vlx');
-        setOptions('retailPowerGroup', groups.map(g => [g.id, g.title]), '— Select —');
-        const adds = []; for (let a = 75; a <= 300; a += 25) adds.push([`+${a}`, `add +${a}`]);
-        setOptions('retailAddition', adds, '— add —');
+        setDatalist('retailGroupList', uniGroups().map(g => g.title));
+        const adds = []; for (let a = 75; a <= 300; a += 25) adds.push(`+${a}`);
+        setDatalist('retailAddList', adds);
+        setDatalist('retailDistList', ['plano', ...adds]);
         const vision = val('retailLensVision');
         document.getElementById('retailUniBox').classList.toggle('hidden', vision !== 'uni');
         document.getElementById('retailAddBox').classList.toggle('hidden', !vision || vision === 'uni');
         const suffix = cylSuffix(); document.getElementById('retailCylSuffix').textContent = suffix;
-        const grp = groups.find(g => g.id === val('retailPowerGroup'));
-        document.getElementById('retailPowerList').innerHTML = grp ? grp.powers.map(p => `<option value="${escapeHtml(suffix ? p.power.replace(suffix, '') : p.power)}"></option>`).join('') : '';
+        const grp = retailGroup();
+        setDatalist('retailPowerList', grp ? grp.powers.map(p => suffix ? p.power.replace(suffix, '') : p.power) : []);
         document.getElementById('retailTotal').textContent = `৳${(safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice'))).toLocaleString()}`;
       }
 
       function readRetailItems() {
         const frameCat = val('retailFrameCat'), frameModel = val('retailFrameName'), frameShape = val('retailFrameShape');
-        const frameText = [FRAME_GROUPS.find(g => g.id === frameCat)?.title, frameModel, frameShape].filter(Boolean).join(' • ');
-        const lensCat = val('retailLensCat'), vision = val('retailLensVision'), groupId = vision === 'uni' ? val('retailPowerGroup') : '';
+        const frameGender = val('retailFrameGender');
+        const frameText = [FRAME_GROUPS.find(g => g.id === frameCat)?.title, frameModel, FRAME_COLS.find(c => c[0] === frameGender)?.[1], frameShape].filter(Boolean).join(' • ');
+        const lensCat = val('retailLensCat'), vision = val('retailLensVision'), group = vision === 'uni' ? retailGroup() : null, groupId = group ? group.id : '';
+        const groupText = vision !== 'uni' ? '' : group ? group.title : val('retailPowerGroup');
         let power = '';
         if (vision === 'uni') { const typed = val('retailPower'), suffix = cylSuffix(); if (typed) power = typed.endsWith(suffix) ? typed : typed + suffix; }
         else if (vision) power = [val('retailDistPower'), val('retailAddition') && `add ${val('retailAddition')}`].filter(Boolean).join(' ');
-        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], groupId && getVisionTitleByGroupId(groupId), power].filter(Boolean).join(' • ');
+        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], groupText, power].filter(Boolean).join(' • ');
         const framePrice = Math.max(0, safeNum(val('retailFramePrice'))), lensPrice = Math.max(0, safeNum(val('retailLensPrice')));
-        return { frameCat, frameModel, frameShape, framePrice, frameText, lensCat, lensVision: vision, lensGroup: groupId, lensPower: power, lensPrice, lensText };
+        return { frameCat, frameModel, frameGender, frameShape, framePrice, frameText, lensCat, lensVision: vision, lensGroup: groupId, lensPower: power, lensPrice, lensText };
       }
 
       function resetRetailForm() {
@@ -2648,6 +2686,14 @@
           else if (getFirebaseEndpoint()) syncNow();
         });
         window.addEventListener('online', () => syncNow());
+        window.addEventListener('storage', (e) => {
+          if (e.key !== STORAGE_KEY || !adoptStoredState()) return;
+          if (!modalIsOpen()) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
+        });
+        // Number boxes in popups: select the old value so typing replaces it (no "1" + "5" = "15").
+        document.getElementById('actionModalBody').addEventListener('focusin', (e) => {
+          if (e.target.matches('input[type="number"]')) setTimeout(() => e.target.select(), 0);
+        });
 
         document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
         document.getElementById('retailCustomerSearch').addEventListener('input', renderRetailCustomers);
