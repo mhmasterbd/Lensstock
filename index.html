@@ -295,6 +295,11 @@
     .lens-matrix.frame-matrix tbody td:not(:first-child) { width: 16%; }
     .retail-block { border: 1px solid var(--border-med); border-radius: 10px; background: #fff; padding: 8px; margin-bottom: 8px; }
     .retail-block h4 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
+    .rx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: end; }
+    .rx-row.rx-three { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 0.65fr); }
+    .rx-three .ctrl { padding: 0 5px; font-size: 14px; }
+    .rx-row label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+    .affix-wrap .ctrl { min-width: 0; }
     .affix-wrap { display: flex; align-items: center; gap: 6px; }
     .affix-wrap span { font-weight: 900; white-space: nowrap; }
     @media print {
@@ -316,7 +321,7 @@
     <button type="button" class="btn btn-warning btn-sm" onclick="window.__applySwUpdate && window.__applySwUpdate()">এখনই আপডেট</button>
   </div>
 
-  <div id="bootSplash" style="position:fixed;inset:0;z-index:200;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">Lens Stock v25.12-4</div>
+  <div id="bootSplash" style="position:fixed;inset:0;z-index:200;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">Lens Stock v25.12-5</div>
 
   <div class="auth-screen hidden" id="authScreen">
     <div class="auth-card">
@@ -327,7 +332,7 @@
             <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
             <span class="sync-pill" id="authCloudStatus">Connecting</span>
           </div>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts • v25.12-4</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts • v25.12-5</div>
         </div>
       </div>
 
@@ -566,13 +571,15 @@
                 <div class="field-group"><label for="retailLensCat">Lens Category</label><select class="ctrl" id="retailLensCat"></select></div>
                 <div class="field-group"><label for="retailLensVision">Lens Vision</label><select class="ctrl" id="retailLensVision"></select></div>
               </div>
-              <div class="hidden" id="retailUniBox">
+              <div class="rx-row rx-three hidden" id="retailUniBox">
                 <div class="field-group"><label for="retailPowerGroup">Power Group</label><input class="ctrl" type="text" id="retailPowerGroup" list="retailGroupList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailGroupList"></datalist></div>
-                <div class="field-group"><label for="retailPower">Power</label><div class="affix-wrap"><input class="ctrl" type="text" id="retailPower" list="retailPowerList" autocomplete="off" /><span id="retailCylSuffix"></span></div><datalist id="retailPowerList"></datalist></div>
+                <div class="field-group"><label for="retailPower">Power <span id="retailCylSuffix"></span></label><div class="affix-wrap"><input class="ctrl" type="text" id="retailPower" list="retailPowerList" autocomplete="off" /></div><datalist id="retailPowerList"></datalist></div>
+                <div class="field-group"><label for="retailAxis">Axis</label><input class="ctrl" type="number" id="retailAxis" min="0" max="180" step="1" inputmode="numeric" placeholder="0-180" /></div>
               </div>
-              <div class="hidden" id="retailAddBox">
-                <div class="field-group"><label for="retailDistPower">দূরের পাওয়ার (Optional)</label><input class="ctrl" type="text" id="retailDistPower" list="retailDistList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailDistList"></datalist></div>
+              <div class="rx-row rx-three hidden" id="retailAddBox">
+                <div class="field-group"><label for="retailDistPower">দূরের পাওয়ার</label><input class="ctrl" type="text" id="retailDistPower" list="retailDistList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailDistList"></datalist></div>
                 <div class="field-group"><label for="retailAddition">Addition</label><input class="ctrl" type="text" id="retailAddition" list="retailAddList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailAddList"></datalist></div>
+                <div class="field-group"><label for="retailAddAxis">Axis</label><input class="ctrl" type="number" id="retailAddAxis" min="0" max="180" step="1" inputmode="numeric" placeholder="0-180" /></div>
               </div>
               <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;">
                 <div class="field-group"><label for="retailLensQty">Quantity</label><input class="ctrl" type="number" id="retailLensQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" /><div class="qty-picker-grid hidden" id="retailLensQtyPicker"></div></div>
@@ -591,6 +598,10 @@
                 <input class="ctrl" type="tel" id="retailCustomerPhone" placeholder="01XXXXXXXXX" />
               </div>
             </div>
+            <div class="field-group">
+              <label for="retailCustomerAddress">Address</label>
+              <input class="ctrl" type="text" id="retailCustomerAddress" placeholder="Optional" />
+            </div>
 
             <button type="submit" class="btn btn-success" style="width:100%;height:42px;margin-top:4px;">Sale</button>
           </form>
@@ -603,7 +614,7 @@
                 <button type="button" class="btn btn-whatsapp btn-sm" id="openBulkWhatsappBtn">WhatsApp Selected</button>
               </div>
             </div>
-            <input type="text" class="search-box" id="retailCustomerSearch" placeholder="Search customer name or mobile..." style="margin-bottom:8px;" />
+            <input type="text" class="search-box" id="retailCustomerSearch" placeholder="Search name, mobile or address..." style="margin-bottom:8px;" />
             <div id="retailCustomersList"></div>
           </div>
         </div>
@@ -2136,7 +2147,8 @@
         const custName = (document.getElementById('retailCustomerName').value || '').trim() || 'Walk-in Customer';
         const custPhone = (document.getElementById('retailCustomerPhone').value || '').trim();
         const phoneKey = normalizePhoneKey(custPhone);
-        if (!hasCustomerName && !custPhone && !items.frameText && !items.lensText && !price) { showToast('কাস্টমার বা পণ্যের কোনো তথ্য দিন'); return; }
+        const custAddress = val('retailCustomerAddress');
+        if (!hasCustomerName && !custPhone && !custAddress && !items.frameText && !items.lensText && !price) { showToast('কাস্টমার বা পণ্যের কোনো তথ্য দিন'); return; }
 
         const purchaseItem = {
           id: 'RP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
@@ -2152,11 +2164,12 @@
 
         let existing = (ws.customers || []).find(c => (phoneKey && normalizePhoneKey(c.phone) === phoneKey) || (!phoneKey && custName !== 'Walk-in Customer' && String(c.name || '').toLowerCase() === custName.toLowerCase()));
         if (!existing) {
-          existing = { id: 'CUST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: custName, phone: custPhone, createdAt: Date.now(), purchases: [] };
+          existing = { id: 'CUST_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: custName, phone: custPhone, address: custAddress, createdAt: Date.now(), purchases: [] };
           ws.customers.unshift(existing);
         } else {
           if (custName && custName !== 'Walk-in Customer') existing.name = custName;
           if (custPhone) existing.phone = custPhone;
+          if (custAddress) existing.address = custAddress;
         }
         existing.purchases.unshift(purchaseItem);
 
@@ -2178,6 +2191,7 @@
         const modal = document.getElementById('actionModal');
         document.getElementById('actionModalTitle').textContent = `${cust.name} (${cust.phone || 'No Phone'})`;
         document.getElementById('actionModalBody').innerHTML = `
+          ${cust.address ? `<div class="stock-breakdown-box">Address: <strong>${escapeHtml(cust.address)}</strong></div>` : ''}
           <div class="stock-breakdown-box">Total Purchases: <strong>${(cust.purchases || []).length}</strong> &bull; Total Spent: <strong>৳${totalSpent.toLocaleString()}</strong></div>
           <div style="max-height:320px;overflow-y:auto;">${rows || '<div style="color:#64748b;">No purchase history.</div>'}</div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
@@ -2233,7 +2247,7 @@
         const countEl = document.getElementById('retailCustomerCount');
         if (!listEl) return;
         const q = ((document.getElementById('retailCustomerSearch') && document.getElementById('retailCustomerSearch').value) || '').trim().toLowerCase();
-        const customers = (ws.customers || []).filter(c => !q || String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').toLowerCase().includes(q));
+        const customers = (ws.customers || []).filter(c => !q || String(c.name || '').toLowerCase().includes(q) || String(c.phone || '').toLowerCase().includes(q) || String(c.address || '').toLowerCase().includes(q));
         if (countEl) countEl.textContent = String((ws.customers || []).length);
         if (!customers.length) { listEl.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:6px;">No customers yet.</div>`; return; }
 
@@ -2248,6 +2262,7 @@
                 <button type="button" class="customer-trigger" data-open-cust="${escapeHtml(c.id)}">
                   <div class="customer-name-txt">${escapeHtml(c.name)}</div>
                   <div style="font-size:13px;font-weight:800;color:#1d4ed8;">${escapeHtml(c.phone || 'No mobile')}</div>
+                  ${c.address ? `<div style="font-size:12px;font-weight:700;color:#475569;">${escapeHtml(c.address)}</div>` : ''}
                   <div style="font-size:12px;font-weight:700;color:#475569;margin-top:2px;">
                     ${lastP ? `Last: Frame ${escapeHtml(lastP.frameName)} ${lastP.frameName === '-' ? '' : `(${clampQty1To10(lastP.frameQty)})`}, Lens ${escapeHtml(lastP.lensName)} ${lastP.lensName === '-' ? '' : `(${clampQty1To10(lastP.lensQty)})`} • ৳${safeNum(lastP.price, 0).toLocaleString()}` : 'No purchase'}
                   </div>
@@ -2562,9 +2577,10 @@
         let power = '';
         if (vision === 'uni') { const typed = val('retailPower'), suffix = cylSuffix(); if (typed) power = typed.endsWith(suffix) ? typed : typed + suffix; }
         else if (vision) power = [val('retailDistPower'), val('retailAddition') && `add ${val('retailAddition')}`].filter(Boolean).join(' ');
-        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], groupText, power].filter(Boolean).join(' • ');
+        const lensAxis = !vision ? '' : val(vision === 'uni' ? 'retailAxis' : 'retailAddAxis');
+        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], groupText, power, lensAxis && `Axis ${lensAxis}`].filter(Boolean).join(' • ');
         const framePrice = Math.max(0, safeNum(val('retailFramePrice'))), lensPrice = Math.max(0, safeNum(val('retailLensPrice')));
-        return { frameCat, frameModel, frameGender, frameShape, framePrice, frameText, lensCat, lensVision: vision, lensGroup: groupId, lensPower: power, lensPrice, lensText };
+        return { frameCat, frameModel, frameGender, frameShape, framePrice, frameText, lensCat, lensVision: vision, lensGroup: groupId, lensPower: power, lensAxis, lensPrice, lensText };
       }
 
       function resetRetailForm() {
