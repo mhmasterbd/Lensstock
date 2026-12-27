@@ -321,7 +321,7 @@
     <button type="button" class="btn btn-warning btn-sm" onclick="window.__applySwUpdate && window.__applySwUpdate()">এখনই আপডেট</button>
   </div>
 
-  <div id="bootSplash" style="position:fixed;inset:0;z-index:200;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">Lens Stock v25.12-5</div>
+  <div id="bootSplash" style="position:fixed;inset:0;z-index:200;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;">Lens Stock v25.12-6</div>
 
   <div class="auth-screen hidden" id="authScreen">
     <div class="auth-card">
@@ -332,7 +332,7 @@
             <h2 style="margin:0;font-size:19px;font-weight:900;" id="authShopTitle">Optical Lens</h2>
             <span class="sync-pill" id="authCloudStatus">Connecting</span>
           </div>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts • v25.12-5</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;">Editable Admin ID &amp; Isolated Shop Accounts • v25.12-6</div>
         </div>
       </div>
 
@@ -407,7 +407,7 @@
       </div>
 
       <details id="cloudLoginDetails" class="hidden" style="margin-top:14px;">
-        <summary style="font-size:13px;font-weight:900;cursor:pointer;">☁ Cloud Login (Setup)</summary>
+        <summary style="font-size:13px;font-weight:900;cursor:pointer;">☁ Cloud Login (প্রথমে এটি করুন)</summary>
         <form id="cloudAuthForm" style="margin-top:8px;">
           <div class="field-group"><label for="caKey">Firebase Web API Key</label><input class="ctrl" type="text" id="caKey" autocapitalize="none" spellcheck="false" required /></div>
           <div class="field-group"><label for="caEmail">Cloud Email</label><input class="ctrl" type="email" id="caEmail" required /></div>
@@ -1290,7 +1290,7 @@
           submitBtn.disabled = false;
           submitBtn.textContent = 'Connect & Sync';
           if (!ok) {
-            showToast('Cloud Log In ব্যর্থ—Email বা Password চেক করুন');
+            showToast(cloudErrorText());
             return;
           }
           lockCloudLoginUi();
@@ -1435,7 +1435,7 @@
       function lockCloudLoginUi() {
         const det = document.getElementById('cloudLoginDetails');
         const allowSetup = new URLSearchParams(window.location.search).get('cloud_setup') === '1';
-        if (det) det.classList.toggle('hidden', !allowSetup);
+        if (det) det.classList.remove('hidden');
 
         const keyInput = document.getElementById('caKey');
         const emailInput = document.getElementById('caEmail');
@@ -1450,11 +1450,26 @@
         updateSettingsCloudAuthUI();
       }
 
+      let lastCloudError = '';
+      function cloudErrorText() {
+        const c = lastCloudError;
+        if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(c)) return 'Cloud Email বা Password ভুল';
+        if (/TOO_MANY_ATTEMPTS/.test(c)) return 'অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন';
+        if (!c) return 'ইন্টারনেট সংযোগ চেক করুন';
+        return `Cloud সমস্যা: ${c}`;
+      }
+
       async function firebaseSignIn(apiKey, email, password) {
+        lastCloudError = '';
         const effectiveKey = (apiKey || getEffectiveCloudApiKey()).trim();
         const effectiveEmail = (email || getEffectiveCloudEmail()).trim();
         const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(effectiveKey)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: effectiveEmail, password, returnSecureToken: true }) });
-        if (!res.ok) return false;
+        if (!res.ok) {
+          let code = '';
+          try { code = String((await res.json()).error.message || ''); } catch (e) {}
+          lastCloudError = code || `HTTP ${res.status}`;
+          return false;
+        }
         const d = await res.json();
         cloudAuth = { apiKey: effectiveKey, email: effectiveEmail, refreshToken: d.refreshToken };
         idToken = d.idToken; idTokenExp = Date.now() + (safeNum(d.expiresIn, 3600) - 120) * 1000;
@@ -2759,10 +2774,10 @@
           const pass = document.getElementById('caPass').value;
           const ok = await firebaseSignIn(apiKey, email, pass).catch(() => false);
           document.getElementById('caPass').value = '';
-          if (!ok) { showToast('Cloud Login ব্যর্থ'); return; }
+          if (!ok) { showToast(cloudErrorText()); return; }
           lockCloudLoginUi();
-          await syncNow();
-          showToast('Cloud সংযুক্ত হয়েছে');
+          const synced = await syncNow();
+          showToast(synced ? 'Cloud সংযুক্ত হয়েছে। এখন উপরে Login করুন' : 'Cloud পাসওয়ার্ড ঠিক, কিন্তু Database থেকে ডাটা আসেনি। Firebase Rules চেক করুন');
         });
 
         document.getElementById('openCloudLoginModalBtn').addEventListener('click', openCloudLoginModal);
