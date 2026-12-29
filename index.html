@@ -776,7 +776,7 @@
 
           <div class="settings-box">
             <div class="settings-box-head">
-              <h3 class="settings-box-title" style="margin:0;">Live Cloud Sync (Scoped per Owner)</h3>
+              <h3 class="settings-box-title" style="margin:0;">Event Cloud Sync (Scoped per Owner)</h3>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span class="sync-pill" id="settingsCloudAuthPill">Not Connected</span>
                 <button type="button" class="btn btn-primary btn-sm" id="openCloudLoginModalBtn">☁ Cloud Log In</button>
@@ -970,14 +970,12 @@
         return null;
       }
 
-      // Auto backup গুলো IndexedDB-তে থাকে, localStorage-এ নয় (জায়গা বাঁচাতে)।
       let backupsInIdb = false;
       function mergeBackups(a, b) {
         const map = new Map();
         [...(a || []), ...(b || [])].forEach(x => { if (x && x.id) map.set(x.id, x); });
         return Array.from(map.values()).sort((x, y) => safeNum(y.createdAt) - safeNum(x.createdAt)).slice(0, 7);
       }
-      // একই transaction-এ পুরনো তালিকা পড়ে নতুনের সাথে মিলিয়ে লেখে, তাই কিছু হারায় না।
       function idbMergeBackups(list) {
         return new Promise((resolve, reject) => {
           const timer = setTimeout(() => reject(new Error('timeout')), 5000);
@@ -1026,7 +1024,6 @@
               stateObj.autoBackups.pop();
               continue;
             }
-            // Trim inactive workspaces first if quota is exceeded
             const activeOwner = getActiveOwnerId() || 'admin_workspace';
             const wsMap = stateObj.workspacesByOwnerId || {};
             const otherKeys = Object.keys(wsMap).filter(k => k !== activeOwner && k !== 'admin_workspace');
@@ -1034,7 +1031,6 @@
               delete wsMap[otherKeys[0]];
               continue;
             }
-            // Trim old sales/purchases in localStorage cache (cloud still holds full data)
             const curWs = wsMap[activeOwner];
             if (curWs && Array.isArray(curWs.sales) && curWs.sales.length > 200) {
               curWs.sales = curWs.sales.slice(0, 200);
@@ -1310,6 +1306,7 @@
         if (!targetUser) { showToast('User not found'); return; }
         setSessionUser(targetUser.userId, targetUser.userId === adminActor.userId ? null : adminActor.userId);
         rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); switchMainView('stock');
+        triggerEventSync('ADMIN_IMPERSONATE');
         showToast(`Accessed ${targetUser.userId} (${targetUser.role})`);
       }
 
@@ -1360,7 +1357,7 @@
         const curEmail = getEffectiveCloudEmail();
         document.getElementById('actionModalTitle').textContent = '☁ Cloud Log In';
         document.getElementById('actionModalBody').innerHTML = `
-          <div class="stock-breakdown-box">Firebase Cloud অ্যাকাউন্ট দিয়ে কানেক্ট করলে Stock, Wholesale ও Retail লাইভ সিঙ্ক হবে।</div>
+          <div class="stock-breakdown-box">Firebase Cloud অ্যাকাউন্ট দিয়ে কানেক্ট করলে ইভেন্টের সময় Stock, Wholesale ও Retail সিঙ্ক হবে।</div>
           <form id="modalCloudLoginForm" autocomplete="off">
             <div class="field-group">
               <label for="mCaKey">Firebase Web API Key</label>
@@ -1403,7 +1400,7 @@
           }
           lockCloudLoginUi();
           modal.classList.remove('open');
-          setSyncBadge('live', 'Live Sync');
+          setSyncBadge('live', 'Event Sync');
           await syncNow();
           showToast('Cloud কানেক্ট ও সিঙ্ক হয়েছে');
         };
@@ -1424,7 +1421,7 @@
         try { await cloudFetch(`${baseUrl}/activeUsers/${authKey}.json`, { method: 'DELETE' }); } catch (err) {}
       }
 
-      /* ===== CLOUD AUTH + SAFE SYNC (v5) ===== */
+      /* ===== CLOUD AUTH + SAFE EVENT SYNC (v5) ===== */
       const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
 
       const encKey = k => k.replace(/[%.#$\/\[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -1624,7 +1621,7 @@
         cloudAuth.apiKey = apiKey;
         try {
           await getIdToken();
-          setSyncBadge('live', 'Live Sync');
+          setSyncBadge('live', 'Event Sync');
           return true;
         } catch (err) {
           setSyncBadge('err', 'Cloud Login দিন');
@@ -1633,13 +1630,12 @@
       }
 
       let etagOk = true;
-      // Set only while the sync bookkeeping cannot be written to storage.
       let unsavedMeta = null;
       function loadMeta() {
         const id = getFirebaseBaseUrl() + '|' + getRoomCode();
         if (unsavedMeta && unsavedMeta.id === id) return unsavedMeta;
         try { const m = JSON.parse(window.localStorage.getItem(META_KEY)); if (m && m.id === id) return m; } catch (e) {}
-        return { id, bases: {}, pending: {} };
+        return { id, bases: {}, pending: {}, lastEvent: '' };
       }
       let lastStorageWarnAt = 0;
       function notifyStorageFull() {
@@ -1651,8 +1647,7 @@
 
       function compactMetaForStorage(meta) {
         try {
-          const copy = JSON.parse(JSON.stringify(meta || { id: '', bases: {}, pending: {} }));
-          // Keep bases only for active owner + admin_workspace to save localStorage quota
+          const copy = JSON.parse(JSON.stringify(meta || { id: '', bases: {}, pending: {}, lastEvent: '' }));
           const keepOwners = new Set(['admin_workspace']);
           const activeOwner = getActiveOwnerId();
           if (activeOwner) keepOwners.add(activeOwner);
@@ -1666,13 +1661,13 @@
           }
           return copy;
         } catch (e) {
-          return { id: meta && meta.id || '', bases: {}, pending: {} };
+          return { id: meta && meta.id || '', bases: {}, pending: {}, lastEvent: '' };
         }
       }
 
       function saveMeta(meta) {
         unsavedMeta = meta;
-        const candidates = [meta, compactMetaForStorage(meta), { id: meta && meta.id || '', bases: {}, pending: {} }];
+        const candidates = [meta, compactMetaForStorage(meta), { id: meta && meta.id || '', bases: {}, pending: {}, lastEvent: '' }];
         for (let i = 0; i < candidates.length; i++) {
           try {
             window.localStorage.setItem(META_KEY, JSON.stringify(candidates[i]));
@@ -1740,7 +1735,6 @@
           const result = same(now, snap) ? merged : o.merge(snap, now, merged);
           const changed = !same(now, result);
           o.set(result);
-          // Data first, then bookkeeping. If data cannot be stored, the old bookkeeping still matches it.
           persistLocalOnly(appState); saveMeta(meta);
           return changed;
         }
@@ -1790,7 +1784,7 @@
         }
 
         persistLocalOnly(appState);
-        setSyncBadge('live', cloudAuth ? 'Live Sync' : 'Sync (অরক্ষিত)');
+        setSyncBadge('live', cloudAuth ? 'Event Sync' : 'Sync (অরক্ষিত)');
         if (changed && !modalIsOpen()) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
         return true;
       }
@@ -1804,7 +1798,7 @@
           .finally(() => { syncInFlight = null; if (syncQueued) { syncQueued = false; syncNow(); } });
         return syncInFlight;
       }
-      window.__flushBeforeReload = () => { syncNow(); };
+      window.__flushBeforeReload = () => { clearTimeout(pushTimer); syncNow(); };
 
       const pushStateToCloud = () => syncNow();
       const pullStateFromCloud = () => syncNow();
@@ -1832,6 +1826,20 @@
       }
 
       let pushTimer = null;
+      let pendingSyncEvent = 'MUTATION';
+      function triggerEventSync(eventName, delayMs = 450) {
+        pendingSyncEvent = eventName || 'MUTATION';
+        const meta = loadMeta();
+        meta.lastEvent = `${pendingSyncEvent}:${Date.now()}`;
+        saveMeta(meta);
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          setSyncBadge('', 'Offline (Queued)');
+          return;
+        }
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { void syncNow(); }, delayMs);
+      }
+
       function saveState(stateObj, skipCloudPush) {
         const now = Date.now(); stateObj.updatedAt = now;
         const ownerKey = getActiveOwnerId() || 'admin_workspace';
@@ -1840,7 +1848,7 @@
         const content = w => w && [w.stock, (w.sales || []).map(x => [x.id, x.qty, x.amount, x.saleFor]), w.customers, w.profile, w.pricing, w.brands, w.frameRows, w.customPowersByGroup, w.removedPowersByGroup, w.subUserPermissions];
         if (cur && !same(content(prev), content(cur))) cur.updatedAt = now;
         persistLocalOnly(stateObj);
-        if (!skipCloudPush) { clearTimeout(pushTimer); pushTimer = setTimeout(syncNow, 350); }
+        if (!skipCloudPush) triggerEventSync('DATA_MUTATION', 450);
       }
 
       function createDataSnapshotPayload() {
@@ -1858,7 +1866,7 @@
         appState.autoBackups.unshift({ id: 'BKP_' + now + '_' + Math.random().toString(36).slice(2, 6), createdAt: now, label: reasonText || '24h Auto Backup', snapshot: stripLogos(createDataSnapshotPayload()) });
         if (appState.autoBackups.length > 7) appState.autoBackups = appState.autoBackups.slice(0, 7);
         appState.lastAutoBackupAt = now;
-        saveState(appState); saveBackups().then(renderAdminPanel); renderAdminPanel(); updateBackupStatusUI();
+        saveState(appState, true); saveBackups().then(renderAdminPanel); renderAdminPanel(); updateBackupStatusUI();
         if (!silentToast) showToast('24h auto backup snapshot saved');
       }
 
@@ -1909,7 +1917,6 @@
         const u = getCurrentUser(); const impAdmin = getImpersonatorAdmin();
         const authScreen = document.getElementById('authScreen'); const mainShell = document.getElementById('mainAppShell');
         renderShopHeader();
-        // A saved session whose account is not in local data yet: wait for the first cloud sync before showing Login.
         if (!u && activeUserId && bootPending) { authScreen.classList.add('hidden'); mainShell.classList.add('hidden'); return; }
         document.getElementById('bootSplash')?.remove();
         if (!u) { authScreen.classList.remove('hidden'); mainShell.classList.add('hidden'); return; }
@@ -2806,479 +2813,447 @@
         if (mode === 'entry') {
           let stockOp = 'add'; document.getElementById('actionModalTitle').textContent = `Stock • ${cat.short} ${power}`;
           const entryObj = ws.stock[stockKey(catId, groupId, power)] || {}; const activeEntries = Object.entries(entryObj).filter(([, n]) => safeNum(n, 0) > 0);
-          document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong></div><div class="comp-edit-card"><div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${(ws.brands.some(b => b.toLowerCase() === String(compName).toLowerCase()) ? ws.brands : [...ws.brands, compName]).map(b => `<option value="${escapeHtml(b)}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${safeNum(compQty, 0)}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div><div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-success btn-sm" id="saveEditedCompaniesBtn">Save Edited Stock</button></div></div><div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="stockOpAddBtn">+ Quick Add</button><button type="button" class="mode-switch-btn" id="stockOpSubBtn">- Quick Subtract</button></div><div class="field-group"><label>Company</label><select class="ctrl" id="modalBrandSelect">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div><div class="field-group" style="margin-bottom:10px;"><label id="modalStockQtyLabel">Pairs to Add</label><input class="ctrl" type="number" step="any" id="modalQtyInput" min="0.5" max="500" value="1" /><div class="quick-qty-chips" id="modalAddQtyChips"></div><div id="modalCompStockHint" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div></div><div style="display:flex;justify-content:flex-end;gap:6px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmAddBtn">+ Add Pairs</button></div>`;
-          modal.classList.add('open'); bindQuickQtyChips('modalQtyInput', 'modalAddQtyChips', 1);
-          const rowsContainer = document.getElementById('existingStockRowsContainer'); rowsContainer.querySelectorAll('[data-remove-row]').forEach(delBtn => delBtn.addEventListener('click', () => delBtn.closest('.comp-edit-row').remove()));
-          document.getElementById('addBlankEditRowBtn').addEventListener('click', () => { const div = document.createElement('div'); div.className = 'comp-edit-row'; div.innerHTML = `<select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="1" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button>`; div.querySelector('[data-remove-row]').addEventListener('click', () => div.remove()); rowsContainer.appendChild(div); });
-          document.getElementById('saveEditedCompaniesBtn').addEventListener('click', () => { const collected = []; rowsContainer.querySelectorAll('.comp-edit-row').forEach(r => { const compVal = (r.querySelector('[data-row-comp]').value || '').trim(); const qtyVal = Math.max(0, parseFloat(r.querySelector('[data-row-qty]').value) || 0); if (compVal && qtyVal > 0) collected.push({ company: compVal, qty: qtyVal }); }); replaceCellCompaniesMap(catId, groupId, power, collected); modal.classList.remove('open'); refreshAllViews(); });
-          const addBtn = document.getElementById('stockOpAddBtn'), subBtn = document.getElementById('stockOpSubBtn'), qtyLbl = document.getElementById('modalStockQtyLabel'), confirmBtn = document.getElementById('modalConfirmAddBtn'), brandSel = document.getElementById('modalBrandSelect'), hintEl = document.getElementById('modalCompStockHint');
-          const refreshCompHint = () => { hintEl.textContent = `${brandSel.value} available: ${getCompanyCellStock(catId, groupId, power, brandSel.value)} pairs`; }; refreshCompHint(); brandSel.addEventListener('change', refreshCompHint);
-          addBtn.onclick = () => { stockOp = 'add'; addBtn.className = 'mode-switch-btn active-add'; subBtn.className = 'mode-switch-btn'; qtyLbl.textContent = 'Pairs to Add'; confirmBtn.className = 'btn btn-primary'; confirmBtn.textContent = '+ Add Pairs'; };
-          subBtn.onclick = () => { stockOp = 'sub'; addBtn.className = 'mode-switch-btn'; subBtn.className = 'mode-switch-btn active-sub'; qtyLbl.textContent = 'Pairs to Subtract'; confirmBtn.className = 'btn btn-danger'; confirmBtn.textContent = '- Remove Pairs'; };
-          document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
-          confirmBtn.onclick = () => { const b = brandSel.value, q = Math.max(0.5, parseFloat(document.getElementById('modalQtyInput').value) || 1); if (stockOp === 'add') { addStockPairs(catId, groupId, power, b, q); modal.classList.remove('open'); refreshAllViews(); } else { const res = adjustStockPairsDirect(catId, groupId, power, b, -q); if (!res.ok) { showToast(`${res.company} has only ${res.available} pr`); return; } modal.classList.remove('open'); refreshAllViews(); } };
-        } else {
-          if (currentStock <= 0) { showToast(`Out of stock: ${cat.short} ${power}`); return; }
-          const prices = getVariantPrices(catId, groupId); document.getElementById('actionModalTitle').textContent = 'Wholesale Sale';
-          document.getElementById('actionModalBody').innerHTML = `<div style="margin-bottom:8px;font-size:16px;font-weight:900;color:${cat.color};">${escapeHtml(cat.label)} (${cat.short}) &bull; ${escapeHtml(power)}</div><div style="font-size:13.5px;color:#475569;margin-bottom:10px;">Available: <strong>${currentStock} pairs</strong> &bull; Buy: <strong>৳${prices.buy}/pr</strong> &bull; Sell: <strong>৳${prices.sell}/pr</strong></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div class="field-group"><label>Company</label><select class="ctrl" id="modalSaleCompany">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div><div class="field-group"><label>Sale For</label><select class="ctrl" id="modalSaleFor"><option value="others" selected>others</option><option value="own">own</option></select></div></div><div class="field-group" style="margin-bottom:12px;"><label>Pairs</label><input class="ctrl" type="number" step="any" id="modalSaleQty" min="0.5" max="${currentStock}" value="1" /><div class="quick-qty-chips" id="modalSaleQtyChips"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-success" id="modalConfirmSaleBtn">Confirm Sale</button></div>`;
-          modal.classList.add('open'); bindQuickQtyChips('modalSaleQty', 'modalSaleQtyChips', 1);
-          document.getElementById('modalConfirmSaleBtn').onclick = () => { const qty = Math.max(0.5, parseFloat(document.getElementById('modalSaleQty').value) || 1); if (qty > getCellTotal(catId, groupId, power) + 1e-9) { showToast(`স্টকে আছে মাত্র ${getCellTotal(catId, groupId, power)} পেয়ার`); return; } const saleFor = normalizeSaleFor(document.getElementById('modalSaleFor').value); const deducted = deductStockPairs(catId, groupId, power, document.getElementById('modalSaleCompany').value, qty); if (!deducted) { showToast('এই কোম্পানির স্টকে এত পেয়ার নেই'); return; } const saleTs = Date.now(); ws.sales.unshift({ id: 'S' + saleTs + '_' + Math.random().toString(36).slice(2, 5), timestamp: saleTs, byUser: actorId, saleFor, catId, groupId, power, qty, amount: Math.round(qty * prices.sell * 100) / 100, unitBuy: prices.buy, unitProfit: prices.sell - prices.buy, deductedFrom: deducted }); saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast(`Sold ${qty} pr (${saleFor})`); };
-          document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+          document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Current stock: <strong>${currentStock} pairs</strong></div><div class="comp-edit-card"><div id="existingStockRowsContainer">${activeEntries.map(([compName, compQty], idx) => `<div class="comp-edit-row" data-edit-row-idx="${idx}"><select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${(ws.brands.some(b => b.toLowerCase() === String(compName).toLowerCase()) ? ws.brands : [...ws.brands, compName]).map(b => `<option value="${escapeHtml(b)}" ${b.toLowerCase() === String(compName).toLowerCase() ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="${safeNum(compQty, 0)}" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button></div>`).join('')}</div><div style="display:flex;justify-content:space-between;gap:6px;margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" id="addBlankEditRowBtn">+ Company Line</button><button type="button" class="btn btn-primary btn-sm" id="saveEditedStockRowsBtn">Save Breakdown</button></div></div><div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="modeAddBtn">+ Add Stock</button><button type="button" class="mode-switch-btn" id="modeSubBtn">&minus; Subtract Stock</button></div><div class="field-group"><label>Company</label><select class="ctrl" id="quickCompanySelect">${ws.brands.map(b => `<option value="${escapeHtml(b)}" ${b === defComp ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div><div class="field-group" style="margin-bottom:12px;"><label>Pairs</label><input class="ctrl" type="number" step="any" id="quickQtyInput" min="0.5" max="999" value="1" required /><div class="quick-qty-chips" id="quickEntryQtyChips"></div></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-primary" id="modalConfirmBtn">+ Add Stock</button></div>`;
+          modal.classList.add('open'); bindQuickQtyChips('quickQtyInput', 'quickEntryQtyChips', 1); document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+          const rowsBox = document.getElementById('existingStockRowsContainer');
+          rowsBox.querySelectorAll('[data-remove-row]').forEach(btn => btn.addEventListener('click', () => btn.closest('.comp-edit-row').remove()));
+          document.getElementById('addBlankEditRowBtn').onclick = () => { const div = document.createElement('div'); div.className = 'comp-edit-row'; div.innerHTML = `<select class="ctrl" data-row-comp style="height:36px;font-size:13.5px;">${ws.brands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('')}</select><input class="ctrl" type="number" step="any" min="0" max="9999" value="1" data-row-qty style="height:36px;font-size:14px;" /><button type="button" class="btn btn-danger btn-sm" data-remove-row>✕</button>`; div.querySelector('[data-remove-row]').addEventListener('click', () => div.remove()); rowsBox.appendChild(div); };
+          document.getElementById('saveEditedStockRowsBtn').onclick = () => { const entries = Array.from(rowsBox.querySelectorAll('.comp-edit-row')).map(r => ({ company: r.querySelector('[data-row-comp]').value, qty: parseFloat(r.querySelector('[data-row-qty]').value) || 0 })); replaceCellCompaniesMap(catId, groupId, power, entries); modal.classList.remove('open'); refreshAllViews(); };
+          const addBtn = document.getElementById('modeAddBtn'), subBtn = document.getElementById('modeSubBtn'), confirmBtn = document.getElementById('modalConfirmBtn');
+          function setOp(nextOp) { stockOp = nextOp; addBtn.className = 'mode-switch-btn' + (stockOp === 'add' ? ' active-add' : ''); subBtn.className = 'mode-switch-btn' + (stockOp === 'sub' ? ' active-sub' : ''); confirmBtn.className = 'btn ' + (stockOp === 'add' ? 'btn-primary' : 'btn-danger'); confirmBtn.textContent = stockOp === 'add' ? '+ Add Stock' : '− Subtract Stock'; }
+          addBtn.onclick = () => setOp('add'); subBtn.onclick = () => setOp('sub');
+          confirmBtn.onclick = () => { const qty = parseFloat(document.getElementById('quickQtyInput').value) || 0; const comp = document.getElementById('quickCompanySelect').value; if (qty <= 0) return; if (stockOp === 'add') { addStockPairs(catId, groupId, power, comp, qty); modal.classList.remove('open'); refreshAllViews(); } else { const res = adjustStockPairsDirect(catId, groupId, power, comp, -qty); if (!res.ok) { showToast(`Only ${res.available} pairs available in ${res.company}`); return; } modal.classList.remove('open'); refreshAllViews(); } };
+          return;
         }
-      }
-
-      const FRAME_GROUPS = [
-        { id: 'plastic', label: 'Plastic', sub: '', title: 'Plastic' },
-        { id: 'sheet', label: 'Sheet', sub: '', title: 'Sheet' },
-        { id: 'metal_full', label: 'Metal', sub: 'full', title: 'Metal Full' },
-        { id: 'metal_half', label: 'Metal', sub: 'half', title: 'Metal Half' },
-        { id: 'rimless', label: 'Rimless', sub: '', title: 'Rimless' },
-        { id: 'fashion', label: 'Fashion', sub: '', title: 'Fashion' }
-      ];
-      const FRAME_COLS = [['gents', 'Gents'], ['ladies', 'Ladies'], ['baby', 'Baby'], ['uni', 'Uni']];
-      const FRAME_SHAPES = ['Square', 'Round', 'Oval', "Cat's Eye", 'Butterfly', 'Rectangle', 'Aviator', 'Geometric'];
-      const LENS_VISIONS = [['uni', 'Unifocal'], ['moon', 'Bifocal Moon'], ['bfd', 'Bifocal D'], ['prog', 'Progressive']];
-
-      function renderFrameTable() {
-        const table = document.getElementById('frameMatrixTable'); if (!table) return;
-        const rows = getActiveWorkspace().frameRows; const q = document.getElementById('frameSearch').value.trim().toLowerCase();
-        const cell = n => n > 0 ? n : '<span class="zero-dot">&middot;</span>';
-        const tones = ['mcell-bluecut', 'mcell-bluecut_photosun', 'mcell-greencut', 'mcell-white'];
-        const heads = ['mth-bluecut', 'mth-photosun', 'mth-greencut', 'mth-white'];
-        let html = `<thead><tr><th>Name</th>${FRAME_COLS.map((c, i) => `<th class="${heads[i]}">${c[1]}</th>`).join('')}</tr></thead><tbody>`;
-        FRAME_GROUPS.forEach(g => {
-          const all = rows.filter(r => r.group === g.id); const list = all.filter(r => !q || String(r.name).toLowerCase().includes(q));
-          if (q && !list.length) return;
-          html += `<tr class="group-header-row" data-group-anchor="${g.id}"><td>${g.title}</td>${FRAME_COLS.map((c, i) => `<td class="${tones[i]}">${all.reduce((n, r) => n + safeNum(r.qty[c[0]]), 0) || '-'}</td>`).join('')}</tr>`;
-          html += list.map(r => `<tr class="power-row"><td data-frame-name="${escapeHtml(r.id)}">${escapeHtml(r.name)}</td>${FRAME_COLS.map((c, i) => `<td class="${tones[i]}" data-frame-row="${escapeHtml(r.id)}" data-frame-col="${c[0]}">${cell(safeNum(r.qty[c[0]]))}</td>`).join('')}</tr>`).join('');
-          if (!q) html += `<tr class="expand-group-row"><td colspan="5"><button type="button" class="expand-power-btn" data-frame-add="${g.id}">+ Add Row (${g.title})</button></td></tr>`;
-        });
-        table.innerHTML = html + '</tbody>';
-      }
-
-      function openFrameModal(title, bodyHtml) {
-        document.getElementById('actionModalTitle').textContent = title;
-        document.getElementById('actionModalBody').innerHTML = bodyHtml;
-        document.getElementById('actionModal').classList.add('open');
-      }
-      function finishFrameChange() { saveState(appState); document.getElementById('actionModal').classList.remove('open'); renderFrameTable(); renderMarquee(); fillRetailSelectors(); }
-      const findFrame = id => getActiveWorkspace().frameRows.find(r => r.id === id);
-
-      function openFrameRowModal(groupId, rowId) {
-        const row = rowId ? findFrame(rowId) : null;
-        const g = FRAME_GROUPS.find(x => x.id === (row ? row.group : groupId));
-        const curPrice = row && safeNum(row.price, 0) > 0 ? safeNum(row.price, 0) : '';
-        openFrameModal(
-          `${row ? 'Edit' : 'Add'} Frame • ${g.title}`,
-          `<div class="field-group"><label>Frame Name</label><input class="ctrl" type="text" id="frameNameInput" value="${escapeHtml(row ? row.name : '')}" /></div>
-           <div class="field-group"><label>Frame Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="framePriceInput" value="${curPrice}" placeholder="0" /></div>
-           <div style="display:flex;justify-content:flex-end;gap:8px;">
-             ${row ? '<button type="button" class="btn btn-danger" id="frameDeleteBtn" style="margin-right:auto;">Remove Row</button>' : ''}
-             <button type="button" class="btn btn-primary" id="frameSaveBtn">Save</button>
-           </div>`
-        );
-        document.getElementById('frameSaveBtn').onclick = () => {
-          const name = document.getElementById('frameNameInput').value.trim();
-          const price = Math.max(0, safeNum(document.getElementById('framePriceInput').value, 0));
-          if (!name) { showToast('Frame name দিন'); return; }
-          const ws = getActiveWorkspace();
-          if (ws.frameRows.some(r => r.id !== rowId && r.group === g.id && r.name.toLowerCase() === name.toLowerCase())) { showToast('এই নাম আগে থেকেই আছে'); return; }
-          if (row) { const cur = findFrame(rowId); if (cur) { cur.name = name; cur.price = price; } }
-          else ws.frameRows.push({ id: 'FR_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), group: g.id, name, price, qty: {}, createdAt: Date.now() });
-          finishFrameChange();
-        };
-        if (row) document.getElementById('frameDeleteBtn').onclick = () => {
-          if (!window.confirm(`"${row.name}" সারি ও এর স্টক মুছবেন?`)) return;
-          const ws = getActiveWorkspace(); ws.frameRows = ws.frameRows.filter(r => r.id !== rowId); finishFrameChange();
+        const rates = getVariantPrices(catId, groupId); const sellPrice = rates.sell;
+        document.getElementById('actionModalTitle').textContent = `Wholesale • ${cat.short} ${power}`;
+        document.getElementById('actionModalBody').innerHTML = `<div class="stock-breakdown-box">Available: <strong>${currentStock} pairs</strong> &bull; Rate: ৳${sellPrice}/pair</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;"><div class="field-group"><label>Sale For</label><select class="ctrl" id="saleForSelect"><option value="others" selected>others</option><option value="own">own</option></select></div><div class="field-group"><label>Company</label><select class="ctrl" id="saleCompanySelect"><option value="Others" selected>Others (Auto)</option>${ws.brands.filter(b => b.toLowerCase() !== 'others').map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('')}</select></div></div><div class="field-group"><label>Pairs</label><input class="ctrl" type="number" step="any" id="quickSaleQtyInput" min="0.5" max="999" value="1" required /><div class="quick-qty-chips" id="quickSaleQtyChips"></div></div><div class="field-group" style="margin-bottom:12px;"><label>Total Sale Price (৳)</label><input class="ctrl" type="number" step="any" id="quickSaleAmountInput" min="0" value="${sellPrice}" required /></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button><button type="button" class="btn btn-success" id="modalConfirmBtn">Confirm Wholesale</button></div>`;
+        modal.classList.add('open'); bindQuickQtyChips('quickSaleQtyInput', 'quickSaleQtyChips', 1); document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        const qtyInp = document.getElementById('quickSaleQtyInput'), amtInp = document.getElementById('quickSaleAmountInput');
+        let userEditedAmount = false; amtInp.addEventListener('input', () => { userEditedAmount = true; });
+        qtyInp.addEventListener('input', () => { if (!userEditedAmount) amtInp.value = Math.round((parseFloat(qtyInp.value) || 0) * sellPrice * 100) / 100; });
+        modal.querySelectorAll('#quickSaleQtyChips .qty-chip-btn').forEach(btn => btn.addEventListener('click', () => { if (!userEditedAmount) amtInp.value = Math.round((parseFloat(btn.getAttribute('data-qval')) || 0) * sellPrice * 100) / 100; }));
+        document.getElementById('modalConfirmBtn').onclick = () => {
+          const qty = parseFloat(qtyInp.value) || 0; const comp = document.getElementById('saleCompanySelect').value; const saleFor = normalizeSaleFor(document.getElementById('saleForSelect').value); if (qty <= 0) return;
+          const deducted = deductStockPairs(catId, groupId, power, comp, qty); if (!deducted) { showToast(`Insufficient stock in ${comp}`); return; }
+          const amount = Math.max(0, parseFloat(amtInp.value) || 0); const unitProfit = Math.round((amount / qty - rates.buy) * 100) / 100;
+          ws.sales.unshift({ id: 'SALE_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), timestamp: Date.now(), catId, groupId, power, qty, amount, unitBuy: rates.buy, unitProfit, saleFor, deductedFrom: deducted, byUser: actorId });
+          saveState(appState); modal.classList.remove('open'); refreshAllViews(); showToast(`Wholesale: ${qty} pr (${saleFor})`);
         };
       }
 
-      function openFrameQtyModal(rowId, col) {
-        const row = findFrame(rowId); if (!row) return; const colName = FRAME_COLS.find(c => c[0] === col)[1];
-        openFrameModal(`${row.name} • ${colName}`, `<div class="stock-breakdown-box">Current stock: <strong>${safeNum(row.qty[col])} pcs</strong></div><div class="field-group"><label>Quantity</label><input class="ctrl" type="number" min="0" step="1" id="frameQtyInput" value="1" /></div><div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-outline" data-frame-op="set">ঠিক এতগুলো</button><button type="button" class="btn btn-danger" data-frame-op="sub">- Subtract</button><button type="button" class="btn btn-primary" data-frame-op="add">+ Add</button></div>`);
-        document.querySelectorAll('[data-frame-op]').forEach(btn => btn.onclick = () => {
-          const n = parseInt(document.getElementById('frameQtyInput').value, 10); const cur = findFrame(rowId);
-          if (!cur || !(n >= 0)) { showToast('সঠিক সংখ্যা দিন'); return; }
-          const now = safeNum(cur.qty[col]); const op = btn.dataset.frameOp; const next = op === 'set' ? n : op === 'add' ? now + n : now - n;
-          if (next < 0) { showToast(`স্টকে আছে মাত্র ${now} pcs`); return; }
-          if (next) cur.qty[col] = next; else delete cur.qty[col];
-          finishFrameChange();
-        });
-      }
-
-      function setStockPage(frame) {
-        isFrameStockMode = !!frame;
-        document.getElementById('frameStockArea').classList.toggle('hidden', !frame);
-        document.getElementById('lensStockArea').classList.toggle('hidden', frame);
-        document.getElementById('stockPageTitle').textContent = frame ? 'Frame Stock' : 'Stock';
-        document.getElementById('stockSwitchBtn').textContent = frame ? 'Lense' : 'Frame';
-        if (frame) renderFrameTable();
-        renderMarquee();
-      }
-
-      function setOptions(id, options, placeholder) {
-        const el = document.getElementById(id); const prev = el.value;
-        el.innerHTML = `<option value="">${placeholder}</option>` + options.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('');
-        if (options.some(o => String(o[0]) === prev)) el.value = prev;
-      }
-      const val = id => document.getElementById(id).value.trim();
-      const uniGroups = () => CATALOG.groups.filter(g => g.id !== 'moon' && g.id !== 'vlx');
-      // Power group is a type-or-pick box: find the known group, if the text is one.
-      function retailGroup() { const t = val('retailPowerGroup').toLowerCase(); return uniGroups().find(g => g.title.toLowerCase() === t) || null; }
-      function cylSuffix() { const g = retailGroup(); return g && g.id.startsWith('comp_') ? `-${g.id.slice(5)}c` : ''; }
-      function setDatalist(id, values) {
-        const el = document.getElementById(id); const html = values.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
-        if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
-      }
-
-      function fillRetailSelectors() {
-        setOptions('retailFrameCat', FRAME_GROUPS.map(g => [g.id, g.title]), '— Select —');
-        const names = getActiveWorkspace().frameRows.filter(r => r.group === val('retailFrameCat')).map(r => [r.name, r.name]);
-        setOptions('retailFrameName', names, !val('retailFrameCat') ? 'আগে Category দিন' : names.length ? '— Select —' : 'Stock টেবিলে নাম নেই');
-        setOptions('retailFrameGender', FRAME_COLS.filter(c => c[0] !== 'uni'), '— Select —');
-        setOptions('retailFrameShape', FRAME_SHAPES.map(x => [x, x]), '— Select —');
-        setOptions('retailLensCat', CATEGORIES.map(c => [c.id, c.label]), '— Select —');
-        setOptions('retailLensVision', LENS_VISIONS, '— Select —');
-        setDatalist('retailGroupList', uniGroups().map(g => g.title));
-        const adds = []; for (let a = 75; a <= 300; a += 25) adds.push(`+${a}`);
-        setDatalist('retailAddList', adds);
-        setDatalist('retailDistList', ['plano', ...adds]);
-        const vision = val('retailLensVision');
-        document.getElementById('retailUniBox').classList.toggle('hidden', vision !== 'uni');
-        document.getElementById('retailAddBox').classList.toggle('hidden', !vision || vision === 'uni');
-        const suffix = cylSuffix(); document.getElementById('retailCylSuffix').textContent = suffix;
-        const grp = retailGroup();
-        setDatalist('retailPowerList', grp ? grp.powers.map(p => suffix ? p.power.replace(suffix, '') : p.power) : []);
-        document.getElementById('retailTotal').textContent = `৳${(safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice'))).toLocaleString()}`;
-      }
-
-      function readRetailItems() {
-        const frameCat = val('retailFrameCat'), frameModel = val('retailFrameName'), frameShape = val('retailFrameShape');
-        const frameGender = val('retailFrameGender');
-        const frameText = [FRAME_GROUPS.find(g => g.id === frameCat)?.title, frameModel, FRAME_COLS.find(c => c[0] === frameGender)?.[1], frameShape].filter(Boolean).join(' • ');
-        const lensCat = val('retailLensCat'), vision = val('retailLensVision'), group = vision === 'uni' ? retailGroup() : null, groupId = group ? group.id : '';
-        const groupText = vision !== 'uni' ? '' : group ? group.title : val('retailPowerGroup');
-        let power = '';
-        if (vision === 'uni') { const typed = val('retailPower'), suffix = cylSuffix(); if (typed) power = typed.endsWith(suffix) ? typed : typed + suffix; }
-        else if (vision) power = [val('retailDistPower'), val('retailAddition') && `add ${val('retailAddition')}`].filter(Boolean).join(' ');
-        const lensAxis = !vision ? '' : val(vision === 'uni' ? 'retailAxis' : 'retailAddAxis');
-        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], groupText, power, lensAxis && `Axis ${lensAxis}`].filter(Boolean).join(' • ');
-        const framePrice = Math.max(0, safeNum(val('retailFramePrice'))), lensPrice = Math.max(0, safeNum(val('retailLensPrice')));
-        return { frameCat, frameModel, frameGender, frameShape, framePrice, frameText, lensCat, lensVision: vision, lensGroup: groupId, lensPower: power, lensAxis, lensPrice, lensText };
-      }
-
-      function resetRetailForm() {
-        document.getElementById('retailSaleForm').reset();
-        document.querySelectorAll('#retailSaleForm select').forEach(el => { el.value = ''; });
-        document.querySelectorAll('#retailFrameQtyPicker .qty-num-btn, #retailLensQtyPicker .qty-num-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-q') === '1'));
-        fillRetailSelectors();
-      }
-
-      let activeLowStockRestockKey = null;
-      function getCurrentLowStockEntries() {
-        const ws = getActiveWorkspace(); const includeZero = document.getElementById('includeZeroToggle').checked; const lowItems = [];
-        CATALOG.allItems.forEach(item => CATEGORIES.forEach(c => { const cnt = getCellTotal(c.id, item.groupId, item.power); if ((cnt > 0 && cnt < 3) || (includeZero && cnt === 0)) { const key = `${c.id}|${item.groupId}|${item.power}`; lowItems.push({ cat: c, item, count: cnt, key, vanished: ws.vanishedLowStockKeys.includes(key) }); } }));
-        return lowItems;
+      const PRESET_RESTOCK_PAIRS = [1, 2, 3, 5, 10]; const expandedRestockKeys = new Set(); const selectedRestockPairByKey = new Map();
+      function getLowStockItems(includeZero) {
+        const ws = getActiveWorkspace(); const items = [];
+        CATALOG.allItems.forEach(item => CATEGORIES.forEach(cat => { const total = getCellTotal(cat.id, item.groupId, item.power); if (total < 3 && (includeZero || total > 0)) { const key = `${cat.id}|${item.groupId}|${item.power}`; const entry = ws.stock[key] || {}; const breakdown = Object.entries(entry).filter(([, n]) => safeNum(n, 0) > 0).map(([b, n]) => `${b}: ${n}`).join(', '); items.push({ key, cat, groupId: item.groupId, groupTitle: item.groupTitle, power: item.power, total, breakdown }); } }));
+        return items;
       }
 
       function renderLowStock() {
-        const ws = getActiveWorkspace(); const listEl = document.getElementById('lowStockList'); if (!listEl) return;
-        const lowItems = getCurrentLowStockEntries(); document.getElementById('lowStockNavBadge').textContent = lowItems.filter(x => x.count > 0 && x.count < 3 && !x.vanished).length;
-        if (!lowItems.length) { listEl.innerHTML = `<p style="font-size:14px;font-weight:700;color:#64748b;margin:6px 0;">No low-stock items right now.</p>`; return; }
-        listEl.innerHTML = lowItems.slice(0, 120).map(entry => {
-          const isOpen = activeLowStockRestockKey === entry.key;
-          const drawerHtml = isOpen ? `<div class="low-stock-restock-drawer no-print" data-restock-drawer="true">${[1,2,5,10].map(p => `<button type="button" class="preset-pair-chip ${p === 1 ? 'active' : ''}" data-preset-qty="${p}">+${p}</button>`).join('')}<input type="number" step="any" class="ctrl" data-custom-pairs-input min="0.5" max="999" value="1" style="width:76px;height:34px;font-size:14px;" /><button type="button" class="btn btn-primary btn-sm" data-confirm-restock-cat="${entry.cat.id}" data-confirm-restock-grp="${entry.item.groupId}" data-confirm-restock-pwr="${escapeHtml(entry.item.power)}">Add</button><button type="button" class="btn btn-outline btn-sm" data-cancel-restock="true">Cancel</button></div>` : '';
-          return `<div class="sale-item low-stock-row ${entry.vanished ? 'vanished' : ''}" data-vanish-key="${escapeHtml(entry.key)}" style="flex-direction:column;align-items:stretch;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div><div class="sale-meta low-stock-text" style="color:${entry.cat.color};">${entry.cat.short} &bull; ${escapeHtml(entry.item.power)} <span style="font-size:13px;color:#64748b;">(${escapeHtml(entry.item.groupTitle)})</span></div><div class="sale-sub low-stock-text">Remaining: <strong style="color:${entry.count === 0 ? '#dc2626' : '#d97706'};">${entry.count} pr</strong></div></div><div class="low-stock-actions"><span class="vanish-tag no-print">${entry.vanished ? 'Vanished' : 'Vanish'}</span><button type="button" class="btn btn-primary low-stock-plus-btn no-print" data-toggle-restock-key="${escapeHtml(entry.key)}">+</button></div></div>${drawerHtml}</div>`;
+        const ws = getActiveWorkspace(); const includeZero = document.getElementById('includeZeroToggle').checked; const vanishedSet = new Set(ws.vanishedLowStockKeys || []);
+        const items = getLowStockItems(includeZero); const badge = document.getElementById('lowStockNavBadge'); if (badge) badge.textContent = String(items.filter(i => !vanishedSet.has(i.key)).length);
+        const listEl = document.getElementById('lowStockList'); if (!listEl) return;
+        if (!items.length) { listEl.innerHTML = `<div style="font-size:14.5px;font-weight:700;color:#64748b;padding:8px;">No low stock lenses (&lt; 3 pairs).</div>`; return; }
+        listEl.innerHTML = items.map(item => {
+          const isVanished = vanishedSet.has(item.key); const isExpanded = expandedRestockKeys.has(item.key); const selectedPairs = selectedRestockPairByKey.get(item.key) || 5;
+          return `<div class="sale-item low-stock-row ${isVanished ? 'vanished' : ''}" data-low-key="${escapeHtml(item.key)}" style="flex-direction:column;align-items:stretch;"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;"><div style="flex:1;min-width:0;"><div class="sale-meta low-stock-text" style="color:${item.cat.color};">${escapeHtml(item.cat.label)} &bull; ${escapeHtml(item.groupTitle)} &bull; ${escapeHtml(item.power)}</div><div class="sale-sub low-stock-text">Remaining: <strong>${item.total} pairs</strong>${item.breakdown ? ` (${escapeHtml(item.breakdown)})` : ''}</div></div><div class="low-stock-actions">${isVanished ? `<span class="vanish-tag">Vanished</span>` : ''}<button type="button" class="btn btn-primary low-stock-plus-btn" data-plus-key="${escapeHtml(item.key)}">+</button></div></div>${isExpanded ? `<div class="low-stock-restock-drawer">${PRESET_RESTOCK_PAIRS.map(p => `<button type="button" class="preset-pair-chip ${selectedPairs === p ? 'active' : ''}" data-preset-key="${escapeHtml(item.key)}" data-preset-val="${p}">+${p}</button>`).join('')}<input type="number" step="any" min="0.5" max="999" value="${selectedPairs}" class="ctrl" data-custom-restock-input="${escapeHtml(item.key)}" style="width:76px;height:32px;font-size:14px;" /><button type="button" class="btn btn-success btn-sm" data-confirm-restock-key="${escapeHtml(item.key)}">Add</button></div>` : ''}</div>`;
         }).join('');
-        listEl.querySelectorAll('[data-toggle-restock-key]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const k = btn.getAttribute('data-toggle-restock-key'); activeLowStockRestockKey = activeLowStockRestockKey === k ? null : k; renderLowStock(); }));
-        listEl.querySelectorAll('[data-preset-qty]').forEach(chip => chip.addEventListener('click', (e) => { e.stopPropagation(); const d = chip.closest('[data-restock-drawer]'); d.querySelector('[data-custom-pairs-input]').value = parseFloat(chip.getAttribute('data-preset-qty')) || 1; }));
-        listEl.querySelectorAll('[data-custom-pairs-input]').forEach(inp => inp.addEventListener('click', (e) => e.stopPropagation()));
-        listEl.querySelectorAll('[data-cancel-restock]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); activeLowStockRestockKey = null; renderLowStock(); }));
-        listEl.querySelectorAll('[data-confirm-restock-cat]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const d = btn.closest('[data-restock-drawer]'); const qty = Math.max(0.5, parseFloat(d.querySelector('[data-custom-pairs-input]').value) || 1); addStockPairs(btn.getAttribute('data-confirm-restock-cat'), btn.getAttribute('data-confirm-restock-grp'), btn.getAttribute('data-confirm-restock-pwr'), getDefaultCompanyName(), qty); activeLowStockRestockKey = null; refreshAllViews(); }));
-        listEl.querySelectorAll('.low-stock-row').forEach(row => row.addEventListener('click', (e) => { if (e.target.closest('[data-restock-drawer]')) return; const vKey = row.getAttribute('data-vanish-key'); const idx = ws.vanishedLowStockKeys.indexOf(vKey); if (idx >= 0) ws.vanishedLowStockKeys.splice(idx, 1); else ws.vanishedLowStockKeys.push(vKey); saveState(appState); renderLowStock(); }));
+        listEl.querySelectorAll('.low-stock-row').forEach(row => row.addEventListener('click', (e) => { if (e.target.closest('button, input')) return; const key = row.getAttribute('data-low-key'); if (!key) return; if (vanishedSet.has(key)) vanishedSet.delete(key); else vanishedSet.add(key); ws.vanishedLowStockKeys = Array.from(vanishedSet); saveState(appState); renderLowStock(); }));
+        listEl.querySelectorAll('[data-plus-key]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const key = btn.getAttribute('data-plus-key'); if (expandedRestockKeys.has(key)) expandedRestockKeys.delete(key); else expandedRestockKeys.add(key); renderLowStock(); }));
+        listEl.querySelectorAll('[data-preset-key]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const key = btn.getAttribute('data-preset-key'); const val = parseFloat(btn.getAttribute('data-preset-val')) || 5; selectedRestockPairByKey.set(key, val); const row = btn.closest('.low-stock-row'); const inp = row && row.querySelector('[data-custom-restock-input]'); if (inp) inp.value = String(val); row && row.querySelectorAll('[data-preset-key]').forEach(b => b.classList.toggle('active', parseFloat(b.getAttribute('data-preset-val')) === val)); }));
+        listEl.querySelectorAll('[data-confirm-restock-key]').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); const key = btn.getAttribute('data-confirm-restock-key'); const row = btn.closest('.low-stock-row'); const inp = row && row.querySelector('[data-custom-restock-input]'); const addQty = Math.max(0.5, parseFloat(inp && inp.value) || selectedRestockPairByKey.get(key) || 5); const [catId, groupId, ...pwrParts] = key.split('|'); addStockPairs(catId, groupId, pwrParts.join('|'), getDefaultCompanyName(), addQty); expandedRestockKeys.delete(key); vanishedSet.delete(key); ws.vanishedLowStockKeys = Array.from(vanishedSet); saveState(appState); refreshAllViews(); showToast(`+${addQty} pairs added`); }));
       }
 
-      function buildLowStockReportLines() {
-        const ws = getActiveWorkspace(); const shopTitle = (ws.profile && ws.profile.shopName) || 'Optical Lens'; const visibleItems = getCurrentLowStockEntries().filter(x => !x.vanished);
-        return { shopTitle, visibleItems, text: [`${shopTitle} - Low Stock Report`, `Date: ${new Date().toLocaleDateString()}`, ...visibleItems.map((x, i) => `${i + 1}. ${x.cat.short} | ${x.item.power} : ${x.count} pr`)].join('\n') };
-      }
-
-      function exportLowStockUnicodePng() {
-        const report = buildLowStockReportLines();
-        const lines = [report.shopTitle, `Date: ${new Date().toLocaleDateString()}`, ...report.visibleItems.map((x, i) => `${i + 1}. ${x.cat.short} ${x.item.power} - ${x.count} pr`)];
-        const canvas = document.createElement('canvas');
-        canvas.width = 720;
-        canvas.height = Math.max(220, 70 + lines.length * 28);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 22px sans-serif';
-        ctx.fillText(lines[0], 28, 42);
-        ctx.font = '16px sans-serif';
-        ctx.fillStyle = '#475569';
-        ctx.fillText(lines[1], 28, 70);
-        ctx.fillStyle = '#0f172a';
-        lines.slice(2).forEach((l, idx) => ctx.fillText(l, 28, 102 + idx * 26));
-        const url = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `low_stock_report_${new Date().toLocaleDateString('en-CA')}.png`;
-        a.click();
-        showToast('Unicode Low Stock PNG exported');
-      }
-
-      function sendLowStockViaWhatsapp() {
-        const ws = getActiveWorkspace();
-        exportLowStockUnicodePng();
-        const report = buildLowStockReportLines(); const digits = waNumber(ws.profile && ws.profile.whatsappId); const enc = encodeURIComponent(report.text);
-        window.open(digits.length >= 6 ? `https://wa.me/${digits}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank', 'noopener,noreferrer');
-      }
-
-      function bindPasswordEyeToggles(rootEl) { (rootEl || document).querySelectorAll('[data-toggle-pass]').forEach(btn => { if (btn.dataset.eyeBound === '1') return; btn.dataset.eyeBound = '1'; btn.addEventListener('click', () => { const inp = document.getElementById(btn.getAttribute('data-toggle-pass')); if (!inp) return; const isPass = inp.type === 'password'; inp.type = isPass ? 'text' : 'password'; btn.textContent = isPass ? '🙈' : '👁'; }); }); }
-      function bindAuthInputGuards() { const authScreenEl = document.getElementById('authScreen'); if (!authScreenEl) return; authScreenEl.querySelectorAll('input').forEach(inp => { let composing = false; inp.addEventListener('compositionstart', () => { composing = true; }); inp.addEventListener('compositionend', () => { composing = false; }); inp.addEventListener('beforeinput', (e) => { if (composing) e.stopPropagation(); }); }); }
-
-      function showAuthPanel(mode) {
-        const tabs = document.getElementById('authModeTabs'), tabLogin = document.getElementById('tabLoginBtn'), tabReg = document.getElementById('tabRegisterBtn'), loginForm = document.getElementById('loginForm'), regForm = document.getElementById('registerRequestForm'), forgotPanel = document.getElementById('forgotPasswordPanel');
-        if (mode === 'forgot') { tabs.classList.add('hidden'); loginForm.classList.add('hidden'); regForm.classList.add('hidden'); forgotPanel.classList.remove('hidden'); return; }
-        tabs.classList.remove('hidden'); forgotPanel.classList.add('hidden');
-        if (mode === 'register') { tabReg.classList.add('active'); tabLogin.classList.remove('active'); regForm.classList.remove('hidden'); loginForm.classList.add('hidden'); }
-        else { tabLogin.classList.add('active'); tabReg.classList.remove('active'); loginForm.classList.remove('hidden'); regForm.classList.add('hidden'); }
-      }
+      function buildLowStockReportText() { const items = getLowStockItems(document.getElementById('includeZeroToggle').checked); const ws = getActiveWorkspace(); const shopTitle = (ws.profile && ws.profile.shopName) || 'Optical Lens'; return `${shopTitle} — Low Stock (< 3 Pairs)\n` + items.map((it, i) => `${i + 1}. ${it.cat.label} | ${it.groupTitle} | ${it.power} => ${it.total} pairs`).join('\n'); }
+      function shareLowStockWhatsapp() { const items = getLowStockItems(document.getElementById('includeZeroToggle').checked); if (!items.length) { showToast('No low stock items'); return; } const ws = getActiveWorkspace(); const waId = waNumber(ws.profile && ws.profile.whatsappId); const encoded = encodeURIComponent(buildLowStockReportText()); window.open(waId ? `https://wa.me/${waId}?text=${encoded}` : `https://wa.me/?text=${encoded}`, '_blank', 'noopener,noreferrer'); }
+      function exportLowStockPdfOrPng() { const items = getLowStockItems(document.getElementById('includeZeroToggle').checked); if (!items.length) { showToast('No low stock items'); return; } const ws = getActiveWorkspace(); const shopTitle = (ws.profile && ws.profile.shopName) || 'Optical Lens'; const canvas = document.createElement('canvas'); const rows = items.length; canvas.width = 900; canvas.height = 120 + rows * 34; const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(`${shopTitle} — Low Stock (< 3 Pairs)`, 28, 46); ctx.font = 'bold 16px sans-serif'; items.forEach((it, idx) => { ctx.fillStyle = idx % 2 === 0 ? '#f8fafc' : '#ffffff'; ctx.fillRect(24, 72 + idx * 34, canvas.width - 48, 30); ctx.fillStyle = '#0f172a'; ctx.fillText(`${idx + 1}. ${it.cat.label} | ${it.groupTitle} | ${it.power}  —  ${it.total} pairs`, 36, 93 + idx * 34); }); const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `low_stock_${new Date().toLocaleDateString('en-CA')}.png`; a.click(); }
 
       function refreshAllViews() {
-        renderMarquee(); renderProfitHeader(); renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry'); renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale');
-        renderSalesHistoryTable(); renderLowStock(); renderRetailSummaryHeader(); renderRetailHistoryTable(); renderRetailCustomers(); renderFrameTable(); fillRetailSelectors(); updateBackupStatusUI(); if (isCurrentUserAdmin()) renderAdminPanel();
+        renderShopHeader(); renderMarquee(); renderProfitHeader(); updateBackupStatusUI();
+        renderJumpPills('entryJumpPills', 'entryMatrixScroll'); renderJumpPills('saleJumpPills', 'saleMatrixScroll');
+        renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry');
+        renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale');
+        renderLowStock(); renderSalesHistoryTable(); renderRetailSummaryHeader(); renderRetailHistoryTable(); renderRetailCustomers(); renderOwnerSubUsersUI();
+        if (isFrameStockMode) renderFrameMatrix();
+        if (!document.getElementById('view-admin').classList.contains('hidden') && document.querySelector('#view-admin.active')) renderAdminPanel();
       }
 
-      function ensureDefaultCloudConfig() {
-        const current = loadCloudConfig();
-        appState.cloudSync = saveCloudConfig({ dbUrl: (appState.cloudSync && appState.cloudSync.dbUrl) || current.dbUrl || DEFAULT_FIREBASE_URL, roomCode: (appState.cloudSync && appState.cloudSync.roomCode) || current.roomCode || DEFAULT_ROOM_CODE });
-        persistLocalOnly(appState);
+      function bindPasswordEyeToggles(root) {
+        (root || document).querySelectorAll('[data-toggle-pass]').forEach(btn => { if (btn.dataset.eyeBound) return; btn.dataset.eyeBound = '1'; btn.addEventListener('click', () => { const input = document.getElementById(btn.getAttribute('data-toggle-pass')); if (!input) return; const isHidden = input.type === 'password'; input.type = isHidden ? 'text' : 'password'; btn.textContent = isHidden ? '🙈' : '👁'; }); });
       }
 
-      function onceAtATime(fn) {
-        let busy = false;
-        return async (e) => {
-          e.preventDefault(); if (busy) return; busy = true;
-          const btn = e.target.querySelector('[type="submit"]'); if (btn) btn.disabled = true;
-          try { await fn(e); } finally { busy = false; if (btn) btn.disabled = false; }
+      function setAuthModeTab(mode) {
+        const isLogin = mode === 'login', isForgot = mode === 'forgot';
+        document.getElementById('tabLoginBtn').classList.toggle('active', isLogin); document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin && !isForgot);
+        document.getElementById('authModeTabs').classList.toggle('hidden', isForgot); document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+        document.getElementById('registerRequestForm').classList.toggle('hidden', isLogin || isForgot); document.getElementById('forgotPasswordPanel').classList.toggle('hidden', !isForgot);
+      }
+
+      const FRAME_CATS = ['Metal', 'TR', 'Acetate', 'Rimless', 'Supra', 'Kids'];
+      const FRAME_GENDERS = ['Men', 'Women', 'Unisex', 'Kids'];
+      const FRAME_SHAPES = ['Full Rim', 'Round', 'Square', 'Aviator', 'Cat-Eye', 'Oval'];
+      let frameFilter = '', frameGroupFilter = 'All';
+      const frameQty = r => Object.values(r.qty || {}).reduce((s, n) => s + safeNum(n, 0), 0);
+      const frameTotal = () => (getActiveWorkspace().frameRows || []).reduce((s, r) => s + frameQty(r), 0);
+      function frameKey(r) { return `${r.group}|${r.name.toLowerCase()}|${r.gender}|${r.shape}`; }
+
+      function renderFramePills() {
+        const box = document.getElementById('frameJumpPills'); if (!box) return;
+        const cats = ['All', ...FRAME_CATS];
+        box.innerHTML = cats.map(c => `<button type="button" class="pill-btn ${frameGroupFilter === c ? 'active' : ''}" data-fg="${c}">${c}</button>`).join('');
+        box.querySelectorAll('[data-fg]').forEach(b => b.onclick = () => { frameGroupFilter = b.dataset.fg; renderFrameMatrix(); });
+      }
+
+      function renderFrameMatrix() {
+        renderFramePills();
+        const t = document.getElementById('frameMatrixTable'); if (!t) return;
+        const q = frameFilter.trim().toLowerCase();
+        const rows = (getActiveWorkspace().frameRows || []).filter(r =>
+          (frameGroupFilter === 'All' || r.group === frameGroupFilter) &&
+          (!q || [r.name, r.group, r.gender, r.shape].some(x => String(x || '').toLowerCase().includes(q)))
+        );
+        let h = '<thead><tr><th>Frame</th><th>Cat</th><th>Gen</th><th>Shape</th><th>Rate</th><th>Qty</th></tr></thead><tbody>';
+        rows.forEach(r => {
+          const pcs = frameQty(r);
+          const rate = Math.max(0, safeNum(r.price, 0));
+          h += `<tr data-fid="${escapeHtml(r.id)}"><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.group)}</td><td>${escapeHtml(r.gender)}</td><td>${escapeHtml(r.shape)}</td><td>${rate ? `৳${rate}` : '-'}</td><td>${pcs || '<span class="zero-dot">&middot;</span>'}</td></tr>`;
+        });
+        h += `<tr class="expand-group-row"><td colspan="6"><button type="button" class="expand-power-btn" id="addFrameRowBtn">+ Add Frame</button></td></tr></tbody>`;
+        t.innerHTML = h;
+        t.querySelectorAll('tbody tr[data-fid]').forEach(tr => tr.onclick = () => openFrameModal(tr.dataset.fid));
+        const addBtn = document.getElementById('addFrameRowBtn');
+        if (addBtn) addBtn.onclick = () => openFrameModal(null);
+      }
+
+      function openFrameModal(id) {
+        const ws = getActiveWorkspace();
+        const cur = id ? ws.frameRows.find(r => r.id === id) : null;
+        const m = document.getElementById('actionModal');
+        document.getElementById('actionModalTitle').textContent = cur ? `Frame • ${cur.name}` : 'Add Frame';
+        const opt = (arr, sel) => arr.map(x => `<option ${x === sel ? 'selected' : ''}>${x}</option>`).join('');
+        const curQty = cur ? frameQty(cur) : 0;
+        const curPrice = cur ? Math.max(0, safeNum(cur.price, 0)) : 0;
+        document.getElementById('actionModalBody').innerHTML = `
+          <div class="field-group"><label>Frame Name</label><input class="ctrl" id="fName" value="${escapeHtml(cur ? cur.name : '')}" required /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <div class="field-group"><label>Category</label><select class="ctrl" id="fCat">${opt(FRAME_CATS, cur ? cur.group : 'Metal')}</select></div>
+            <div class="field-group"><label>Gender</label><select class="ctrl" id="fGen">${opt(FRAME_GENDERS, cur ? cur.gender : 'Unisex')}</select></div>
+            <div class="field-group"><label>Shape</label><select class="ctrl" id="fShape">${opt(FRAME_SHAPES, cur ? cur.shape : 'Full Rim')}</select></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div class="field-group"><label>Rate / pc (৳)</label><input class="ctrl" type="number" step="any" min="0" id="fPrice" value="${curPrice}" /></div>
+            <div class="field-group"><label>Current Qty</label><input class="ctrl" type="number" id="fCur" value="${curQty}" readonly /></div>
+          </div>
+          <div class="mode-switch-bar"><button type="button" class="mode-switch-btn active-add" id="fAddBtn">+ Add</button><button type="button" class="mode-switch-btn" id="fSubBtn">- Subtract</button></div>
+          <div class="field-group"><label>Qty</label><input class="ctrl" type="number" min="0" id="fQty" value="${cur ? 1 : 1}" /></div>
+          <div style="display:flex;justify-content:space-between;gap:6px;margin-top:10px;">
+            ${cur ? '<button type="button" class="btn btn-danger" id="fDel">Delete</button>' : '<span></span>'}
+            <div style="display:flex;gap:6px;"><button type="button" class="btn btn-outline" id="fCancel">Cancel</button><button type="button" class="btn btn-primary" id="fSave">Save</button></div>
+          </div>`;
+        m.classList.add('open');
+        let op = 'add';
+        const fAdd = document.getElementById('fAddBtn'), fSub = document.getElementById('fSubBtn');
+        fAdd.onclick = () => { op = 'add'; fAdd.className = 'mode-switch-btn active-add'; fSub.className = 'mode-switch-btn'; };
+        fSub.onclick = () => { op = 'sub'; fSub.className = 'mode-switch-btn active-sub'; fAdd.className = 'mode-switch-btn'; };
+        document.getElementById('fCancel').onclick = () => m.classList.remove('open');
+        if (cur) document.getElementById('fDel').onclick = () => {
+          if (!window.confirm('এই ফ্রেমটি ডিলিট করবেন?')) return;
+          ws.frameRows = ws.frameRows.filter(r => r.id !== cur.id);
+          saveState(appState); m.classList.remove('open'); refreshAllViews();
+        };
+        document.getElementById('fSave').onclick = () => {
+          const name = document.getElementById('fName').value.trim(); if (!name) return;
+          const group = document.getElementById('fCat').value, gender = document.getElementById('fGen').value, shape = document.getElementById('fShape').value;
+          const price = Math.max(0, safeNum(document.getElementById('fPrice').value, 0));
+          const d = Math.max(0, parseInt(document.getElementById('fQty').value, 10) || 0);
+          let target = cur || ws.frameRows.find(r => frameKey(r) === frameKey({ group, name, gender, shape }));
+          const next = target ? Math.max(0, frameQty(target) + (op === 'add' ? d : -d)) : (op === 'add' ? d : 0);
+          if (!target) { target = { id: 'FR_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), createdAt: Date.now(), qty: {} }; ws.frameRows.push(target); }
+          target.name = name; target.group = group; target.gender = gender; target.shape = shape; target.price = price;
+          target.qty = next > 0 ? { [getDefaultCompanyName()]: next } : {};
+          saveState(appState); m.classList.remove('open'); refreshAllViews();
         };
       }
 
-      async function initApp() {
-        await saveBackups();
-        ensureDefaultCloudConfig();
-        lockCloudLoginUi();
-        bindAuthInputGuards();
-        if (!window.localStorage.getItem(LEGACY_MIGRATED_FLAG)) { scanAndRecoverLegacyBrowserStorage(false); window.localStorage.setItem(LEGACY_MIGRATED_FLAG, '1'); }
-        checkAndRunScheduled24hBackup();
-        syncAuthAndShellVisibility();
-        populateSettingsForms();
-        setupMarqueeInteraction();
+      const RETAIL_VISION_LABELS = { sv: 'Single Vision', bfd: 'Bifocal (D)', prog: 'Progressive', moon: 'Moon' };
+      const RETAIL_POWER_GROUPS = [
+        { id: 'minus_sph', label: '-SPH', suffix: '' },
+        { id: 'high_power', label: 'H.SPH', suffix: '' },
+        { id: 'plus_sph', label: '+SPH', suffix: '' },
+        { id: 'minus_cyl', label: '-CYL', suffix: 'c' },
+        { id: 'high_cyl', label: 'H.CYL', suffix: 'c' },
+        { id: 'plus_cyl', label: '+CYL', suffix: 'c' }
+      ];
+      const RETAIL_ADD_LIST = (() => { const a = []; for (let v = 75; v <= 300; v += 25) a.push(`+${v}`); return a; })();
+      const RETAIL_DIST_LIST = (() => { const a = ['plano']; for (let v = 25; v <= 300; v += 25) a.push(`+${v}`); return a; })();
+
+      function fillRetailSelectors() {
+        const ws = getActiveWorkspace();
+        const frames = ws.frameRows || [];
+        const sel = (id, arr, keep) => { const el = document.getElementById(id); if (!el) return; const prev = keep ? el.value : ''; el.innerHTML = arr.map(v => typeof v === 'string' ? `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>` : `<option value="${escapeHtml(v.v)}">${escapeHtml(v.l)}</option>`).join(''); if (prev && [...el.options].some(o => o.value === prev)) el.value = prev; };
+        sel('retailFrameCat', [{ v: '', l: 'All' }, ...FRAME_CATS.map(c => ({ v: c, l: c }))], true);
+        const fCat = document.getElementById('retailFrameCat').value;
+        const names = [...new Set(frames.filter(r => !fCat || r.group === fCat).map(r => r.name))];
+        sel('retailFrameName', [{ v: '', l: 'Select Frame' }, ...names.map(n => ({ v: n, l: n }))], true);
+        sel('retailFrameGender', [{ v: '', l: 'All' }, ...FRAME_GENDERS.map(g => ({ v: g, l: g }))], true);
+        sel('retailFrameShape', [{ v: '', l: 'All' }, ...FRAME_SHAPES.map(s => ({ v: s, l: s }))], true);
+        sel('retailLensCat', [{ v: '', l: 'Select Lens' }, ...CATEGORIES.map(c => ({ v: c.id, l: c.label }))], true);
+        sel('retailLensVision', [{ v: '', l: 'Select Vision' }, ...Object.entries(RETAIL_VISION_LABELS).map(([v, l]) => ({ v, l }))], true);
+        fillRetailPowerLists();
+        syncRetailRxUI();
+      }
+
+      function fillRetailPowerLists() {
+        const grpInput = document.getElementById('retailPowerGroup');
+        const gList = document.getElementById('retailGroupList');
+        if (gList) gList.innerHTML = RETAIL_POWER_GROUPS.map(g => `<option value="${escapeHtml(g.label)}"></option>`).join('');
+        const gObj = RETAIL_POWER_GROUPS.find(g => g.label.toLowerCase() === (grpInput ? grpInput.value : '').trim().toLowerCase() || g.id === (grpInput ? grpInput.value : '').trim().toLowerCase());
+        const grp = gObj ? CATALOG.groups.find(x => x.id === gObj.id) : null;
+        const pList = document.getElementById('retailPowerList');
+        if (pList) pList.innerHTML = (grp ? grp.powers.map(p => p.power) : []).map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+        const dList = document.getElementById('retailDistList');
+        if (dList) dList.innerHTML = RETAIL_DIST_LIST.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+        const aList = document.getElementById('retailAddList');
+        if (aList) aList.innerHTML = RETAIL_ADD_LIST.map(p => `<option value="${escapeHtml(p)}"></option>`).join('');
+      }
+
+      function syncRetailRxUI() {
+        const v = document.getElementById('retailLensVision').value;
+        const isAdd = v === 'bfd' || v === 'prog' || v === 'moon';
+        document.getElementById('retailUniBox').classList.toggle('hidden', !v || isAdd);
+        document.getElementById('retailAddBox').classList.toggle('hidden', !isAdd);
+        const grpInput = document.getElementById('retailPowerGroup');
+        const gObj = RETAIL_POWER_GROUPS.find(g => g.label.toLowerCase() === (grpInput ? grpInput.value : '').trim().toLowerCase() || g.id === (grpInput ? grpInput.value : '').trim().toLowerCase());
+        document.getElementById('retailCylSuffix').textContent = gObj ? gObj.suffix : '';
+      }
+
+      const val = id => (document.getElementById(id).value || '').trim();
+      const num = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+
+      function readRetailItems() {
+        const fCat = val('retailFrameCat'), fName = val('retailFrameName'), fGen = val('retailFrameGender'), fShape = val('retailFrameShape'), fPrice = num('retailFramePrice');
+        const lCatId = val('retailLensCat'), lVision = val('retailLensVision'), lPrice = num('retailLensPrice');
+        const lCat = lCatId ? getCategory(lCatId).label : '';
+        const v = lVision;
+        const isAdd = v === 'bfd' || v === 'prog' || v === 'moon';
+        let rx = '', lensGroup = '';
+        if (v && !isAdd) {
+          const grpInput = val('retailPowerGroup');
+          const gObj = RETAIL_POWER_GROUPS.find(g => g.label.toLowerCase() === grpInput.toLowerCase() || g.id === grpInput.toLowerCase());
+          lensGroup = gObj ? gObj.id : '';
+          const pwr = val('retailPower'), ax = val('retailAxis');
+          rx = [gObj ? gObj.label : grpInput, pwr, ax ? `ax ${ax}` : ''].filter(Boolean).join(' ');
+        } else if (isAdd) {
+          const dist = val('retailDistPower'), add = val('retailAddition'), ax = val('retailAddAxis');
+          const suf = v === 'moon' ? 'm' : (v === 'prog' ? 'v' : '');
+          rx = [dist && add ? `${dist}/${add}${suf}` : (dist || add), ax ? `ax ${ax}` : ''].filter(Boolean).join(' ');
+        }
+        const frameText = [fName, fCat, fGen, fShape].filter(Boolean).join(' • ');
+        const lensText = [lCat, RETAIL_VISION_LABELS[lVision] || lVision, rx].filter(Boolean).join(' • ');
+        return { frameCat: fCat, frameModel: fName, frameText, framePrice: fPrice, lensCat: lCatId, lensVision: lVision, lensGroup, lensText, lensPrice: lPrice };
+      }
+
+      function updateRetailTotal() { const it = readRetailItems(); document.getElementById('retailTotal').textContent = `৳${(it.framePrice + it.lensPrice).toLocaleString()}`; }
+
+      function resetRetailForm() {
+        document.getElementById('retailSaleForm').reset();
+        document.getElementById('retailFrameQty').value = '1';
+        document.getElementById('retailLensQty').value = '1';
+        document.querySelectorAll('#retailFrameQtyPicker .qty-num-btn, #retailLensQtyPicker .qty-num-btn').forEach(b => b.classList.toggle('active', b.dataset.q === '1'));
+        updateRetailTotal();
+        fillRetailSelectors();
+      }
+
+      function bindEvents() {
         bindPasswordEyeToggles(document);
-        renderJumpPills('entryJumpPills', 'entryMatrixScroll');
-        renderJumpPills('saleJumpPills', 'saleMatrixScroll');
-        setupQtyPicker('retailFrameQty', 'retailFrameQtyPicker');
-        setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
+        document.getElementById('tabLoginBtn').addEventListener('click', () => setAuthModeTab('login'));
+        document.getElementById('tabRegisterBtn').addEventListener('click', () => setAuthModeTab('register'));
+        document.getElementById('openForgotPasswordBtn').addEventListener('click', () => {
+          document.getElementById('forgotEmailInput').value = document.getElementById('loginIdentifierInput').value.trim();
+          setAuthModeTab('forgot');
+        });
+        document.getElementById('backToLoginFromForgotBtn').addEventListener('click', () => setAuthModeTab('login'));
+        document.getElementById('verifyOtpAndResetBtn').addEventListener('click', async () => {
+          const id = document.getElementById('forgotEmailInput').value.trim().toLowerCase(), pass = document.getElementById('newResetPasswordInput').value, cpass = document.getElementById('forgotCloudPassInput').value;
+          if (!id || pass.length < 6) { showToast('ID ও কমপক্ষে ৬ অক্ষরের নতুন পাসওয়ার্ড দিন'); return; }
+          if (!cpass || !(await firebaseSignIn(getEffectiveCloudApiKey(), getEffectiveCloudEmail(), cpass))) { showToast('Cloud পাসওয়ার্ড ভুল'); return; }
+          await syncNow();
+          const u = (appState.users || []).find(x => x.userId.toLowerCase() === id || (x.email || '').toLowerCase() === id);
+          if (!u) { showToast('অ্যাকাউন্ট পাওয়া যায়নি'); return; }
+          await setUserPassword(u, pass); saveState(appState); await syncNow(); setAuthModeTab('login'); showToast('পাসওয়ার্ড রিসেট হয়েছে');
+        });
+        document.getElementById('cloudAuthForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const apiKey = (document.getElementById('caKey').value || getEffectiveCloudApiKey()).trim();
+          const email = (document.getElementById('caEmail').value || getEffectiveCloudEmail()).trim();
+          const pass = document.getElementById('caPass').value;
+          const ok = await firebaseSignIn(apiKey, email, pass).catch(() => false);
+          if (!ok) { showToast(cloudErrorText()); return; }
+          lockCloudLoginUi();
+          setSyncBadge('live', 'Event Sync');
+          await syncNow();
+          showToast('Cloud কানেক্ট ও সিঙ্ক হয়েছে');
+        });
 
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'hidden') syncNow();
-          else if (getFirebaseEndpoint()) syncNow();
-        });
-        window.addEventListener('online', () => syncNow());
-        window.addEventListener('storage', (e) => {
-          if (e.key !== STORAGE_KEY || !adoptStoredState()) return;
-          if (!modalIsOpen()) { rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); }
-        });
-        // Number boxes in popups: select the old value so typing replaces it (no "1" + "5" = "15").
-        document.getElementById('actionModalBody').addEventListener('focusin', (e) => {
-          if (e.target.matches('input[type="number"]')) setTimeout(() => e.target.select(), 0);
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const identifier = document.getElementById('loginIdentifierInput').value.trim().toLowerCase(), password = document.getElementById('loginPasswordInput').value;
+          let found = (appState.users || []).find(u => u.userId.toLowerCase() === identifier || (u.username || '').toLowerCase() === identifier || (u.email || '').toLowerCase() === identifier || (u.phone || '').toLowerCase() === identifier);
+          if (!found && cloudAuth && cloudAuth.refreshToken) { await syncNow(); found = (appState.users || []).find(u => u.userId.toLowerCase() === identifier || (u.username || '').toLowerCase() === identifier || (u.email || '').toLowerCase() === identifier || (u.phone || '').toLowerCase() === identifier); }
+          if (!found || !(await checkPassword(found, password))) { showToast('Invalid ID or password'); return; }
+          if (found.passHash && found.password !== undefined) { delete found.password; persistLocalOnly(appState); }
+          if (found.role === 'subuser' && (appState.users || []).some(x => x.userId === found.ownerId && x.locked)) { showToast('Shop owner account is locked'); return; }
+          if (found.locked) { showToast('Account is locked'); return; }
+          setSessionUser(found.userId, null); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); checkAndRunScheduled24hBackup();
+          triggerEventSync('USER_LOGIN', 150);
+          await syncActiveUserNode(found);
         });
 
-        document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
+        document.getElementById('registerRequestForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fullName = document.getElementById('regNameInput').value.trim(), ownerId = sanitizeId(document.getElementById('regUsernameInput').value), shopName = document.getElementById('regShopNameInput').value.trim(), email = document.getElementById('regEmailInput').value.trim().toLowerCase(), phone = document.getElementById('regPhoneInput').value.trim(), password = document.getElementById('regPasswordInput').value;
+          if (!fullName || !ownerId || !shopName || !email || !phone || password.length < 6) return;
+          if (ownerId === 'admin_workspace' || !/[a-z0-9]/.test(ownerId)) { showToast('এই User ID ব্যবহার করা যাবে না'); return; }
+          if ((appState.users || []).some(u => u.userId.toLowerCase() === ownerId || (u.email || '').toLowerCase() === email)) { showToast('User ID or Email already exists'); return; }
+          const newOwner = { userId: ownerId, username: ownerId, fullName, shopName, email, phone, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now() };
+          await setUserPassword(newOwner, password); appState.users.push(newOwner);
+          if (!appState.workspacesByOwnerId[ownerId]) appState.workspacesByOwnerId[ownerId] = createWorkspaceData(shopName, fullName);
+          setSessionUser(ownerId, null); saveState(appState); await syncActiveUserNode(newOwner); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews();
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => { window.__flushBeforeReload(); setSessionUser(null, null); syncAuthAndShellVisibility(); setAuthModeTab('login'); });
+        document.getElementById('exitImpersonateBtn').addEventListener('click', exitImpersonationToAdmin);
+
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { const view = btn.dataset.view; if (!canAccessTab(view)) { showToast('Access disabled'); return; } switchMainView(view); triggerEventSync('TAB_SWITCH', 250); }));
         document.getElementById('openCustomerHistoryPageBtn').addEventListener('click', () => switchMainView('customer-history'));
         document.getElementById('backToRetailFromCustBtn').addEventListener('click', () => switchMainView('retail'));
+
+        document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile);
+        document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
+        document.getElementById('restoreBackupInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) restoreBackupFromFile(f); e.target.value = ''; });
+
+        document.getElementById('entrySearch').addEventListener('input', (e) => renderMatrixTable('entryMatrixTable', e.target.value, 'entry'));
+        document.getElementById('saleSearch').addEventListener('input', (e) => renderMatrixTable('saleMatrixTable', e.target.value, 'sale'));
+        document.getElementById('stockSwitchBtn').addEventListener('click', () => {
+          isFrameStockMode = !isFrameStockMode;
+          document.getElementById('frameStockArea').classList.toggle('hidden', !isFrameStockMode);
+          document.getElementById('lensStockArea').classList.toggle('hidden', isFrameStockMode);
+          document.getElementById('stockPageTitle').textContent = isFrameStockMode ? 'Frame Stock' : 'Stock';
+          document.getElementById('stockSwitchBtn').textContent = isFrameStockMode ? 'Lens' : 'Frame';
+          renderMarquee();
+          if (isFrameStockMode) renderFrameMatrix();
+        });
+        document.getElementById('frameSearch').addEventListener('input', (e) => { frameFilter = e.target.value; renderFrameMatrix(); });
+
+        function handleMatrixClick(e) { const cell = e.target.closest('td[data-mode]'); if (cell) openQuickActionModal(cell.dataset.mode, cell.dataset.cat, cell.dataset.grp, cell.dataset.pwr); const expBtn = e.target.closest('[data-expand-grp]'); if (expBtn) openExpandPowerModal(expBtn.dataset.expandGrp); const remBtn = e.target.closest('[data-remove-grp]'); if (remBtn) openRemoveRowModal(remBtn.dataset.removeGrp); }
+        document.getElementById('entryMatrixTable').addEventListener('click', handleMatrixClick);
+        document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixClick);
+
+        document.getElementById('includeZeroToggle').addEventListener('change', renderLowStock);
+        document.getElementById('restoreVanishedBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); ws.vanishedLowStockKeys = []; saveState(appState); renderLowStock(); });
+        document.getElementById('shareLowWhatsappBtn').addEventListener('click', shareLowStockWhatsapp);
+        document.getElementById('exportLowPdfBtn').addEventListener('click', exportLowStockPdfOrPng);
+        document.getElementById('printLowStockBtn').addEventListener('click', () => window.print());
+
+        setupQtyPicker('retailFrameQty', 'retailFrameQtyPicker');
+        setupQtyPicker('retailLensQty', 'retailLensQtyPicker');
+        ['retailFrameCat', 'retailFrameName', 'retailFrameGender', 'retailFrameShape', 'retailLensCat', 'retailLensVision', 'retailPowerGroup', 'retailPower', 'retailAxis', 'retailDistPower', 'retailAddition', 'retailAddAxis', 'retailFramePrice', 'retailLensPrice'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('change', () => { if (id === 'retailFrameCat' || id === 'retailLensCat' || id === 'retailPowerGroup') fillRetailPowerLists(); if (id === 'retailLensVision' || id === 'retailPowerGroup') syncRetailRxUI(); updateRetailTotal(); });
+          el.addEventListener('input', () => { if (id === 'retailPowerGroup') { fillRetailPowerLists(); syncRetailRxUI(); } updateRetailTotal(); });
+        });
+        document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
         document.getElementById('retailCustomerSearch').addEventListener('input', renderRetailCustomers);
-        document.getElementById('selectAllCustomersBtn').addEventListener('click', () => {
-          const custs = getActiveWorkspace().customers || [];
-          const allSelected = custs.length > 0 && custs.every(c => selectedCustomerIds.has(c.id));
-          selectedCustomerIds.clear();
-          if (!allSelected) custs.forEach(c => selectedCustomerIds.add(c.id));
-          renderRetailCustomers();
-        });
-        document.getElementById('openBulkWhatsappBtn').addEventListener('click', () => {
-          const custs = (getActiveWorkspace().customers || []).filter(c => selectedCustomerIds.has(c.id));
-          openWhatsappComposerModal(custs);
-        });
+        document.getElementById('selectAllCustomersBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); const all = ws.customers || []; const allSelected = all.length > 0 && all.every(c => selectedCustomerIds.has(c.id)); selectedCustomerIds.clear(); if (!allSelected) all.forEach(c => selectedCustomerIds.add(c.id)); renderRetailCustomers(); });
+        document.getElementById('openBulkWhatsappBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); openWhatsappComposerModal((ws.customers || []).filter(c => selectedCustomerIds.has(c.id))); });
 
         document.getElementById('adminCredentialsForm').addEventListener('submit', async (e) => {
           e.preventDefault(); if (!isCurrentUserAdmin()) return;
           const adminUser = getAdminUser(); if (!adminUser) return;
-          const nextId = sanitizeId(document.getElementById('adminCustomIdInput').value), nextName = (document.getElementById('adminCustomNameInput').value || '').trim(), nextPass = (document.getElementById('adminCustomPassInput').value || '').trim();
-          if (!nextId) return;
+          const nextId = sanitizeId(document.getElementById('adminCustomIdInput').value), nextName = document.getElementById('adminCustomNameInput').value.trim(), nextPass = document.getElementById('adminCustomPassInput').value.trim();
+          if (!nextId || !nextName) return;
           if (nextPass && nextPass.length < 6) { showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর'); return; }
-          if ((appState.users || []).some(u => u !== adminUser && u.userId.toLowerCase() === nextId)) { showToast('ID already used'); return; }
-          const oldId = adminUser.userId; adminUser.userId = nextId; adminUser.username = nextId; adminUser.fullName = nextName || nextId; delete adminUser.isDefault; if (nextPass) await setUserPassword(adminUser, nextPass);
+          if (nextId === 'admin_workspace' || !/[a-z0-9]/.test(nextId)) { showToast('এই Admin ID ব্যবহার করা যাবে না'); return; }
+          if (appState.users.some(u => u !== adminUser && u.userId.toLowerCase() === nextId.toLowerCase())) { showToast('ID already used'); return; }
+          const oldId = adminUser.userId; adminUser.userId = nextId; adminUser.fullName = nextName; adminUser.username = nextId; if (nextPass) await setUserPassword(adminUser, nextPass);
           try { window.localStorage.setItem(ADMIN_ID_KEY, nextId); } catch (err) {}
-          if (activeUserId === oldId) setSessionUser(nextId, impersonatorAdminId); if (impersonatorAdminId === oldId) setSessionUser(activeUserId, nextId);
-          saveState(appState, true); await syncActiveUserNode(adminUser); await pushStateToCloud(); syncAuthAndShellVisibility(); renderAdminPanel(); showToast('Admin ID updated');
+          if (activeUserId === oldId) setSessionUser(nextId, impersonatorAdminId);
+          if (impersonatorAdminId === oldId) setSessionUser(activeUserId, nextId);
+          saveState(appState); await syncActiveUserNode(adminUser); document.getElementById('adminCustomPassInput').value = ''; syncAuthAndShellVisibility(); renderAdminPanel();
+        });
+        document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => { const recovered = scanAndRecoverLegacyBrowserStorage(true); showToast(recovered > 0 ? `Recovered ${recovered} pairs` : 'No legacy stock found'); refreshAllViews(); });
+        document.getElementById('runAutoBackupNowBtn').addEventListener('click', () => runAutoBackupNow('Manual Admin Auto Snapshot'));
+
+        document.getElementById('createSubUserForm').addEventListener('submit', async (e) => {
+          e.preventDefault(); const owner = getCurrentUser(); if (!owner || owner.role !== 'owner') return;
+          if (getSubUsersOfOwner(owner.userId).length >= MAX_SUB_USERS_PER_OWNER) { showToast('Max 2 sub-users'); return; }
+          const subId = sanitizeId(document.getElementById('subUserIdInput').value), subPass = document.getElementById('subUserPassInput').value, subPhone = document.getElementById('subUserPhoneInput').value.trim();
+          if (!subId || subPass.length < 6) { showToast('ID ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন'); return; }
+          if (subId === 'admin_workspace' || !/[a-z0-9]/.test(subId)) { showToast('এই Sub-User ID ব্যবহার করা যাবে না'); return; }
+          if ((appState.users || []).some(u => u.userId.toLowerCase() === subId.toLowerCase())) { showToast('Sub-User ID already exists'); return; }
+          const newSub = { userId: subId, username: subId, fullName: subId, shopName: owner.shopName || '', email: '', phone: subPhone, role: 'subuser', ownerId: owner.userId, locked: false, status: 'approved', createdAt: Date.now() };
+          await setUserPassword(newSub, subPass); appState.users.push(newSub); saveState(appState); await syncActiveUserNode(newSub); e.target.reset(); renderOwnerSubUsersUI(); renderAdminPanel();
         });
 
-        document.getElementById('scanLegacyStorageBtn').addEventListener('click', () => { if (!window.confirm('পুরনো ডাটা পাওয়া গেলে বর্তমান স্টকের উপর বসে যাবে। আগে Backup নিয়েছেন?')) return; const recovered = scanAndRecoverLegacyBrowserStorage(true); rebuildCatalog(); refreshAllViews(); showToast(recovered > 0 ? `Recovered ${recovered} pairs` : 'No legacy stock found'); });
-        document.getElementById('tabLoginBtn').addEventListener('click', () => showAuthPanel('login')); document.getElementById('tabRegisterBtn').addEventListener('click', () => showAuthPanel('register')); document.getElementById('openForgotPasswordBtn').addEventListener('click', () => showAuthPanel('forgot')); document.getElementById('backToLoginFromForgotBtn').addEventListener('click', () => showAuthPanel('login'));
-
-        document.getElementById('verifyOtpAndResetBtn').addEventListener('click', async () => {
-          const ident = (document.getElementById('forgotEmailInput').value || '').trim().toLowerCase(), cloudPass = document.getElementById('forgotCloudPassInput').value, newPass = (document.getElementById('newResetPasswordInput').value || '').trim();
-          if (!cloudAuth) { showToast('আগে Cloud Login দিন, অথবা Admin-কে বলুন'); return; }
-          if (!ident || newPass.length < 6) { showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর'); return; }
-          if (!(await firebaseSignIn(getEffectiveCloudApiKey(), getEffectiveCloudEmail(), cloudPass).catch(() => false))) { showToast('Cloud পাসওয়ার্ড ভুল'); return; }
-          await syncNow();
-          const target = (appState.users || []).find(u => u.userId.toLowerCase() === ident || (u.email || '').toLowerCase() === ident);
-          if (!target) { showToast('অ্যাকাউন্ট পাওয়া যায়নি'); return; }
-          await setUserPassword(target, newPass); saveState(appState); showAuthPanel('login'); showToast('Password updated');
-        });
-
-        document.getElementById('cloudAuthForm').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const apiKey = document.getElementById('caKey').value.trim();
-          const email = document.getElementById('caEmail').value.trim();
-          const pass = document.getElementById('caPass').value;
-          const ok = await firebaseSignIn(apiKey, email, pass).catch(() => false);
-          document.getElementById('caPass').value = '';
-          if (!ok) { showToast(cloudErrorText()); return; }
-          lockCloudLoginUi();
-          const synced = await syncNow();
-          showToast(synced ? 'Cloud সংযুক্ত হয়েছে। এখন উপরে Login করুন' : 'Cloud পাসওয়ার্ড ঠিক, কিন্তু Database থেকে ডাটা আসেনি। Firebase Rules চেক করুন');
-        });
+        document.getElementById('addCompanyBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); const name = document.getElementById('newCompanyNameInput').value.trim(); if (!name) return; if (ws.brands.some(b => b.toLowerCase() === name.toLowerCase())) { showToast('Already exists'); return; } ws.brands.push(name); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); document.getElementById('newCompanyNameInput').value = ''; renderCompanyManager(); });
+        document.getElementById('managerAccessForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.subUserPermissions = { stock: document.getElementById('permStock').checked, wholesale: document.getElementById('permWholesale').checked, retail: document.getElementById('permRetail').checked, settings: document.getElementById('permSettings').checked }; saveState(appState); showToast('Sub-user permissions saved'); });
 
         document.getElementById('openCloudLoginModalBtn').addEventListener('click', openCloudLoginModal);
         document.getElementById('disconnectCloudAuthBtn').addEventListener('click', disconnectCloudAuth);
 
-        document.getElementById('loginForm').addEventListener('submit', onceAtATime(async (e) => {
-          e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud();
-          const ident = (document.getElementById('loginIdentifierInput').value || '').trim().toLowerCase(), pass = (document.getElementById('loginPasswordInput').value || '').trim();
-          let ok = null; for (const u of [].concat((appState.users || []).filter(u => [u.userId, u.username, u.email, u.phone].some(v => String(v || '').toLowerCase() === ident)))) { if (await checkPassword(u, pass)) { ok = u; break; } }
-          const foundUser = ok;
-          if (!foundUser) { showToast('Invalid credentials'); return; }
-          if (foundUser.role === 'admin' && pass === 'admin123') {
-            const np = (window.prompt('ডিফল্ট পাসওয়ার্ড বদলাতে হবে। নতুন পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর):') || '').trim();
-            if (np.length < 6 || np === 'admin123') { showToast('নতুন পাসওয়ার্ড ছাড়া Admin লগইন হবে না'); return; }
-            await setUserPassword(foundUser, np);
-          } else if (foundUser.password !== undefined) { foundUser.passHash = await hashPassword(pass); delete foundUser.password; }
-          if (foundUser.locked || (foundUser.role === 'subuser' && appState.users.some(x => x.userId === foundUser.ownerId && x.locked))) { showToast('Account locked'); return; }
-          foundUser.status = 'approved'; foundUser.allowedDevices = { ...(foundUser.allowedDevices || {}), [safeFirebaseKey(CURRENT_DEVICE_ID)]: { lastLoginAt: Date.now() } };
-          setSessionUser(foundUser.userId, null); document.getElementById('loginPasswordInput').value = ''; saveState(appState); await syncActiveUserNode(foundUser); await syncNow();
-          rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Welcome, ${foundUser.userId}`);
-        }));
+        document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => { e.preventDefault(); appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim(), roomCode: document.getElementById('cloudRoomCodeInput').value.trim() }); saveState(appState, true); await pushStateToCloud(); });
+        document.getElementById('pullCloudNowBtn').addEventListener('click', pullStateFromCloud);
 
-        document.getElementById('registerRequestForm').addEventListener('submit', onceAtATime(async (e) => {
-          e.preventDefault(); ensureDefaultCloudConfig(); await pullStateFromCloud();
-          const fullName = (document.getElementById('regNameInput').value || '').trim(), rawOwnerId = (document.getElementById('regUsernameInput').value || '').trim(), shopName = (document.getElementById('regShopNameInput').value || '').trim(), email = (document.getElementById('regEmailInput').value || '').trim().toLowerCase(), phone = (document.getElementById('regPhoneInput').value || '').trim(), password = (document.getElementById('regPasswordInput').value || '').trim();
-          if (!fullName || !rawOwnerId || !shopName || !email || !phone || !password) return;
-          const cleanOwnerId = sanitizeId(rawOwnerId) || 'owner';
-          if (cleanOwnerId === 'admin_workspace' || !/[a-z0-9]/.test(cleanOwnerId)) { showToast('User ID ইংরেজি অক্ষর/সংখ্যা দিয়ে দিন'); return; }
-          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanOwnerId)) { showToast('Owner ID already in use'); return; }
-          if ((appState.users || []).some(u => String(u.email || '').toLowerCase() === email)) { showToast('এই Email দিয়ে অ্যাকাউন্ট আছে'); return; }
-          const newOwner = { userId: cleanOwnerId, username: cleanOwnerId, fullName, shopName, email, phone, role: 'owner', ownerId: null, locked: false, status: 'approved', createdAt: Date.now(), allowedDevices: { [safeFirebaseKey(CURRENT_DEVICE_ID)]: { registeredAt: Date.now() } } };
-          await setUserPassword(newOwner, password); delete (appState.deletedUsers || {})[cleanOwnerId]; appState.users.push(newOwner); const ws = createWorkspaceData(shopName, fullName); ws.profile.ownerName = fullName; ws.profile.shopName = shopName; appState.workspacesByOwnerId[cleanOwnerId] = ws;
-          setSessionUser(cleanOwnerId, null); saveState(appState, true); await syncActiveUserNode(newOwner); await pushStateToCloud();
-          document.getElementById('registerRequestForm').reset(); rebuildCatalog(); syncAuthAndShellVisibility(); populateSettingsForms(); refreshAllViews(); showToast(`Shop "${cleanOwnerId}" created`);
-        }));
+        document.getElementById('profLogoInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const scale = Math.min(1, 160 / Math.max(img.width, img.height)); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale)); canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height); const ws = getActiveWorkspace(); ws.profile.logoDataUrl = canvas.toDataURL('image/jpeg', 0.82); saveState(appState); renderShopHeader(); }; img.src = ev.target.result; }; reader.readAsDataURL(f); e.target.value = ''; });
+        document.getElementById('removeLogoBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); ws.profile.logoDataUrl = ''; saveState(appState); renderShopHeader(); });
+        document.getElementById('shopProfileForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.profile.shopName = document.getElementById('profShopName').value.trim() || 'Optical Lens'; ws.profile.address = document.getElementById('profAddress').value.trim(); ws.profile.ownerName = document.getElementById('profOwnerName').value.trim(); ws.profile.whatsappId = document.getElementById('profWhatsappId').value.trim(); saveState(appState); renderShopHeader(); showToast('Shop profile saved'); });
 
-        document.getElementById('createSubUserForm').addEventListener('submit', async (e) => {
-          e.preventDefault(); const cur = getCurrentUser(); if (!cur || cur.role !== 'owner') return;
-          if (getSubUsersOfOwner(cur.userId).length >= MAX_SUB_USERS_PER_OWNER) return;
-          const cleanId = sanitizeId(document.getElementById('subUserIdInput').value), pass = (document.getElementById('subUserPassInput').value || '').trim(), phone = (document.getElementById('subUserPhoneInput').value || '').trim();
-          if (!/[a-z0-9]/.test(cleanId) || cleanId === 'admin_workspace') { showToast('User ID ইংরেজি অক্ষর/সংখ্যা দিয়ে দিন'); return; }
-          if (pass.length < 6) { showToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষর'); return; }
-          if ((appState.users || []).some(u => u.userId.toLowerCase() === cleanId)) { showToast('User ID already in use'); return; }
-          const subObj = { userId: cleanId, username: cleanId, fullName: cleanId, email: '', phone, role: 'subuser', ownerId: cur.userId, locked: false, status: 'approved', createdAt: Date.now() };
-          await setUserPassword(subObj, pass); appState.users.push(subObj); saveState(appState); await syncActiveUserNode(subObj); document.getElementById('createSubUserForm').reset(); renderOwnerSubUsersUI(); renderAdminPanel();
-        });
-
-        document.getElementById('logoutBtn').addEventListener('click', async () => { await syncNow(); setSessionUser(null, null); selectedCustomerIds.clear(); resetRetailForm(); setStockPage(false); document.getElementById('retailCustomerSearch').value = ''; showAuthPanel('login'); syncAuthAndShellVisibility(); });
-        document.getElementById('exitImpersonateBtn').addEventListener('click', exitImpersonationToAdmin);
-        document.getElementById('runAutoBackupNowBtn').addEventListener('click', () => runAutoBackupNow('Manual Admin Auto Snapshot', false));
-        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchMainView(btn.dataset.view)));
+        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const prev = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: rateVal(`rate_${c.id}_base_buy`, prev.baseBuy), baseSell: rateVal(`rate_${c.id}_base_sell`, prev.baseSell), moonBuy: rateVal(`rate_${c.id}_moon_buy`, prev.moonBuy), moonSell: rateVal(`rate_${c.id}_moon_sell`, prev.moonSell), progBuy: rateVal(`rate_${c.id}_prog_buy`, prev.progBuy), progSell: rateVal(`rate_${c.id}_prog_sell`, prev.progSell), hsphBuy: rateVal(`rate_${c.id}_hsph_buy`, prev.hsphBuy), hsphSell: rateVal(`rate_${c.id}_hsph_sell`, prev.hsphSell), hcylBuy: rateVal(`rate_${c.id}_hcyl_buy`, prev.hcylBuy), hcylSell: rateVal(`rate_${c.id}_hcyl_sell`, prev.hcylSell) }; }); saveState(appState); refreshAllViews(); showToast('Rates saved'); });
         document.getElementById('closeActionModal').addEventListener('click', () => document.getElementById('actionModal').classList.remove('open'));
-        document.getElementById('addCompanyBtn').addEventListener('click', () => { const ws = getActiveWorkspace(); const inp = document.getElementById('newCompanyNameInput'); const name = (inp.value || '').trim(); if (!name) return; if (!ws.brands.some(b => b.toLowerCase() === name.toLowerCase())) { ws.brands.push(name); ws.brands = sanitizeCompanies(ws.brands); saveState(appState); renderCompanyManager(); } inp.value = ''; });
-        document.getElementById('managerAccessForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.subUserPermissions = { stock: document.getElementById('permStock').checked, wholesale: document.getElementById('permWholesale').checked, retail: document.getElementById('permRetail').checked, settings: document.getElementById('permSettings').checked }; saveState(appState); showToast('Sub-user tab access saved'); });
-        document.getElementById('cloudSyncForm').addEventListener('submit', async (e) => { e.preventDefault(); appState.cloudSync = saveCloudConfig({ dbUrl: document.getElementById('cloudDbUrlInput').value.trim() || DEFAULT_FIREBASE_URL, roomCode: document.getElementById('cloudRoomCodeInput').value.trim() || DEFAULT_ROOM_CODE }); clearTimeout(pushTimer); saveState(appState, true); await syncNow(); showToast('Cloud sync saved'); });
-        document.getElementById('pullCloudNowBtn').addEventListener('click', () => pullStateFromCloud());
-        document.getElementById('profLogoInput').addEventListener('change', (e) => {
-          const ws = getActiveWorkspace(); const file = e.target.files && e.target.files[0]; if (!file) return;
-          if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type || '')) { showToast('শুধু PNG, JPG, WEBP বা GIF ছবি দিন'); e.target.value = ''; return; }
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            const dataUrl = String(ev.target.result || '');
-            if (!isSafeImageDataUrl(dataUrl)) { showToast('Invalid image file'); return; }
-            const img = new Image();
-            img.onload = () => {
-              const k = Math.min(1, 256 / Math.max(img.width, img.height)); const cv = document.createElement('canvas');
-              cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
-              cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-              ws.profile.logoDataUrl = cv.toDataURL('image/png'); saveState(appState); renderShopHeader();
-            };
-            img.onerror = () => showToast('Invalid image file');
-            img.src = dataUrl;
-          };
-          reader.readAsDataURL(file);
-        });
-        document.getElementById('removeLogoBtn').addEventListener('click', () => { getActiveWorkspace().profile.logoDataUrl = ''; saveState(appState); renderShopHeader(); });
-        document.getElementById('shopProfileForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); ws.profile.shopName = document.getElementById('profShopName').value.trim(); ws.profile.address = document.getElementById('profAddress').value.trim(); ws.profile.ownerName = document.getElementById('profOwnerName').value.trim(); ws.profile.whatsappId = document.getElementById('profWhatsappId').value.trim(); saveState(appState); renderShopHeader(); showToast('Shop profile saved'); });
-        document.getElementById('rateSettingsForm').addEventListener('submit', (e) => { e.preventDefault(); const ws = getActiveWorkspace(); CATEGORIES.forEach(c => { const def = normalizeCategoryRates(c.id, ws.pricing[c.id]); ws.pricing[c.id] = { baseBuy: rateVal(`rate_${c.id}_base_buy`, def.baseBuy), baseSell: rateVal(`rate_${c.id}_base_sell`, def.baseSell), moonBuy: rateVal(`rate_${c.id}_moon_buy`, def.moonBuy), moonSell: rateVal(`rate_${c.id}_moon_sell`, def.moonSell), progBuy: rateVal(`rate_${c.id}_prog_buy`, def.progBuy), progSell: rateVal(`rate_${c.id}_prog_sell`, def.progSell), hsphBuy: rateVal(`rate_${c.id}_hsph_buy`, def.hsphBuy), hsphSell: rateVal(`rate_${c.id}_hsph_sell`, def.hsphSell), hcylBuy: rateVal(`rate_${c.id}_hcyl_buy`, def.hcylBuy), hcylSell: rateVal(`rate_${c.id}_hcyl_sell`, def.hcylSell) }; }); saveState(appState); renderMarquee(); renderProfitHeader(); renderSalesHistoryTable(); showToast('Rates saved'); });
-        document.getElementById('topBackupBtn').addEventListener('click', exportBackupFile); document.getElementById('settingsBackupBtn').addEventListener('click', exportBackupFile);
-        document.getElementById('restoreBackupInput').addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) restoreBackupFromFile(e.target.files[0]); e.target.value = ''; });
-        document.getElementById('entrySearch').addEventListener('input', (e) => renderMatrixTable('entryMatrixTable', e.target.value, 'entry'));
-        document.getElementById('saleSearch').addEventListener('input', (e) => renderMatrixTable('saleMatrixTable', e.target.value, 'sale'));
-        document.getElementById('includeZeroToggle').addEventListener('change', renderLowStock);
-        document.getElementById('restoreVanishedBtn').addEventListener('click', () => { getActiveWorkspace().vanishedLowStockKeys = []; saveState(appState); renderLowStock(); });
-        document.getElementById('exportLowPdfBtn').addEventListener('click', exportLowStockUnicodePng);
-        document.getElementById('shareLowWhatsappBtn').addEventListener('click', sendLowStockViaWhatsapp);
-        document.getElementById('printLowStockBtn').addEventListener('click', () => window.print());
+        document.getElementById('actionModal').addEventListener('click', (e) => { if (e.target.id === 'actionModal') e.currentTarget.classList.remove('open'); });
 
-        document.getElementById('stockSwitchBtn').addEventListener('click', () => setStockPage(document.getElementById('frameStockArea').classList.contains('hidden')));
-        const pills = document.getElementById('frameJumpPills');
-        pills.innerHTML = FRAME_GROUPS.map(g => `<button type="button" class="pill-btn" data-frame-jump="${g.id}"><span>${g.label}</span>${g.sub ? `<span class="pill-sub-tag">${g.sub}</span>` : ''}</button>`).join('');
-        pills.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-frame-jump]'); if (!btn) return;
-          pills.querySelectorAll('.pill-btn').forEach(b => b.classList.toggle('active', b === btn));
-          const box = document.getElementById('frameMatrixScroll'); const row = box.querySelector(`tr[data-group-anchor="${btn.dataset.frameJump}"]`);
-          if (row) box.scrollTop = Math.max(0, row.offsetTop - 26);
+        // Event-based sync listeners (no periodic polling)
+        window.addEventListener('online', () => {
+          setSyncBadge('live', 'Event Sync');
+          void syncNow();
         });
-        document.getElementById('frameSearch').addEventListener('input', renderFrameTable);
-        document.getElementById('frameMatrixTable').addEventListener('click', (e) => {
-          if (!canAccessTab('stock')) return;
-          const add = e.target.closest('[data-frame-add]'); if (add) { openFrameRowModal(add.dataset.frameAdd); return; }
-          const name = e.target.closest('[data-frame-name]'); if (name) { openFrameRowModal(null, name.dataset.frameName); return; }
-          const cell = e.target.closest('[data-frame-row]'); if (cell) openFrameQtyModal(cell.dataset.frameRow, cell.dataset.frameCol);
+        window.addEventListener('offline', () => {
+          setSyncBadge('', 'Offline');
         });
-        ['change', 'input'].forEach(type => document.getElementById('retailSaleForm').addEventListener(type, (e) => {
-          if (e.target.id === 'retailPowerGroup' && type === 'change') document.getElementById('retailPower').value = '';
-          fillRetailSelectors();
-        }));
-
-        function handleMatrixClick(e) {
-          const expandBtn = e.target.closest('[data-expand-grp]'); if (expandBtn) { openExpandPowerModal(expandBtn.dataset.expandGrp); return; }
-          const removeBtn = e.target.closest('[data-remove-grp]'); if (removeBtn) { openRemoveRowModal(removeBtn.dataset.removeGrp); return; }
-          const cell = e.target.closest('td[data-cat][data-grp][data-pwr]'); if (!cell) return;
-          openQuickActionModal(cell.dataset.mode, cell.dataset.cat, cell.dataset.grp, cell.dataset.pwr);
-        }
-        document.getElementById('entryMatrixTable').addEventListener('click', handleMatrixClick);
-        document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixClick);
-
-        refreshAllViews();
-        if (getFirebaseEndpoint()) setInterval(() => { if (!modalIsOpen()) syncNow(); }, 15000);
-        const firstSync = autoRestoreCloudSession().then(() => getFirebaseEndpoint() && syncNow()).catch(() => {});
-        if (!getCurrentUser() && activeUserId) await Promise.race([firstSync, new Promise(done => setTimeout(done, 8000))]);
-        bootPending = false;
-        syncAuthAndShellVisibility();
-        setInterval(() => { checkAndRunScheduled24hBackup(); }, 60 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && navigator.onLine && !modalIsOpen()) {
+            void syncNow();
+          } else if (document.visibilityState === 'hidden') {
+            window.__flushBeforeReload();
+          }
+        });
+        window.addEventListener('pagehide', () => window.__flushBeforeReload());
+        window.addEventListener('beforeunload', () => window.__flushBeforeReload());
       }
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
-      else initApp();
+      async function init() {
+        await migratePasswords();
+        if (window.indexedDB) {
+          try {
+            const db = await new Promise((res, rej) => { const o = window.indexedDB.open('lens_stock_backups', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onsuccess = () => res(o.result); o.onerror = () => rej(o.error); });
+            const list = await new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get('autoBackups'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+            db.close();
+            if (Array.isArray(list)) { appState.autoBackups = mergeBackups(appState.autoBackups, list); backupsInIdb = true; }
+          } catch (e) {}
+        }
+        if (!window.localStorage.getItem(LEGACY_MIGRATED_FLAG)) {
+          const hasCurrentStock = Object.values(appState.workspacesByOwnerId || {}).some(ws => countStockEntriesInWorkspace(ws) > 0);
+          if (!hasCurrentStock) scanAndRecoverLegacyBrowserStorage(false);
+        }
+        bindEvents(); setupMarqueeInteraction(); rebuildCatalog(); syncAuthAndShellVisibility(); refreshAllViews(); lockCloudLoginUi();
+        await autoRestoreCloudSession();
+        await syncNow();
+        bootPending = false; syncAuthAndShellVisibility(); refreshAllViews();
+        if (getCurrentUser()) checkAndRunScheduled24hBackup();
+      }
+
+      init();
     })();
   </script>
 </body>
