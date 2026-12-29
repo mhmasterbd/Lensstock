@@ -1010,21 +1010,49 @@
         persistLocalOnly(appState);
       }
 
-      let storageWarned = false;
       function persistLocalOnly(stateObj) {
         memoryStore = JSON.stringify(stateObj);
         try { window.localStorage.removeItem(STORAGE_MIRROR_KEY); } catch (err) {}
-        for (;;) {
-          try { const raw = JSON.stringify(backupsInIdb ? { ...stateObj, autoBackups: [] } : stateObj); window.localStorage.setItem(STORAGE_KEY, raw); lastStoredRaw = raw; storageWarned = false; return true; }
-          catch (err) {
-            if (!backupsInIdb && stateObj.autoBackups && stateObj.autoBackups.length) { stateObj.autoBackups.pop(); continue; }
-            if (!storageWarned) {
-              storageWarned = true;
-              showToast('স্টোরেজ পূর্ণ! Settings থেকে Backup ডাউনলোড করুন');
+        try { window.localStorage.removeItem('optical_lens_legacy_recovered_v4_tmp'); } catch (err) {}
+        for (let attempt = 0; attempt < 25; attempt++) {
+          try {
+            const payload = backupsInIdb ? { ...stateObj, autoBackups: [] } : stateObj;
+            const raw = JSON.stringify(payload);
+            window.localStorage.setItem(STORAGE_KEY, raw);
+            lastStoredRaw = raw;
+            return true;
+          } catch (err) {
+            if (stateObj.autoBackups && stateObj.autoBackups.length) {
+              stateObj.autoBackups.pop();
+              continue;
             }
+            // Trim inactive workspaces first if quota is exceeded
+            const activeOwner = getActiveOwnerId() || 'admin_workspace';
+            const wsMap = stateObj.workspacesByOwnerId || {};
+            const otherKeys = Object.keys(wsMap).filter(k => k !== activeOwner && k !== 'admin_workspace');
+            if (otherKeys.length) {
+              delete wsMap[otherKeys[0]];
+              continue;
+            }
+            // Trim old sales/purchases in localStorage cache (cloud still holds full data)
+            const curWs = wsMap[activeOwner];
+            if (curWs && Array.isArray(curWs.sales) && curWs.sales.length > 200) {
+              curWs.sales = curWs.sales.slice(0, 200);
+              continue;
+            }
+            if (curWs && Array.isArray(curWs.customers)) {
+              const trimmedAny = curWs.customers.some(c => Array.isArray(c.purchases) && c.purchases.length > 20);
+              if (trimmedAny) {
+                curWs.customers.forEach(c => { if (Array.isArray(c.purchases) && c.purchases.length > 20) c.purchases = c.purchases.slice(0, 20); });
+                continue;
+              }
+            }
+            notifyStorageFull();
             return false;
           }
         }
+        notifyStorageFull();
+        return false;
       }
 
       const DEFAULT_LOGO_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"></circle><circle cx="18" cy="15" r="4"></circle><path d="M10 15h4"></path></svg>`;
@@ -1613,18 +1641,53 @@
         try { const m = JSON.parse(window.localStorage.getItem(META_KEY)); if (m && m.id === id) return m; } catch (e) {}
         return { id, bases: {}, pending: {} };
       }
+      let lastStorageWarnAt = 0;
+      function notifyStorageFull() {
+        const now = Date.now();
+        if (now - lastStorageWarnAt < 30000) return;
+        lastStorageWarnAt = now;
+        showToast('ফোনের স্টোরেজ ভরে গেছে! Backup নিন');
+      }
+
+      function compactMetaForStorage(meta) {
+        try {
+          const copy = JSON.parse(JSON.stringify(meta || { id: '', bases: {}, pending: {} }));
+          // Keep bases only for active owner + admin_workspace to save localStorage quota
+          const keepOwners = new Set(['admin_workspace']);
+          const activeOwner = getActiveOwnerId();
+          if (activeOwner) keepOwners.add(activeOwner);
+          if (copy.bases && typeof copy.bases === 'object') {
+            Object.keys(copy.bases).forEach(k => {
+              if (k.startsWith('ws_')) {
+                const oid = k.slice(3);
+                if (!keepOwners.has(oid)) delete copy.bases[k];
+              }
+            });
+          }
+          return copy;
+        } catch (e) {
+          return { id: meta && meta.id || '', bases: {}, pending: {} };
+        }
+      }
+
       function saveMeta(meta) {
-        for (;;) {
-          try { window.localStorage.setItem(META_KEY, JSON.stringify(meta)); unsavedMeta = null; return; }
-          catch (e) {
-            if (!backupsInIdb && appState.autoBackups && appState.autoBackups.length > 1) { appState.autoBackups.pop(); persistLocalOnly(appState); continue; }
-            // A stale base would add the same quantity again on every sync: keep it in memory, drop the old copy.
-            unsavedMeta = meta;
-            try { window.localStorage.removeItem(META_KEY); } catch (err) {}
-            showToast('ফোনের স্টোরেজ ভরে গেছে! Backup নিন');
+        unsavedMeta = meta;
+        const candidates = [meta, compactMetaForStorage(meta), { id: meta && meta.id || '', bases: {}, pending: {} }];
+        for (let i = 0; i < candidates.length; i++) {
+          try {
+            window.localStorage.setItem(META_KEY, JSON.stringify(candidates[i]));
             return;
+          } catch (e) {
+            if (!backupsInIdb && appState.autoBackups && appState.autoBackups.length > 0) {
+              appState.autoBackups = appState.autoBackups.slice(0, 1);
+              persistLocalOnly(appState);
+              i--;
+              continue;
+            }
           }
         }
+        try { window.localStorage.removeItem(META_KEY); } catch (err) {}
+        notifyStorageFull();
       }
 
       function adoptStoredState() {
@@ -1678,7 +1741,7 @@
           const changed = !same(now, result);
           o.set(result);
           // Data first, then bookkeeping. If data cannot be stored, the old bookkeeping still matches it.
-          if (persistLocalOnly(appState)) saveMeta(meta); else unsavedMeta = meta;
+          persistLocalOnly(appState); saveMeta(meta);
           return changed;
         }
         throw new Error('busy');
@@ -3206,7 +3269,7 @@
         document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixClick);
 
         refreshAllViews();
-        if (getFirebaseEndpoint()) setInterval(() => { if (!modalIsOpen()) syncNow(); }, 8000);
+        if (getFirebaseEndpoint()) setInterval(() => { if (!modalIsOpen()) syncNow(); }, 15000);
         const firstSync = autoRestoreCloudSession().then(() => getFirebaseEndpoint() && syncNow()).catch(() => {});
         if (!getCurrentUser() && activeUserId) await Promise.race([firstSync, new Promise(done => setTimeout(done, 8000))]);
         bootPending = false;
