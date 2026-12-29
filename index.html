@@ -302,6 +302,11 @@
     .affix-wrap .ctrl { min-width: 0; }
     .affix-wrap { display: flex; align-items: center; gap: 6px; }
     .affix-wrap span { font-weight: 900; white-space: nowrap; }
+    .card-frame { background: #1e293b; color: #f8fafc; border-color: #334155; }
+    .card-frame .cat-val { color: #38bdf8; }
+    .retail-stat-sale { font-size: clamp(11px, 2.7vw, 13px); font-weight: 900; color: #0f172a; line-height: 1.2; }
+    .retail-stat-profit { font-size: clamp(10.5px, 2.5vw, 12px); font-weight: 800; color: #047857; line-height: 1.2; }
+    .profit-neg { color: #dc2626 !important; }
     @media print {
       body { background: #ffffff !important; padding-bottom: 0 !important; }
       .top-summary-bar, .bottom-nav, .modal-backdrop, .toast, .shop-backup-bar, .impersonate-banner,
@@ -545,7 +550,24 @@
           <div class="panel-header">
             <div class="panel-header-top">
               <h2 class="panel-title">Retail</h2>
-              <span style="font-size:12px;font-weight:800;color:#475569;">Private Customer Profiles per Shop Owner</span>
+              <button type="button" class="btn btn-primary btn-sm no-print" id="openCustomerHistoryPageBtn">Customer History</button>
+            </div>
+            <div class="profit-strip" aria-label="Retail sale and profit summary">
+              <div class="profit-pill daily">
+                <span class="profit-pill-lbl">Daily</span>
+                <div class="profit-sub-row"><span class="profit-sub-tag own">Sale</span><span class="retail-stat-sale" id="retailDailySaleVal">৳0</span></div>
+                <div class="profit-sub-row"><span class="profit-sub-tag others">Profit</span><span class="retail-stat-profit" id="retailDailyProfitVal">৳0</span></div>
+              </div>
+              <div class="profit-pill monthly">
+                <span class="profit-pill-lbl">Monthly</span>
+                <div class="profit-sub-row"><span class="profit-sub-tag own">Sale</span><span class="retail-stat-sale" id="retailMonthlySaleVal">৳0</span></div>
+                <div class="profit-sub-row"><span class="profit-sub-tag others">Profit</span><span class="retail-stat-profit" id="retailMonthlyProfitVal">৳0</span></div>
+              </div>
+              <div class="profit-pill lifetime">
+                <span class="profit-pill-lbl">Lifetime</span>
+                <div class="profit-sub-row"><span class="profit-sub-tag own">Sale</span><span class="retail-stat-sale" id="retailLifetimeSaleVal">৳0</span></div>
+                <div class="profit-sub-row"><span class="profit-sub-tag others">Profit</span><span class="retail-stat-profit" id="retailLifetimeProfitVal">৳0</span></div>
+              </div>
             </div>
           </div>
 
@@ -606,6 +628,24 @@
             <button type="submit" class="btn btn-success" style="width:100%;height:42px;margin-top:4px;">Sale</button>
           </form>
 
+          <div class="recent-sales-wrap">
+            <div class="recent-sales-head">
+              <h3 class="recent-sales-title">Retail History</h3>
+              <span style="font-size:12px;font-weight:800;color:#64748b;" id="retailHistoryCount">0 entries</span>
+            </div>
+            <div id="retailHistoryContainer"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-customer-history">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-header-top">
+              <h2 class="panel-title">Customer History</h2>
+              <button type="button" class="btn btn-outline btn-sm" id="backToRetailFromCustBtn">← Back to Retail</button>
+            </div>
+          </div>
           <div class="settings-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
               <h3 class="settings-box-title" style="margin:0;">My Customers (<span id="retailCustomerCount">0</span>)</h3>
@@ -1847,13 +1887,20 @@
       }
 
       function switchMainView(viewName) {
+        if (viewName === 'customer-history') {
+          if (!canAccessTab('retail')) { showToast('Retail access disabled'); return; }
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'retail'));
+          document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === 'view-customer-history'));
+          renderRetailCustomers();
+          return;
+        }
         if (viewName === 'admin' && !isCurrentUserAdmin()) { showToast('Admin access required'); return; }
         if (viewName !== 'admin' && !canAccessTab(viewName)) { showToast('Access disabled for this tab'); return; }
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
         document.querySelectorAll('.view-panel').forEach(v => v.classList.toggle('active', v.id === `view-${viewName}`));
         if (viewName === 'admin') renderAdminPanel();
         if (viewName === 'settings') populateSettingsForms();
-        if (viewName === 'retail') { renderRetailCustomers(); fillRetailSelectors(); }
+        if (viewName === 'retail') { renderRetailSummaryHeader(); renderRetailHistoryTable(); renderRetailCustomers(); fillRetailSelectors(); }
       }
 
       function setupPwaManifestAndIcon() {
@@ -2177,6 +2224,183 @@
 
       const selectedCustomerIds = new Set();
 
+      function getLensSellCostRate(catId, lensVision, lensGroup) {
+        if (!catId) return 0;
+        const ws = getActiveWorkspace();
+        const pr = normalizeCategoryRates(catId, ws.pricing && ws.pricing[catId]);
+        if (lensVision === 'moon' || lensVision === 'bfd') return safeNum(pr.moonSell, 0);
+        if (lensVision === 'prog') return safeNum(pr.progSell, 0);
+        if (lensGroup === 'high_power') return safeNum(pr.hsphSell, 0);
+        if (lensGroup === 'high_cyl') return safeNum(pr.hcylSell, 0);
+        return safeNum(pr.baseSell, 0);
+      }
+
+      function getFrameCostUnit(frameCat, frameModel) {
+        if (!frameModel) return 0;
+        const ws = getActiveWorkspace();
+        const row = (ws.frameRows || []).find(r => (!frameCat || r.group === frameCat) && String(r.name || '').toLowerCase() === String(frameModel || '').toLowerCase());
+        return row ? Math.max(0, safeNum(row.price, 0)) : 0;
+      }
+
+      function computeRetailPurchaseProfit(p) {
+        const salePrice = safeNum(p.price, 0);
+        const frameUnitCost = p.frameCostUnit !== undefined ? safeNum(p.frameCostUnit, 0) : getFrameCostUnit(p.frameCat, p.frameModel);
+        const lensUnitCost = p.lensCostUnit !== undefined ? safeNum(p.lensCostUnit, 0) : getLensSellCostRate(p.lensCat, p.lensVision, p.lensGroup);
+        const frameQty = (p.frameText || (p.frameName && p.frameName !== '-')) ? clampQty1To10(p.frameQty) : 0;
+        const lensQty = (p.lensText || (p.lensName && p.lensName !== '-')) ? clampQty1To10(p.lensQty) : 0;
+        const totalCost = (frameUnitCost * frameQty) + (lensUnitCost * lensQty);
+        return Math.round((salePrice - totalCost) * 100) / 100;
+      }
+
+      function getAllRetailPurchases() {
+        const ws = getActiveWorkspace();
+        const list = [];
+        (ws.customers || []).forEach(c => {
+          (c.purchases || []).forEach(p => { list.push({ customer: c, purchase: p }); });
+        });
+        return list.sort((a, b) => safeNum(b.purchase.timestamp, 0) - safeNum(a.purchase.timestamp, 0));
+      }
+
+      function renderRetailSummaryHeader() {
+        const now = new Date();
+        const curY = now.getFullYear(), curM = now.getMonth(), curD = now.getDate();
+        const stats = { daily: { sale: 0, profit: 0 }, monthly: { sale: 0, profit: 0 }, lifetime: { sale: 0, profit: 0 } };
+        getAllRetailPurchases().forEach(({ purchase }) => {
+          const sale = safeNum(purchase.price, 0);
+          const profit = purchase.profit !== undefined ? safeNum(purchase.profit, 0) : computeRetailPurchaseProfit(purchase);
+          stats.lifetime.sale += sale;
+          stats.lifetime.profit += profit;
+          const d = new Date(safeNum(purchase.timestamp, 0));
+          if (d.getFullYear() === curY && d.getMonth() === curM) {
+            stats.monthly.sale += sale;
+            stats.monthly.profit += profit;
+            if (d.getDate() === curD) {
+              stats.daily.sale += sale;
+              stats.daily.profit += profit;
+            }
+          }
+        });
+        const setVal = (id, val, isProfit) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = `৳${(Math.round(val * 100) / 100).toLocaleString()}`;
+          if (isProfit) el.classList.toggle('profit-neg', val < 0);
+        };
+        setVal('retailDailySaleVal', stats.daily.sale, false);
+        setVal('retailDailyProfitVal', stats.daily.profit, true);
+        setVal('retailMonthlySaleVal', stats.monthly.sale, false);
+        setVal('retailMonthlyProfitVal', stats.monthly.profit, true);
+        setVal('retailLifetimeSaleVal', stats.lifetime.sale, false);
+        setVal('retailLifetimeProfitVal', stats.lifetime.profit, true);
+      }
+
+      function renderRetailHistoryTable() {
+        const container = document.getElementById('retailHistoryContainer');
+        const countEl = document.getElementById('retailHistoryCount');
+        if (!container) return;
+        const rows = getAllRetailPurchases();
+        if (countEl) countEl.textContent = `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`;
+        if (!rows.length) {
+          container.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:#64748b;padding:8px 4px;">No retail history yet.</div>`;
+          return;
+        }
+        let totalSale = 0, totalProfit = 0;
+        const bodyHtml = rows.map(({ customer, purchase }) => {
+          const dt = new Date(safeNum(purchase.timestamp, Date.now()));
+          const sale = safeNum(purchase.price, 0);
+          const profit = purchase.profit !== undefined ? safeNum(purchase.profit, 0) : computeRetailPurchaseProfit(purchase);
+          totalSale = Math.round((totalSale + sale) * 100) / 100;
+          totalProfit = Math.round((totalProfit + profit) * 100) / 100;
+          return `
+            <tr class="sale-row-own">
+              <td>${dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
+              <td>${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+              <td style="font-weight:900;">${escapeHtml(customer.name)}</td>
+              <td>${escapeHtml(purchase.frameName || '-')} ${purchase.frameName && purchase.frameName !== '-' ? `(${clampQty1To10(purchase.frameQty)})` : ''}</td>
+              <td>${escapeHtml(purchase.lensName || '-')} ${purchase.lensName && purchase.lensName !== '-' ? `(${clampQty1To10(purchase.lensQty)})` : ''}</td>
+              <td style="font-weight:900;">৳${sale.toLocaleString()}</td>
+              <td style="font-weight:900;color:${profit < 0 ? '#dc2626' : '#047857'};">৳${profit.toLocaleString()}</td>
+              <td>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-outline btn-xs" data-edit-retail-cust="${escapeHtml(customer.id)}" data-edit-retail-id="${escapeHtml(purchase.id)}">Edit</button>
+                  <button type="button" class="btn btn-danger btn-xs" data-cancel-retail-cust="${escapeHtml(customer.id)}" data-cancel-retail-id="${escapeHtml(purchase.id)}">Cancel</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+        container.innerHTML = `
+          <div class="sales-history-scroll">
+            <table class="sales-history-table">
+              <thead>
+                <tr><th>Date</th><th>Time</th><th>Customer</th><th>Frame</th><th>Lens / Power</th><th>Sale</th><th>Profit</th><th>Action</th></tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+          <div class="sales-history-total-bar">
+            <div>Total Retail Sale: <span class="hl-val">৳${totalSale.toLocaleString()}</span></div>
+            <div>Total Profit: <span class="hl-val">৳${totalProfit.toLocaleString()}</span></div>
+          </div>`;
+
+        container.querySelectorAll('[data-cancel-retail-id]').forEach(btn => btn.addEventListener('click', () => {
+          cancelRetailPurchase(btn.getAttribute('data-cancel-retail-cust'), btn.getAttribute('data-cancel-retail-id'));
+        }));
+        container.querySelectorAll('[data-edit-retail-id]').forEach(btn => btn.addEventListener('click', () => {
+          openEditRetailPurchaseModal(btn.getAttribute('data-edit-retail-cust'), btn.getAttribute('data-edit-retail-id'));
+        }));
+      }
+
+      function cancelRetailPurchase(customerId, purchaseId) {
+        const ws = getActiveWorkspace();
+        const cust = (ws.customers || []).find(c => c.id === customerId);
+        if (!cust) return;
+        const idx = (cust.purchases || []).findIndex(p => p.id === purchaseId);
+        if (idx === -1) return;
+        if (!window.confirm('এই রিটেইল বিক্রয়টি বাতিল করবেন?')) return;
+        cust.purchases.splice(idx, 1);
+        saveState(appState);
+        renderRetailSummaryHeader();
+        renderRetailHistoryTable();
+        renderRetailCustomers();
+        showToast('Retail sale cancelled');
+      }
+
+      function openEditRetailPurchaseModal(customerId, purchaseId) {
+        const ws = getActiveWorkspace();
+        const cust = (ws.customers || []).find(c => c.id === customerId);
+        const p = cust && (cust.purchases || []).find(x => x.id === purchaseId);
+        if (!cust || !p) return;
+        const modal = document.getElementById('actionModal');
+        document.getElementById('actionModalTitle').textContent = `Edit Retail Sale (${cust.name})`;
+        document.getElementById('actionModalBody').innerHTML = `
+          <div class="field-group"><label>Frame Details</label><input class="ctrl" type="text" id="erFrameName" value="${escapeHtml(p.frameName || '-')}" /></div>
+          <div class="field-group"><label>Lens / Power Details</label><input class="ctrl" type="text" id="erLensName" value="${escapeHtml(p.lensName || '-')}" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field-group"><label>Frame Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erFramePrice" value="${safeNum(p.framePrice, 0)}" /></div>
+            <div class="field-group"><label>Lens Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erLensPrice" value="${safeNum(p.lensPrice, 0)}" /></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+            <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-success" id="saveEditedRetailBtn">Save Changes</button>
+          </div>`;
+        modal.classList.add('open');
+        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('saveEditedRetailBtn').onclick = () => {
+          p.frameName = document.getElementById('erFrameName').value.trim() || '-';
+          p.lensName = document.getElementById('erLensName').value.trim() || '-';
+          p.framePrice = Math.max(0, safeNum(document.getElementById('erFramePrice').value, 0));
+          p.lensPrice = Math.max(0, safeNum(document.getElementById('erLensPrice').value, 0));
+          p.price = Math.round((p.framePrice + p.lensPrice) * 100) / 100;
+          p.profit = computeRetailPurchaseProfit(p);
+          saveState(appState);
+          modal.classList.remove('open');
+          renderRetailSummaryHeader();
+          renderRetailHistoryTable();
+          renderRetailCustomers();
+          showToast('Retail sale updated');
+        };
+      }
+
       function setupQtyPicker(inputId, pickerId) {
         const inp = document.getElementById(inputId), picker = document.getElementById(pickerId);
         if (!inp || !picker) return;
@@ -2205,15 +2429,23 @@
         const custAddress = val('retailCustomerAddress');
         if (!hasCustomerName && !custPhone && !custAddress && !items.frameText && !items.lensText && !price) { showToast('কাস্টমার বা পণ্যের কোনো তথ্য দিন'); return; }
 
+        const frameCostUnit = getFrameCostUnit(items.frameCat, items.frameModel);
+        const lensCostUnit = getLensSellCostRate(items.lensCat, items.lensVision, items.lensGroup);
+        const totalCost = (items.frameText ? frameCostUnit * frameQty : 0) + (items.lensText ? lensCostUnit * lensQty : 0);
+        const profit = Math.round((price - totalCost) * 100) / 100;
+
         const purchaseItem = {
           id: 'RP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
           timestamp: Date.now(),
           ...items,
           frameName: items.frameText || '-',
           frameQty,
+          frameCostUnit,
           lensName: items.lensText || '-',
           lensQty,
+          lensCostUnit,
           price,
+          profit,
           byUser: curUser ? curUser.userId : 'owner'
         };
 
@@ -2230,6 +2462,8 @@
 
         saveState(appState);
         resetRetailForm();
+        renderRetailSummaryHeader();
+        renderRetailHistoryTable();
         renderRetailCustomers();
         showToast(`Retail sale saved for ${existing.name}`);
       }
@@ -2342,8 +2576,26 @@
         }));
       }
 
+      let isFrameStockMode = false;
+
       function renderMarquee() {
         const track = document.getElementById('summaryMarquee'); if (!track) return;
+        const ws = getActiveWorkspace();
+        if (isFrameStockMode) {
+          let grandPcs = 0, grandVal = 0, html = '';
+          (ws.frameRows || []).forEach(r => {
+            const pcs = Object.values(r.qty || {}).reduce((s, n) => s + safeNum(n, 0), 0);
+            if (pcs <= 0) return;
+            const unitPrice = Math.max(0, safeNum(r.price, 0));
+            const totalVal = Math.round(pcs * unitPrice * 100) / 100;
+            grandPcs += pcs;
+            grandVal = Math.round((grandVal + totalVal) * 100) / 100;
+            html += `<div class="stat-card card-frame"><div class="cat-name">${escapeHtml(r.name)}</div><div class="cat-pairs">${pcs} pcs</div><div class="cat-val">৳${totalVal.toLocaleString()}</div></div>`;
+          });
+          html += `<div class="stat-card card-total"><div class="cat-name">Total Frame</div><div class="cat-pairs">${grandPcs} pcs</div><div class="cat-val">৳${grandVal.toLocaleString()}</div></div>`;
+          track.innerHTML = html;
+          return;
+        }
         let grandPairs = 0, grandVal = 0, html = '';
         CATEGORIES.forEach(c => { const sum = getCategorySummary(c.id); grandPairs = Math.round((grandPairs + sum.pairs) * 100) / 100; grandVal = Math.round((grandVal + sum.value) * 100) / 100; html += `<div class="stat-card ${c.cardClass}"><div class="cat-name">${c.label}</div><div class="cat-pairs">${sum.pairs} prs</div><div class="cat-val">৳${sum.value.toLocaleString()}</div></div>`; });
         html += `<div class="stat-card card-total"><div class="cat-name">Total Lens</div><div class="cat-pairs">${grandPairs} prs</div><div class="cat-val">৳${grandVal.toLocaleString()}</div></div>`;
@@ -2546,18 +2798,30 @@
         document.getElementById('actionModalBody').innerHTML = bodyHtml;
         document.getElementById('actionModal').classList.add('open');
       }
-      function finishFrameChange() { saveState(appState); document.getElementById('actionModal').classList.remove('open'); renderFrameTable(); fillRetailSelectors(); }
+      function finishFrameChange() { saveState(appState); document.getElementById('actionModal').classList.remove('open'); renderFrameTable(); renderMarquee(); fillRetailSelectors(); }
       const findFrame = id => getActiveWorkspace().frameRows.find(r => r.id === id);
 
       function openFrameRowModal(groupId, rowId) {
-        const row = rowId ? findFrame(rowId) : null; const g = FRAME_GROUPS.find(x => x.id === (row ? row.group : groupId));
-        openFrameModal(`${row ? 'Edit' : 'Add'} Frame • ${g.title}`, `<div class="field-group"><label>Frame Name</label><input class="ctrl" type="text" id="frameNameInput" value="${escapeHtml(row ? row.name : '')}" /></div><div style="display:flex;justify-content:flex-end;gap:8px;">${row ? '<button type="button" class="btn btn-danger" id="frameDeleteBtn" style="margin-right:auto;">Remove Row</button>' : ''}<button type="button" class="btn btn-primary" id="frameSaveBtn">Save</button></div>`);
+        const row = rowId ? findFrame(rowId) : null;
+        const g = FRAME_GROUPS.find(x => x.id === (row ? row.group : groupId));
+        const curPrice = row && safeNum(row.price, 0) > 0 ? safeNum(row.price, 0) : '';
+        openFrameModal(
+          `${row ? 'Edit' : 'Add'} Frame • ${g.title}`,
+          `<div class="field-group"><label>Frame Name</label><input class="ctrl" type="text" id="frameNameInput" value="${escapeHtml(row ? row.name : '')}" /></div>
+           <div class="field-group"><label>Frame Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="framePriceInput" value="${curPrice}" placeholder="0" /></div>
+           <div style="display:flex;justify-content:flex-end;gap:8px;">
+             ${row ? '<button type="button" class="btn btn-danger" id="frameDeleteBtn" style="margin-right:auto;">Remove Row</button>' : ''}
+             <button type="button" class="btn btn-primary" id="frameSaveBtn">Save</button>
+           </div>`
+        );
         document.getElementById('frameSaveBtn').onclick = () => {
-          const name = document.getElementById('frameNameInput').value.trim(); if (!name) { showToast('Frame name দিন'); return; }
+          const name = document.getElementById('frameNameInput').value.trim();
+          const price = Math.max(0, safeNum(document.getElementById('framePriceInput').value, 0));
+          if (!name) { showToast('Frame name দিন'); return; }
           const ws = getActiveWorkspace();
           if (ws.frameRows.some(r => r.id !== rowId && r.group === g.id && r.name.toLowerCase() === name.toLowerCase())) { showToast('এই নাম আগে থেকেই আছে'); return; }
-          if (row) { const cur = findFrame(rowId); if (cur) cur.name = name; }
-          else ws.frameRows.push({ id: 'FR_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), group: g.id, name, qty: {}, createdAt: Date.now() });
+          if (row) { const cur = findFrame(rowId); if (cur) { cur.name = name; cur.price = price; } }
+          else ws.frameRows.push({ id: 'FR_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), group: g.id, name, price, qty: {}, createdAt: Date.now() });
           finishFrameChange();
         };
         if (row) document.getElementById('frameDeleteBtn').onclick = () => {
@@ -2580,11 +2844,13 @@
       }
 
       function setStockPage(frame) {
+        isFrameStockMode = !!frame;
         document.getElementById('frameStockArea').classList.toggle('hidden', !frame);
         document.getElementById('lensStockArea').classList.toggle('hidden', frame);
         document.getElementById('stockPageTitle').textContent = frame ? 'Frame Stock' : 'Stock';
         document.getElementById('stockSwitchBtn').textContent = frame ? 'Lense' : 'Frame';
         if (frame) renderFrameTable();
+        renderMarquee();
       }
 
       function setOptions(id, options, placeholder) {
@@ -2719,7 +2985,7 @@
 
       function refreshAllViews() {
         renderMarquee(); renderProfitHeader(); renderMatrixTable('entryMatrixTable', document.getElementById('entrySearch').value, 'entry'); renderMatrixTable('saleMatrixTable', document.getElementById('saleSearch').value, 'sale');
-        renderSalesHistoryTable(); renderLowStock(); renderRetailCustomers(); renderFrameTable(); fillRetailSelectors(); updateBackupStatusUI(); if (isCurrentUserAdmin()) renderAdminPanel();
+        renderSalesHistoryTable(); renderLowStock(); renderRetailSummaryHeader(); renderRetailHistoryTable(); renderRetailCustomers(); renderFrameTable(); fillRetailSelectors(); updateBackupStatusUI(); if (isCurrentUserAdmin()) renderAdminPanel();
       }
 
       function ensureDefaultCloudConfig() {
@@ -2768,6 +3034,8 @@
         });
 
         document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
+        document.getElementById('openCustomerHistoryPageBtn').addEventListener('click', () => switchMainView('customer-history'));
+        document.getElementById('backToRetailFromCustBtn').addEventListener('click', () => switchMainView('retail'));
         document.getElementById('retailCustomerSearch').addEventListener('input', renderRetailCustomers);
         document.getElementById('selectAllCustomersBtn').addEventListener('click', () => {
           const custs = getActiveWorkspace().customers || [];
