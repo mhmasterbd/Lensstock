@@ -2335,9 +2335,58 @@
         return total >= q;
       }
 
-      function isLensInStock(lensCat, lensGroup, lensPower, qty) {
-        if (!lensCat || !lensGroup || !lensPower) return false;
-        return getCellTotal(lensCat, lensGroup, lensPower) + 1e-9 >= Math.max(0.5, safeNum(qty, 1));
+      function findLensStockMatch(lensCat, lensVision, lensGroup, lensPower) {
+        if (!lensCat || !lensPower) return { groupId: lensGroup || '', power: lensPower || '', qty: 0 };
+        const ws = getActiveWorkspace();
+        const stockMap = ws.stock || {};
+        const pNorm = String(lensPower).trim().toLowerCase();
+
+        // 1. Direct exact match
+        if (lensGroup) {
+          const directQty = getCellTotal(lensCat, lensGroup, lensPower);
+          if (directQty > 0) return { groupId: lensGroup, power: lensPower, qty: directQty };
+        }
+
+        // 2. For Bifocal Moon / Bifocal D / Progressive, stock power keys may use suffix (m/v) or slight formatting difference
+        const targetGroups =
+          lensVision === 'moon' || lensVision === 'bfd' ? ['moon'] :
+          lensVision === 'prog' ? ['vlx'] :
+          lensGroup ? [lensGroup] : CATALOG.groups.map(g => g.id);
+
+        const candidates = [
+          pNorm,
+          pNorm.replace(/\s*add\s*/i, '/'),
+          pNorm.replace(/\s+/g, '')
+        ];
+        if (lensVision === 'moon' || lensVision === 'bfd') {
+          candidates.push(pNorm + 'm', pNorm.replace(/\s+/g, '') + 'm');
+        }
+        if (lensVision === 'prog') {
+          candidates.push(pNorm + 'v', pNorm.replace(/\s+/g, '') + 'v');
+        }
+
+        let best = { groupId: lensGroup || (targetGroups[0] || ''), power: lensPower, qty: 0 };
+        Object.entries(stockMap).forEach(([k, brandsObj]) => {
+          const parts = k.split('|');
+          if (parts.length < 3) return;
+          const [catId, grpId, pwr] = parts;
+          if (catId !== lensCat) return;
+          if (targetGroups.length && !targetGroups.includes(grpId)) return;
+          const pwrLow = String(pwr).trim().toLowerCase();
+          const pwrNoSuffix = pwrLow.replace(/[mv]$/, '');
+          const matched = candidates.some(c => pwrLow === c || pwrNoSuffix === c.replace(/[mv]$/, ''));
+          if (matched) {
+            const total = Object.values(brandsObj || {}).reduce((s, n) => s + safeNum(n, 0), 0);
+            if (total > best.qty) best = { groupId: grpId, power: pwr, qty: total };
+          }
+        });
+        return best;
+      }
+
+      function isLensInStock(lensCat, lensGroup, lensPower, qty, lensVision) {
+        if (!lensCat || !lensPower) return false;
+        const match = findLensStockMatch(lensCat, lensVision, lensGroup, lensPower);
+        return match.qty + 1e-9 >= Math.max(0.5, safeNum(qty, 1));
       }
 
       function updateRetailStockRateInputs() {
@@ -2352,7 +2401,7 @@
         frameWrap.classList.toggle('hidden', !hasFrameSelection || frameAvailable);
 
         const hasLensSelection = !!(items.lensCat || items.lensVision || items.lensPower || items.lensPrice > 0);
-        const lensAvailable = hasLensSelection && isLensInStock(items.lensCat, items.lensGroup, items.lensPower, lensQty);
+        const lensAvailable = hasLensSelection && isLensInStock(items.lensCat, items.lensGroup, items.lensPower, lensQty, items.lensVision);
         lensWrap.classList.toggle('hidden', !hasLensSelection || lensAvailable);
       }
 
@@ -2553,7 +2602,8 @@
         const frameCostUnit = frameAvailable ? getFrameCostUnit(items.frameCat, items.frameModel) : frameWholesaleInput;
 
         const hasLens = !!(items.lensText || items.lensPrice > 0);
-        const lensAvailable = hasLens && isLensInStock(items.lensCat, items.lensGroup, items.lensPower, lensQty);
+        const lensMatch = findLensStockMatch(items.lensCat, items.lensVision, items.lensGroup, items.lensPower);
+        const lensAvailable = hasLens && (lensMatch.qty + 1e-9 >= Math.max(0.5, safeNum(lensQty, 1)));
         const lensWholesaleInput = Math.max(0, safeNum(val('retailLensWholesaleRate'), 0));
         let lensCostUnit = 0;
         let autoWholesaleId = '';
@@ -2561,8 +2611,10 @@
         if (lensAvailable) {
           // Stock-e thakle setting-er base rate bad diye retail profit hobe
           lensCostUnit = getLensBaseRate(items.lensCat);
+          const dedGroup = lensMatch.groupId || items.lensGroup;
+          const dedPower = lensMatch.power || items.lensPower;
           // Automatic own wholesale history & stock deduction
-          const deducted = deductStockPairs(items.lensCat, items.lensGroup, items.lensPower, getDefaultCompanyName(), lensQty);
+          const deducted = deductStockPairs(items.lensCat, dedGroup, dedPower, getDefaultCompanyName(), lensQty);
           if (deducted) {
             const prices = getVariantPrices(items.lensCat, items.lensGroup);
             autoWholesaleId = 'S' + saleTs + '_' + Math.random().toString(36).slice(2, 5);
