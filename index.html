@@ -3269,7 +3269,7 @@
         document.getElementById('saleMatrixTable').addEventListener('click', handleMatrixClick);
 
         refreshAllViews();
-        if (getFirebaseEndpoint()) setInterval(() => { if (!modalIsOpen()) syncNow(); }, 15000);
+        // Event-based sync enabled: removed 15s polling interval. Syncs only on user activity, online reconnect, or app foreground.
         const firstSync = autoRestoreCloudSession().then(() => getFirebaseEndpoint() && syncNow()).catch(() => {});
         if (!getCurrentUser() && activeUserId) await Promise.race([firstSync, new Promise(done => setTimeout(done, 8000))]);
         bootPending = false;
