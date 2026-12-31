@@ -299,6 +299,28 @@
     .rx-row.rx-three { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 0.65fr); }
     .rx-three .ctrl { padding: 0 5px; font-size: 14px; }
     .rx-row label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+    .rx-eyes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    @media (max-width: 520px) {
+      .rx-eyes-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
+    }
+    .rx-eye-box { border: 1px solid var(--border-med); border-radius: 9px; background: #f8fafc; overflow: visible; }
+    .rx-eye-title { background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 900; text-align: center; padding: 4px 6px; border-radius: 8px 8px 0 0; letter-spacing: 0.02em; }
+    .rx-eye-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .rx-eye-table th { background: #e2e8f0; color: #0f172a; font-size: 11px; font-weight: 900; padding: 4px 2px; border-bottom: 1px solid var(--border-med); border-right: 1px solid var(--border-med); text-align: center; }
+    .rx-eye-table th:first-child { width: 20%; }
+    .rx-eye-table th:last-child { border-right: none; }
+    .rx-eye-table td { padding: 3px 2px; border-bottom: 1px solid var(--border-light); border-right: 1px solid var(--border-light); text-align: center; vertical-align: middle; position: relative; }
+    .rx-eye-table td:last-child { border-right: none; }
+    .rx-eye-table tr:last-child td { border-bottom: none; }
+    .rx-row-lbl { font-size: 11px; font-weight: 900; color: #334155; background: #f1f5f9; }
+    .rx-cell-inp { width: 100%; height: 32px; padding: 0 3px; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; font-size: 12px; font-weight: 800; color: #0f172a; text-align: center; outline: none; }
+    .rx-cell-inp:focus { border-color: #2563eb; background: #eff6ff; }
+    .rx-cell-inp:disabled { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; cursor: not-allowed; }
+    .rx-suggest-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px; box-shadow: 0 6px 16px rgba(15,23,42,0.18); max-height: 150px; overflow-y: auto; display: none; text-align: left; }
+    .rx-suggest-list.open { display: block; }
+    .rx-suggest-item { padding: 6px 8px; font-size: 12px; font-weight: 800; color: #0f172a; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+    .rx-suggest-item:last-child { border-bottom: none; }
+    .rx-suggest-item:hover, .rx-suggest-item:active { background: #dbeafe; color: #1d4ed8; }
     .affix-wrap .ctrl { min-width: 0; }
     .affix-wrap { display: flex; align-items: center; gap: 6px; }
     .affix-wrap span { font-weight: 900; white-space: nowrap; }
@@ -597,15 +619,47 @@
                 <div class="field-group"><label for="retailLensCat">Lens Category</label><select class="ctrl" id="retailLensCat"></select></div>
                 <div class="field-group"><label for="retailLensVision">Lens Vision</label><select class="ctrl" id="retailLensVision"></select></div>
               </div>
-              <div class="rx-row rx-three hidden" id="retailUniBox">
-                <div class="field-group"><label for="retailPowerGroup">Power Group</label><input class="ctrl" type="text" id="retailPowerGroup" list="retailGroupList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailGroupList"></datalist></div>
-                <div class="field-group"><label for="retailPower">Power <span id="retailCylSuffix"></span></label><div class="affix-wrap"><input class="ctrl" type="text" id="retailPower" list="retailPowerList" autocomplete="off" /></div><datalist id="retailPowerList"></datalist></div>
-                <div class="field-group"><label for="retailAxis">Axis</label><input class="ctrl" type="number" id="retailAxis" min="0" max="180" step="1" inputmode="numeric" placeholder="0-180" /></div>
-              </div>
-              <div class="rx-row rx-three hidden" id="retailAddBox">
-                <div class="field-group"><label for="retailDistPower">দূরের পাওয়ার</label><input class="ctrl" type="text" id="retailDistPower" list="retailDistList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailDistList"></datalist></div>
-                <div class="field-group"><label for="retailAddition">Addition</label><input class="ctrl" type="text" id="retailAddition" list="retailAddList" placeholder="লিখুন বা বাছুন" autocomplete="off" /><datalist id="retailAddList"></datalist></div>
-                <div class="field-group"><label for="retailAddAxis">Axis</label><input class="ctrl" type="number" id="retailAddAxis" min="0" max="180" step="1" inputmode="numeric" placeholder="0-180" /></div>
+              <div class="rx-eyes-grid" id="retailRxGrid">
+                <div class="rx-eye-box">
+                  <div class="rx-eye-title">Right Eye (OD)</div>
+                  <table class="rx-eye-table">
+                    <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td class="rx-row-lbl">D.V</td>
+                        <td><input type="text" class="rx-cell-inp rx-sph-inp" id="rxR_dv_sph" data-rx-type="sph" placeholder="SPH" autocomplete="off" /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-cyl-inp" id="rxR_dv_cyl" data-rx-type="cyl" data-axis-target="rxR_dv_axis" placeholder="CYL" autocomplete="off" /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-axis-inp" id="rxR_dv_axis" placeholder="°" autocomplete="off" disabled /></td>
+                      </tr>
+                      <tr>
+                        <td class="rx-row-lbl">N.V</td>
+                        <td><input type="text" class="rx-cell-inp rx-nv-inp rx-sph-inp" id="rxR_nv_sph" data-rx-type="nv_sph" placeholder="ADD" autocomplete="off" disabled /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-nv-inp rx-cyl-inp" id="rxR_nv_cyl" data-rx-type="cyl" data-axis-target="rxR_nv_axis" placeholder="CYL" autocomplete="off" disabled /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-nv-inp rx-axis-inp" id="rxR_nv_axis" placeholder="°" autocomplete="off" disabled /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="rx-eye-box">
+                  <div class="rx-eye-title">Left Eye (OS)</div>
+                  <table class="rx-eye-table">
+                    <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th></tr></thead>
+                    <tbody>
+                      <tr>
+                        <td class="rx-row-lbl">D.V</td>
+                        <td><input type="text" class="rx-cell-inp rx-sph-inp" id="rxL_dv_sph" data-rx-type="sph" placeholder="SPH" autocomplete="off" /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-cyl-inp" id="rxL_dv_cyl" data-rx-type="cyl" data-axis-target="rxL_dv_axis" placeholder="CYL" autocomplete="off" /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-axis-inp" id="rxL_dv_axis" placeholder="°" autocomplete="off" disabled /></td>
+                      </tr>
+                      <tr>
+                        <td class="rx-row-lbl">N.V</td>
+                        <td><input type="text" class="rx-cell-inp rx-nv-inp rx-sph-inp" id="rxL_nv_sph" data-rx-type="nv_sph" placeholder="ADD" autocomplete="off" disabled /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-nv-inp rx-cyl-inp" id="rxL_nv_cyl" data-rx-type="cyl" data-axis-target="rxL_nv_axis" placeholder="CYL" autocomplete="off" disabled /><div class="rx-suggest-list"></div></td>
+                        <td><input type="text" class="rx-cell-inp rx-nv-inp rx-axis-inp" id="rxL_nv_axis" placeholder="°" autocomplete="off" disabled /></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;">
                 <div class="field-group"><label for="retailLensQty">Quantity</label><input class="ctrl" type="number" id="retailLensQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" /><div class="qty-picker-grid hidden" id="retailLensQtyPicker"></div></div>
@@ -3067,13 +3121,91 @@
         if (options.some(o => String(o[0]) === prev)) el.value = prev;
       }
       const val = id => document.getElementById(id).value.trim();
-      const uniGroups = () => CATALOG.groups.filter(g => g.id !== 'moon' && g.id !== 'vlx');
-      // Power group is a type-or-pick box: find the known group, if the text is one.
-      function retailGroup() { const t = val('retailPowerGroup').toLowerCase(); return uniGroups().find(g => g.title.toLowerCase() === t) || null; }
-      function cylSuffix() { const g = retailGroup(); return g && g.id.startsWith('comp_') ? `-${g.id.slice(5)}c` : ''; }
-      function setDatalist(id, values) {
-        const el = document.getElementById(id); const html = values.map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
-        if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+      function getRxPowerOptions(type, query) {
+        const q = String(query || '').trim().toLowerCase();
+        const grpMap = Object.fromEntries(CATALOG.groups.map(g => [g.id, g.powers.map(p => p.power)]));
+        let list = [];
+        if (type === 'sph') {
+          const minusAll = Array.from(new Set([...(grpMap.minus_sph || []), ...(grpMap.high_power || [])]));
+          const plusAll = grpMap.plus_sph || [];
+          if (q.startsWith('-')) list = minusAll.filter(p => p !== 'plano');
+          else if (q.startsWith('+')) list = plusAll.filter(p => p !== 'plano');
+          else list = Array.from(new Set([...minusAll, ...plusAll]));
+        } else if (type === 'cyl') {
+          const minusAll = Array.from(new Set([...(grpMap.minus_cyl || []), ...(grpMap.high_cyl || [])]));
+          const plusAll = grpMap.plus_cyl || [];
+          if (q.startsWith('-')) list = minusAll;
+          else if (q.startsWith('+')) list = plusAll;
+          else list = Array.from(new Set([...minusAll, ...plusAll]));
+        } else if (type === 'nv_sph') {
+          const adds = ['plano'];
+          for (let a = 75; a <= 300; a += 25) adds.push(`+${a}`);
+          list = adds;
+        }
+        if (!q) return list;
+        return list.filter(p => p.toLowerCase().includes(q));
+      }
+
+      function updateRxFieldStates() {
+        const vision = val('retailLensVision');
+        const allowNv = vision === 'moon' || vision === 'bfd' || vision === 'prog';
+        document.querySelectorAll('.rx-nv-inp').forEach(el => {
+          if (el.classList.contains('rx-axis-inp')) return;
+          el.disabled = !allowNv;
+          if (!allowNv) el.value = '';
+        });
+        document.querySelectorAll('.rx-cyl-inp').forEach(cylInp => {
+          const axisId = cylInp.dataset.axisTarget;
+          const axisEl = axisId ? document.getElementById(axisId) : null;
+          if (!axisEl) return;
+          const enabled = !cylInp.disabled && cylInp.value.trim() !== '';
+          axisEl.disabled = !enabled;
+          if (!enabled) axisEl.value = '';
+        });
+      }
+
+      function formatAxisValue(inp) {
+        const raw = String(inp.value || '').replace(/[^0-9]/g, '');
+        if (!raw) { inp.value = ''; return; }
+        let num = parseInt(raw, 10);
+        if (num > 180) num = 180;
+        inp.value = `${num}°`;
+        try { inp.setSelectionRange(inp.value.length - 1, inp.value.length - 1); } catch (e) {}
+      }
+
+      function detectLensGroupAndPower(vision, sph, cyl) {
+        const s = String(sph || '').trim();
+        const c = String(cyl || '').trim();
+        if (vision === 'moon' || vision === 'bfd') {
+          const pwr = [s, c].filter(Boolean).join('/');
+          return { groupId: 'moon', power: pwr ? (pwr.endsWith('m') ? pwr : `${pwr}m`) : '' };
+        }
+        if (vision === 'prog') {
+          const pwr = [s, c].filter(Boolean).join('/');
+          return { groupId: 'vlx', power: pwr ? (pwr.endsWith('v') ? pwr : `${pwr}v`) : '' };
+        }
+        if (s && c) {
+          const cylNum = c.replace(/[^0-9]/g, '');
+          const sphClean = s.startsWith('-') ? s : s;
+          const cylClean = c.toLowerCase().endsWith('c') ? c : `${c}c`;
+          return { groupId: cylNum ? `comp_${cylNum}` : 'minus_sph', power: `${sphClean}${cylClean}` };
+        }
+        if (s) {
+          if (s.startsWith('-')) {
+            const num = parseInt(s.slice(1), 10) || 0;
+            return { groupId: num >= 625 ? 'high_power' : 'minus_sph', power: s };
+          }
+          return { groupId: 'plus_sph', power: s };
+        }
+        if (c) {
+          const cylClean = c.toLowerCase().endsWith('c') ? c : `${c}c`;
+          if (cylClean.startsWith('-')) {
+            const num = parseInt(cylClean.slice(1), 10) || 0;
+            return { groupId: num >= 225 ? 'high_cyl' : 'minus_cyl', power: cylClean };
+          }
+          return { groupId: 'plus_cyl', power: cylClean };
+        }
+        return { groupId: '', power: '' };
       }
 
       function fillRetailSelectors() {
@@ -3084,16 +3216,7 @@
         setOptions('retailFrameShape', FRAME_SHAPES.map(x => [x, x]), '— Select —');
         setOptions('retailLensCat', CATEGORIES.map(c => [c.id, c.label]), '— Select —');
         setOptions('retailLensVision', LENS_VISIONS, '— Select —');
-        setDatalist('retailGroupList', uniGroups().map(g => g.title));
-        const adds = []; for (let a = 75; a <= 300; a += 25) adds.push(`+${a}`);
-        setDatalist('retailAddList', adds);
-        setDatalist('retailDistList', ['plano', ...adds]);
-        const vision = val('retailLensVision');
-        document.getElementById('retailUniBox').classList.toggle('hidden', vision !== 'uni');
-        document.getElementById('retailAddBox').classList.toggle('hidden', !vision || vision === 'uni');
-        const suffix = cylSuffix(); document.getElementById('retailCylSuffix').textContent = suffix;
-        const grp = retailGroup();
-        setDatalist('retailPowerList', grp ? grp.powers.map(p => suffix ? p.power.replace(suffix, '') : p.power) : []);
+        updateRxFieldStates();
         document.getElementById('retailTotal').textContent = `৳${(safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice'))).toLocaleString()}`;
         updateRetailStockRateInputs();
       }
@@ -3102,13 +3225,29 @@
         const frameCat = val('retailFrameCat'), frameModel = val('retailFrameName'), frameShape = val('retailFrameShape');
         const frameGender = val('retailFrameGender');
         const frameText = [FRAME_GROUPS.find(g => g.id === frameCat)?.title, frameModel, FRAME_COLS.find(c => c[0] === frameGender)?.[1], frameShape].filter(Boolean).join(' • ');
-        const lensCat = val('retailLensCat'), vision = val('retailLensVision'), group = vision === 'uni' ? retailGroup() : null, groupId = group ? group.id : '';
-        const groupText = vision !== 'uni' ? '' : group ? group.title : val('retailPowerGroup');
-        let power = '';
-        if (vision === 'uni') { const typed = val('retailPower'), suffix = cylSuffix(); if (typed) power = typed.endsWith(suffix) ? typed : typed + suffix; }
-        else if (vision) power = [val('retailDistPower'), val('retailAddition') && `add ${val('retailAddition')}`].filter(Boolean).join(' ');
-        const lensAxis = !vision ? '' : val(vision === 'uni' ? 'retailAxis' : 'retailAddAxis');
-        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], groupText, power, lensAxis && `Axis ${lensAxis}`].filter(Boolean).join(' • ');
+        const lensCat = val('retailLensCat'), vision = val('retailLensVision');
+        const rDvSph = val('rxR_dv_sph'), rDvCyl = val('rxR_dv_cyl'), rDvAxis = val('rxR_dv_axis');
+        const rNvSph = val('rxR_nv_sph'), rNvCyl = val('rxR_nv_cyl'), rNvAxis = val('rxR_nv_axis');
+        const lDvSph = val('rxL_dv_sph'), lDvCyl = val('rxL_dv_cyl'), lDvAxis = val('rxL_dv_axis');
+        const lNvSph = val('rxL_nv_sph'), lNvCyl = val('rxL_nv_cyl'), lNvAxis = val('rxL_nv_axis');
+
+        const fmtEye = (label, dvS, dvC, dvA, nvS, nvC, nvA) => {
+          const dv = [dvS, dvC, dvA].filter(Boolean).join(' ');
+          const nv = [nvS, nvC, nvA].filter(Boolean).join(' ');
+          if (!dv && !nv) return '';
+          return `${label}: ${dv ? 'DV ' + dv : ''}${dv && nv ? ' / ' : ''}${nv ? 'NV ' + nv : ''}`;
+        };
+        const rTxt = fmtEye('R', rDvSph, rDvCyl, rDvAxis, rNvSph, rNvCyl, rNvAxis);
+        const lTxt = fmtEye('L', lDvSph, lDvCyl, lDvAxis, lNvSph, lNvCyl, lNvAxis);
+
+        const primarySph = rDvSph || lDvSph;
+        const primaryCyl = rDvCyl || lDvCyl;
+        const primaryNvSph = rNvSph || lNvSph;
+        const detected = detectLensGroupAndPower(vision, primarySph, (vision === 'moon' || vision === 'bfd' || vision === 'prog') ? primaryNvSph : primaryCyl);
+        const groupId = detected.groupId;
+        const power = detected.power;
+        const lensAxis = rDvAxis || lDvAxis || rNvAxis || lNvAxis || '';
+        const lensText = [CATEGORIES.find(c => c.id === lensCat)?.label, LENS_VISIONS.find(v => v[0] === vision)?.[1], rTxt, lTxt].filter(Boolean).join(' • ');
         const framePrice = Math.max(0, safeNum(val('retailFramePrice'))), lensPrice = Math.max(0, safeNum(val('retailLensPrice')));
         return { frameCat, frameModel, frameGender, frameShape, framePrice, frameText, lensCat, lensVision: vision, lensGroup: groupId, lensPower: power, lensAxis, lensPrice, lensText };
       }
@@ -3116,6 +3255,7 @@
       function resetRetailForm() {
         document.getElementById('retailSaleForm').reset();
         document.querySelectorAll('#retailSaleForm select').forEach(el => { el.value = ''; });
+        document.querySelectorAll('#retailRxGrid .rx-cell-inp').forEach(el => { el.value = ''; });
         document.querySelectorAll('#retailFrameQtyPicker .qty-num-btn, #retailLensQtyPicker .qty-num-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-q') === '1'));
         fillRetailSelectors();
       }
@@ -3401,9 +3541,43 @@
           const cell = e.target.closest('[data-frame-row]'); if (cell) openFrameQtyModal(cell.dataset.frameRow, cell.dataset.frameCol);
         });
         ['change', 'input'].forEach(type => document.getElementById('retailSaleForm').addEventListener(type, (e) => {
-          if (e.target.id === 'retailPowerGroup' && type === 'change') document.getElementById('retailPower').value = '';
+          if (e.target.classList.contains('rx-axis-inp') && type === 'input') {
+            formatAxisValue(e.target);
+          }
+          if (e.target.dataset && e.target.dataset.rxType && (type === 'input' || type === 'focus')) {
+            const box = e.target.parentElement.querySelector('.rx-suggest-list');
+            if (box) {
+              const items = getRxPowerOptions(e.target.dataset.rxType, e.target.value);
+              box.innerHTML = items.map(v => `<div class="rx-suggest-item" data-val="${escapeHtml(v)}">${escapeHtml(v)}</div>`).join('');
+              box.classList.toggle('open', items.length > 0);
+            }
+          }
           fillRetailSelectors();
         }));
+        document.getElementById('retailRxGrid').addEventListener('focusin', (e) => {
+          if (!e.target.dataset || !e.target.dataset.rxType || e.target.disabled) return;
+          const box = e.target.parentElement.querySelector('.rx-suggest-list');
+          if (!box) return;
+          const items = getRxPowerOptions(e.target.dataset.rxType, e.target.value);
+          box.innerHTML = items.map(v => `<div class="rx-suggest-item" data-val="${escapeHtml(v)}">${escapeHtml(v)}</div>`).join('');
+          box.classList.toggle('open', items.length > 0);
+        });
+        document.getElementById('retailRxGrid').addEventListener('pointerdown', (e) => {
+          const item = e.target.closest('.rx-suggest-item');
+          if (!item) return;
+          e.preventDefault();
+          const inp = item.closest('td').querySelector('input');
+          if (inp) {
+            inp.value = item.dataset.val || '';
+            item.parentElement.classList.remove('open');
+            fillRetailSelectors();
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#retailRxGrid td')) {
+            document.querySelectorAll('.rx-suggest-list.open').forEach(b => b.classList.remove('open'));
+          }
+        });
 
         function handleMatrixClick(e) {
           const expandBtn = e.target.closest('[data-expand-grp]'); if (expandBtn) { openExpandPowerModal(expandBtn.dataset.expandGrp); return; }
