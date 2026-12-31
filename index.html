@@ -3850,13 +3850,31 @@
             updateRetailStockRateInputs();
           }
         }));
+        function closeAllRxSuggestLists(exceptBox) {
+          document.querySelectorAll('.rx-suggest-list.open').forEach(b => {
+            if (b !== exceptBox) b.classList.remove('open');
+          });
+        }
         document.getElementById('retailRxGrid').addEventListener('focusin', (e) => {
-          if (!e.target.dataset || !e.target.dataset.rxType || e.target.disabled) return;
+          if (!e.target.dataset || !e.target.dataset.rxType || e.target.disabled) {
+            closeAllRxSuggestLists(null);
+            return;
+          }
           const box = e.target.parentElement.querySelector('.rx-suggest-list');
           if (!box) return;
+          closeAllRxSuggestLists(box);
           const items = getRxPowerOptions(e.target.dataset.rxType, e.target.value);
           box.innerHTML = items.map(v => `<div class="rx-suggest-item" data-val="${escapeHtml(v)}">${escapeHtml(v)}</div>`).join('');
           box.classList.toggle('open', items.length > 0);
+        });
+        document.getElementById('retailRxGrid').addEventListener('focusout', (e) => {
+          if (!e.target.dataset || !e.target.dataset.rxType) return;
+          const box = e.target.parentElement.querySelector('.rx-suggest-list');
+          setTimeout(() => {
+            if (box && document.activeElement !== e.target) {
+              box.classList.remove('open');
+            }
+          }, 150);
         });
         document.getElementById('retailRxGrid').addEventListener('pointerdown', (e) => {
           const item = e.target.closest('.rx-suggest-item');
@@ -3869,10 +3887,16 @@
             fillRetailSelectors();
           }
         });
-        document.addEventListener('click', (e) => {
-          if (!e.target.closest('#retailRxGrid td')) {
-            document.querySelectorAll('.rx-suggest-list.open').forEach(b => b.classList.remove('open'));
-          }
+        ['pointerdown', 'click'].forEach(evtType => {
+          document.addEventListener(evtType, (e) => {
+            const cell = e.target.closest('#retailRxGrid td');
+            const activeBox = cell ? cell.querySelector('.rx-suggest-list') : null;
+            if (!activeBox || e.target.tagName === 'INPUT' && !e.target.dataset.rxType) {
+              closeAllRxSuggestLists(null);
+            } else {
+              closeAllRxSuggestLists(activeBox);
+            }
+          }, true);
         });
 
         function handleMatrixClick(e) {
