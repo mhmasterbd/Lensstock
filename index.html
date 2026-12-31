@@ -299,21 +299,26 @@
     .rx-row.rx-three { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 0.65fr); }
     .rx-three .ctrl { padding: 0 5px; font-size: 14px; }
     .rx-row label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
-    .rx-eyes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    @media (max-width: 520px) {
-      .rx-eyes-grid { grid-template-columns: 1fr 1fr; gap: 4px; }
-    }
-    .rx-eye-box { border: 1px solid var(--border-med); border-radius: 9px; background: #f8fafc; overflow: visible; }
-    .rx-eye-title { background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 900; text-align: center; padding: 4px 6px; border-radius: 8px 8px 0 0; letter-spacing: 0.02em; }
+    .btn-messenger { background: #0084ff; color: #ffffff; }
+    .rx-eyes-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 8px; }
+    .rx-eye-box { border: 1px solid var(--border-med); border-radius: 10px; background: #f8fafc; overflow: visible; }
+    .rx-eye-title { background: #0f172a; color: #ffffff; font-size: 13.5px; font-weight: 900; text-align: center; padding: 6px 8px; border-radius: 9px 9px 0 0; letter-spacing: 0.02em; }
     .rx-eye-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .rx-eye-table th { background: #e2e8f0; color: #0f172a; font-size: 11px; font-weight: 900; padding: 4px 2px; border-bottom: 1px solid var(--border-med); border-right: 1px solid var(--border-med); text-align: center; }
-    .rx-eye-table th:first-child { width: 20%; }
+    .rx-eye-table th { background: #e2e8f0; color: #0f172a; font-size: 12.5px; font-weight: 900; padding: 6px 4px; border-bottom: 1px solid var(--border-med); border-right: 1px solid var(--border-med); text-align: center; }
+    .rx-eye-table th:first-child { width: 15%; }
     .rx-eye-table th:last-child { border-right: none; }
-    .rx-eye-table td { padding: 3px 2px; border-bottom: 1px solid var(--border-light); border-right: 1px solid var(--border-light); text-align: center; vertical-align: middle; position: relative; }
+    .rx-eye-table td { padding: 5px 4px; border-bottom: 1px solid var(--border-light); border-right: 1px solid var(--border-light); text-align: center; vertical-align: middle; position: relative; }
     .rx-eye-table td:last-child { border-right: none; }
     .rx-eye-table tr:last-child td { border-bottom: none; }
-    .rx-row-lbl { font-size: 11px; font-weight: 900; color: #334155; background: #f1f5f9; }
-    .rx-cell-inp { width: 100%; height: 32px; padding: 0 3px; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; font-size: 12px; font-weight: 800; color: #0f172a; text-align: center; outline: none; }
+    .rx-row-lbl { font-size: 12.5px; font-weight: 900; color: #334155; background: #f1f5f9; }
+    .rx-cell-inp { width: 100%; height: 38px; padding: 0 6px; border: 1px solid #cbd5e1; border-radius: 6px; background: #ffffff; font-size: 15px; font-weight: 800; color: #0f172a; text-align: center; outline: none; }
+    .rx-actions-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .rx-actions-bar .btn { flex: 1 1 auto; }
+    .memo-preview { border: 1px dashed #64748b; border-radius: 10px; padding: 12px; background: #ffffff; font-size: 13.5px; color: #0f172a; margin-bottom: 10px; }
+    .memo-preview-head { text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px; }
+    .memo-preview-title { font-size: 17px; font-weight: 900; margin: 0; }
+    .memo-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dotted #e2e8f0; }
+    .memo-row:last-child { border-bottom: none; }
     .rx-cell-inp:focus { border-color: #2563eb; background: #eff6ff; }
     .rx-cell-inp:disabled { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; cursor: not-allowed; }
     .rx-suggest-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 60; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px; box-shadow: 0 6px 16px rgba(15,23,42,0.18); max-height: 150px; overflow-y: auto; display: none; text-align: left; }
@@ -660,6 +665,11 @@
                     </tbody>
                   </table>
                 </div>
+              </div>
+              <div class="rx-actions-bar no-print">
+                <button type="button" class="btn btn-outline btn-sm" id="printRxBtn">🖨 Print Rx</button>
+                <button type="button" class="btn btn-whatsapp btn-sm" id="shareRxWaBtn">WhatsApp Rx</button>
+                <button type="button" class="btn btn-messenger btn-sm" id="shareRxMsgBtn">Messenger Rx</button>
               </div>
               <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;">
                 <div class="field-group"><label for="retailLensQty">Quantity</label><input class="ctrl" type="number" id="retailLensQty" min="1" max="10" value="1" readonly style="cursor:pointer;background:#f8fafc;" /><div class="qty-picker-grid hidden" id="retailLensQtyPicker"></div></div>
@@ -2539,6 +2549,7 @@
               <td style="font-weight:900;color:${profit < 0 ? '#dc2626' : '#047857'};">৳${profit.toLocaleString()}</td>
               <td>
                 <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn btn-primary btn-xs" data-memo-retail-cust="${escapeHtml(customer.id)}" data-memo-retail-id="${escapeHtml(purchase.id)}">Memo</button>
                   <button type="button" class="btn btn-outline btn-xs" data-edit-retail-cust="${escapeHtml(customer.id)}" data-edit-retail-id="${escapeHtml(purchase.id)}">Edit</button>
                   <button type="button" class="btn btn-danger btn-xs" data-cancel-retail-cust="${escapeHtml(customer.id)}" data-cancel-retail-id="${escapeHtml(purchase.id)}">Cancel</button>
                 </div>
@@ -2561,6 +2572,9 @@
 
         container.querySelectorAll('[data-cancel-retail-id]').forEach(btn => btn.addEventListener('click', () => {
           cancelRetailPurchase(btn.getAttribute('data-cancel-retail-cust'), btn.getAttribute('data-cancel-retail-id'));
+        }));
+        container.querySelectorAll('[data-memo-retail-id]').forEach(btn => btn.addEventListener('click', () => {
+          openRetailMemoModal(btn.getAttribute('data-memo-retail-cust'), btn.getAttribute('data-memo-retail-id'));
         }));
         container.querySelectorAll('[data-edit-retail-id]').forEach(btn => btn.addEventListener('click', () => {
           openEditRetailPurchaseModal(btn.getAttribute('data-edit-retail-cust'), btn.getAttribute('data-edit-retail-id'));
@@ -2730,6 +2744,215 @@
         showToast(`Retail sale saved for ${existing.name}${autoWholesaleId ? ' (+ Auto Own Wholesale)' : ''}`);
       }
 
+      function copyAndOpenMessenger(text) {
+        if (navigator.share) {
+          navigator.share({ text }).catch(() => {});
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('কপি হয়েছে! Messenger-এ Paste করে পাঠান');
+          }).catch(() => showToast('Messenger ওপেন হচ্ছে...'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+          showToast('কপি হয়েছে! Messenger-এ Paste করে পাঠান');
+        }
+        window.open('https://m.me/', '_blank', 'noopener,noreferrer');
+      }
+
+      function getCurrentRxData() {
+        const ws = getActiveWorkspace();
+        const p = ws.profile || {};
+        const lensCat = CATEGORIES.find(c => c.id === val('retailLensCat'))?.label || '-';
+        const lensVision = LENS_VISIONS.find(v => v[0] === val('retailLensVision'))?.[1] || '-';
+        return {
+          shopName: (p.shopName && p.shopName.trim()) || 'Optical Lens',
+          address: (p.address && p.address.trim()) || '',
+          shopPhone: (p.whatsappId && p.whatsappId.trim()) || '',
+          custName: val('retailCustomerName') || 'Customer',
+          custPhone: val('retailCustomerPhone') || '',
+          dateStr: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+          timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          lensCat,
+          lensVision,
+          r: {
+            dvSph: val('rxR_dv_sph') || '-', dvCyl: val('rxR_dv_cyl') || '-', dvAxis: val('rxR_dv_axis') || '-',
+            nvSph: val('rxR_nv_sph') || '-', nvCyl: val('rxR_nv_cyl') || '-', nvAxis: val('rxR_nv_axis') || '-'
+          },
+          l: {
+            dvSph: val('rxL_dv_sph') || '-', dvCyl: val('rxL_dv_cyl') || '-', dvAxis: val('rxL_dv_axis') || '-',
+            nvSph: val('rxL_nv_sph') || '-', nvCyl: val('rxL_nv_cyl') || '-', nvAxis: val('rxL_nv_axis') || '-'
+          }
+        };
+      }
+
+      function formatRxText(d) {
+        return [
+          `*${d.shopName}*`,
+          d.address ? d.address : null,
+          `Power Prescription`,
+          `Date: ${d.dateStr} | Time: ${d.timeStr}`,
+          `Customer: ${d.custName}${d.custPhone ? ' (' + d.custPhone + ')' : ''}`,
+          `Lens: ${d.lensCat} (${d.lensVision})`,
+          ``,
+          `Right Eye (OD):`,
+          `  D.V: SPH ${d.r.dvSph} | CYL ${d.r.dvCyl} | AXIS ${d.r.dvAxis}`,
+          `  N.V: SPH ${d.r.nvSph} | CYL ${d.r.nvCyl} | AXIS ${d.r.nvAxis}`,
+          ``,
+          `Left Eye (OS):`,
+          `  D.V: SPH ${d.l.dvSph} | CYL ${d.l.dvCyl} | AXIS ${d.l.dvAxis}`,
+          `  N.V: SPH ${d.l.nvSph} | CYL ${d.l.nvCyl} | AXIS ${d.l.nvAxis}`
+        ].filter(x => x !== null).join('\n');
+      }
+
+      function printCurrentRx() {
+        const d = getCurrentRxData();
+        const win = window.open('', '_blank', 'width=720,height=600');
+        if (!win) { showToast('Popup blocked — allow popups to print'); return; }
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Prescription - ${escapeHtml(d.custName)}</title><style>
+          body { font-family: Arial, sans-serif; padding: 20px; color: #0f172a; }
+          .head { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+          .head h2 { margin: 0; font-size: 22px; }
+          .meta { font-size: 13px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+          th, td { border: 1px solid #334155; padding: 8px; text-align: center; font-size: 14px; }
+          th { background: #e2e8f0; }
+          @media print { button { display: none; } }
+        </style></head><body>
+          <div class="head"><h2>${escapeHtml(d.shopName)}</h2>${d.address ? `<div>${escapeHtml(d.address)}</div>` : ''}${d.shopPhone ? `<div>Phone/WA: ${escapeHtml(d.shopPhone)}</div>` : ''}</div>
+          <h3 style="text-align:center;margin:0 0 10px;">Lens Power Prescription</h3>
+          <div class="meta"><div><strong>Customer:</strong> ${escapeHtml(d.custName)} ${d.custPhone ? `(${escapeHtml(d.custPhone)})` : ''}</div><div><strong>Date:</strong> ${escapeHtml(d.dateStr)} ${escapeHtml(d.timeStr)}</div></div>
+          <div class="meta"><div><strong>Lens:</strong> ${escapeHtml(d.lensCat)} &bull; <strong>Vision:</strong> ${escapeHtml(d.lensVision)}</div></div>
+          <table><thead><tr><th>Eye</th><th>Vision</th><th>SPH</th><th>CYL</th><th>AXIS</th></tr></thead><tbody>
+            <tr><td rowspan="2"><strong>Right (OD)</strong></td><td>D.V</td><td>${escapeHtml(d.r.dvSph)}</td><td>${escapeHtml(d.r.dvCyl)}</td><td>${escapeHtml(d.r.dvAxis)}</td></tr>
+            <tr><td>N.V</td><td>${escapeHtml(d.r.nvSph)}</td><td>${escapeHtml(d.r.nvCyl)}</td><td>${escapeHtml(d.r.nvAxis)}</td></tr>
+            <tr><td rowspan="2"><strong>Left (OS)</strong></td><td>D.V</td><td>${escapeHtml(d.l.dvSph)}</td><td>${escapeHtml(d.l.dvCyl)}</td><td>${escapeHtml(d.l.dvAxis)}</td></tr>
+            <tr><td>N.V</td><td>${escapeHtml(d.l.nvSph)}</td><td>${escapeHtml(d.l.nvCyl)}</td><td>${escapeHtml(d.l.nvAxis)}</td></tr>
+          </tbody></table>
+          <div style="text-align:center;margin-top:16px;"><button onclick="window.print()" style="padding:8px 18px;font-size:15px;font-weight:bold;cursor:pointer;">Print Prescription</button></div>
+        </body></html>`);
+        win.document.close();
+        win.focus();
+      }
+
+      function shareCurrentRxWhatsapp() {
+        const d = getCurrentRxData();
+        const text = formatRxText(d);
+        const digits = waNumber(d.custPhone);
+        const enc = encodeURIComponent(text);
+        window.open(digits.length >= 6 ? `https://wa.me/${digits}?text=${enc}` : `https://wa.me/?text=${enc}`, '_blank', 'noopener,noreferrer');
+      }
+
+      function shareCurrentRxMessenger() {
+        const text = formatRxText(getCurrentRxData());
+        copyAndOpenMessenger(text);
+      }
+
+      function formatRetailMemoText(shop, cust, p) {
+        const dt = new Date(safeNum(p.timestamp, Date.now()));
+        const dateStr = dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const frameQty = clampQty1To10(p.frameQty);
+        const lensQty = clampQty1To10(p.lensQty);
+        const framePart = (p.frameName && p.frameName !== '-') ? `${p.frameName} (x${frameQty}) — ৳${safeNum(p.framePrice, 0).toLocaleString()}` : '-';
+        const lensPart = (p.lensName && p.lensName !== '-') ? `${p.lensName} (x${lensQty}) — ৳${safeNum(p.lensPrice, 0).toLocaleString()}` : '-';
+        return [
+          `*${shop.shopName}*`,
+          shop.address ? shop.address : null,
+          shop.whatsappId ? `Phone: ${shop.whatsappId}` : null,
+          `--------------------------`,
+          `Cash Memo / Receipt`,
+          `Date: ${dateStr} | Time: ${timeStr}`,
+          `Customer: ${cust.name || 'Walk-in Customer'}`,
+          cust.phone ? `Phone: ${cust.phone}` : null,
+          cust.address ? `Address: ${cust.address}` : null,
+          `--------------------------`,
+          `Frame: ${framePart}`,
+          `Lens & Power: ${lensPart}`,
+          `--------------------------`,
+          `*Total Amount: ৳${safeNum(p.price, 0).toLocaleString()}*`,
+          `ধন্যবাদ! আবার আসবেন।`
+        ].filter(x => x !== null).join('\n');
+      }
+
+      function openRetailMemoModal(customerId, purchaseId) {
+        const ws = getActiveWorkspace();
+        const cust = (ws.customers || []).find(c => c.id === customerId);
+        const p = cust && (cust.purchases || []).find(x => x.id === purchaseId);
+        if (!cust || !p) return;
+        const shop = {
+          shopName: (ws.profile && ws.profile.shopName) || 'Optical Lens',
+          address: (ws.profile && ws.profile.address) || '',
+          whatsappId: (ws.profile && ws.profile.whatsappId) || ''
+        };
+        const dt = new Date(safeNum(p.timestamp, Date.now()));
+        const dateStr = dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const frameQty = clampQty1To10(p.frameQty);
+        const lensQty = clampQty1To10(p.lensQty);
+        const memoText = formatRetailMemoText(shop, cust, p);
+        const digits = waNumber(cust.phone);
+
+        const modal = document.getElementById('actionModal');
+        document.getElementById('actionModalTitle').textContent = 'Cash Memo / Receipt';
+        document.getElementById('actionModalBody').innerHTML = `
+          <div class="memo-preview" id="memoPrintArea">
+            <div class="memo-preview-head">
+              <div class="memo-preview-title">${escapeHtml(shop.shopName)}</div>
+              ${shop.address ? `<div style="font-size:12px;color:#475569;">${escapeHtml(shop.address)}</div>` : ''}
+              ${shop.whatsappId ? `<div style="font-size:12px;color:#475569;">Phone: ${escapeHtml(shop.whatsappId)}</div>` : ''}
+            </div>
+            <div class="memo-row"><span><strong>Date:</strong> ${escapeHtml(dateStr)}</span><span><strong>Time:</strong> ${escapeHtml(timeStr)}</span></div>
+            <div class="memo-row"><span><strong>Customer:</strong> ${escapeHtml(cust.name || 'Walk-in Customer')}</span></div>
+            ${cust.phone ? `<div class="memo-row"><span><strong>Phone/WA:</strong> ${escapeHtml(cust.phone)}</span></div>` : ''}
+            ${cust.address ? `<div class="memo-row"><span><strong>Address:</strong> ${escapeHtml(cust.address)}</span></div>` : ''}
+            <div style="margin:8px 0 4px;border-top:1px solid #cbd5e1;padding-top:6px;">
+              <div><strong>Frame:</strong> ${escapeHtml(p.frameName || '-')} ${p.frameName && p.frameName !== '-' ? `(x${frameQty})` : ''}</div>
+              <div style="text-align:right;font-weight:800;">৳${safeNum(p.framePrice, 0).toLocaleString()}</div>
+            </div>
+            <div style="margin:4px 0 6px;border-top:1px dotted #cbd5e1;padding-top:6px;">
+              <div><strong>Lens &amp; Power:</strong> ${escapeHtml(p.lensName || '-')} ${p.lensName && p.lensName !== '-' ? `(x${lensQty})` : ''}</div>
+              <div style="text-align:right;font-weight:800;">৳${safeNum(p.lensPrice, 0).toLocaleString()}</div>
+            </div>
+            <div style="border-top:2px solid #0f172a;padding-top:6px;display:flex;justify-content:space-between;font-size:16px;font-weight:900;">
+              <span>Total</span><span>৳${safeNum(p.price, 0).toLocaleString()}</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" id="memoPrintBtn" style="flex:1;">🖨 Print</button>
+            <button type="button" class="btn btn-whatsapp btn-sm" id="memoWaBtn" style="flex:1;">WhatsApp</button>
+            <button type="button" class="btn btn-messenger btn-sm" id="memoMsgBtn" style="flex:1;">Messenger</button>
+          </div>
+        `;
+        modal.classList.add('open');
+        document.getElementById('memoPrintBtn').onclick = () => {
+          const win = window.open('', '_blank', 'width=420,height=600');
+          if (!win) { showToast('Popup blocked — allow popups to print'); return; }
+          win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Memo - ${escapeHtml(cust.name)}</title><style>
+            body { font-family: Arial, sans-serif; padding: 14px; color: #0f172a; max-width: 360px; margin: 0 auto; }
+            .memo-preview { border: 1px dashed #334155; padding: 12px; }
+            .memo-preview-head { text-align: center; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 8px; }
+            .memo-preview-title { font-size: 19px; font-weight: 900; margin: 0; }
+            .memo-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+          </style></head><body>${document.getElementById('memoPrintArea').outerHTML}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+          win.document.close();
+        };
+        document.getElementById('memoWaBtn').onclick = () => {
+          const enc = encodeURIComponent(memoText);
+          if (digits.length >= 6) {
+            window.open(`https://wa.me/${digits}?text=${enc}`, '_blank', 'noopener,noreferrer');
+          } else {
+            showToast('কাস্টমারের প্রোফাইলে ফোন নাম্বার নেই');
+            window.open(`https://wa.me/?text=${enc}`, '_blank', 'noopener,noreferrer');
+          }
+        };
+        document.getElementById('memoMsgBtn').onclick = () => copyAndOpenMessenger(memoText);
+      }
+
       function openCustomerHistoryModal(customerId) {
         const ws = getActiveWorkspace();
         const cust = (ws.customers || []).find(c => c.id === customerId);
@@ -2737,7 +2960,7 @@
         const totalSpent = (cust.purchases || []).reduce((s, p) => s + safeNum(p.price, 0), 0);
         const rows = (cust.purchases || []).map(p => {
           const dt = new Date(safeNum(p.timestamp, Date.now())).toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-          return `<div class="admin-item-card"><div style="font-size:12px;color:#64748b;font-weight:800;">${dt}</div><div style="font-size:14.5px;font-weight:900;margin-top:2px;">Frame: ${escapeHtml(p.frameName)} ${p.frameName === '-' ? '' : `(${clampQty1To10(p.frameQty)})`} &bull; Lens: ${escapeHtml(p.lensName)} ${p.lensName === '-' ? '' : `(${clampQty1To10(p.lensQty)})`}</div><div style="font-size:13.5px;font-weight:900;color:#047857;margin-top:2px;">Price: ৳${safeNum(p.price, 0).toLocaleString()}</div></div>`;
+          return `<div class="admin-item-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="font-size:12px;color:#64748b;font-weight:800;">${dt}</div><button type="button" class="btn btn-primary btn-xs" data-cust-memo-id="${escapeHtml(p.id)}">Memo</button></div><div style="font-size:14.5px;font-weight:900;margin-top:2px;">Frame: ${escapeHtml(p.frameName)} ${p.frameName === '-' ? '' : `(${clampQty1To10(p.frameQty)})`} &bull; Lens: ${escapeHtml(p.lensName)} ${p.lensName === '-' ? '' : `(${clampQty1To10(p.lensQty)})`}</div><div style="font-size:13.5px;font-weight:900;color:#047857;margin-top:2px;">Price: ৳${safeNum(p.price, 0).toLocaleString()}</div></div>`;
         }).join('');
         const modal = document.getElementById('actionModal');
         document.getElementById('actionModalTitle').textContent = `${cust.name} (${cust.phone || 'No Phone'})`;
@@ -2752,6 +2975,9 @@
         `;
         modal.classList.add('open');
         document.getElementById('modalCloseCustBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('actionModalBody').querySelectorAll('[data-cust-memo-id]').forEach(btn => btn.addEventListener('click', () => {
+          openRetailMemoModal(cust.id, btn.getAttribute('data-cust-memo-id'));
+        }));
         document.getElementById('modalSendSingleWaBtn').onclick = () => openWhatsappComposerModal([cust]);
       }
 
@@ -3383,6 +3609,9 @@
         });
 
         document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
+        document.getElementById('printRxBtn').addEventListener('click', printCurrentRx);
+        document.getElementById('shareRxWaBtn').addEventListener('click', shareCurrentRxWhatsapp);
+        document.getElementById('shareRxMsgBtn').addEventListener('click', shareCurrentRxMessenger);
         document.getElementById('openCustomerHistoryPageBtn').addEventListener('click', () => switchMainView('customer-history'));
         document.getElementById('backToRetailFromCustBtn').addEventListener('click', () => switchMainView('retail'));
         document.getElementById('retailCustomerSearch').addEventListener('input', renderRetailCustomers);
