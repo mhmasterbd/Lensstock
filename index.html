@@ -2587,13 +2587,41 @@
         if (!cust) return;
         const idx = (cust.purchases || []).findIndex(p => p.id === purchaseId);
         if (idx === -1) return;
-        if (!window.confirm('এই রিটেইল বিক্রয়টি বাতিল করবেন?')) return;
+        if (!window.confirm('এই রিটেইল বিক্রয়টি বাতিল করবেন? (স্টক ও হোলসেল হিসাব আগের অবস্থায় ফেরত যাবে)')) return;
+        const p = cust.purchases[idx];
+
+        // Restore Frame stock if it was deducted from stock
+        if (p.frameFromStock && Array.isArray(p.frameDeductedFrom) && p.frameDeductedFrom.length > 0) {
+          p.frameDeductedFrom.forEach(item => {
+            const row = (ws.frameRows || []).find(r => r.id === item.rowId) || getFrameRow(p.frameCat, p.frameModel);
+            if (row) {
+              row.qty = row.qty || {};
+              const col = item.col || p.frameGender || 'uni';
+              row.qty[col] = Math.round((safeNum(row.qty[col], 0) + safeNum(item.qty, 0)) * 1000) / 1000;
+            }
+          });
+        } else if (p.frameFromStock && p.frameModel) {
+          const row = getFrameRow(p.frameCat, p.frameModel);
+          if (row) {
+            row.qty = row.qty || {};
+            const col = p.frameGender || 'uni';
+            row.qty[col] = Math.round((safeNum(row.qty[col], 0) + clampQty1To10(p.frameQty)) * 1000) / 1000;
+          }
+        }
+
+        // Restore Lens stock & remove linked auto wholesale sale entry
+        if (p.autoWholesaleId) {
+          const sIdx = (ws.sales || []).findIndex(s => s.id === p.autoWholesaleId);
+          if (sIdx !== -1) {
+            restoreStockFromSaleObject(ws.sales[sIdx]);
+            ws.sales.splice(sIdx, 1);
+          }
+        }
+
         cust.purchases.splice(idx, 1);
         saveState(appState);
-        renderRetailSummaryHeader();
-        renderRetailHistoryTable();
-        renderRetailCustomers();
-        showToast('Retail sale cancelled');
+        refreshAllViews();
+        showToast('Retail sale cancelled — স্টক ফেরত দেওয়া হয়েছে');
       }
 
       function openEditRetailPurchaseModal(customerId, purchaseId) {
@@ -2607,6 +2635,10 @@
           <div class="field-group"><label>Frame Details</label><input class="ctrl" type="text" id="erFrameName" value="${escapeHtml(p.frameName || '-')}" /></div>
           <div class="field-group"><label>Lens / Power Details</label><input class="ctrl" type="text" id="erLensName" value="${escapeHtml(p.lensName || '-')}" /></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field-group"><label>Frame Qty</label><input class="ctrl" type="number" min="1" max="10" id="erFrameQty" value="${clampQty1To10(p.frameQty)}" /></div>
+            <div class="field-group"><label>Lens Qty</label><input class="ctrl" type="number" min="1" max="10" id="erLensQty" value="${clampQty1To10(p.lensQty)}" /></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="field-group"><label>Frame Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erFramePrice" value="${safeNum(p.framePrice, 0)}" /></div>
             <div class="field-group"><label>Lens Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erLensPrice" value="${safeNum(p.lensPrice, 0)}" /></div>
           </div>
@@ -2619,6 +2651,8 @@
         document.getElementById('saveEditedRetailBtn').onclick = () => {
           p.frameName = document.getElementById('erFrameName').value.trim() || '-';
           p.lensName = document.getElementById('erLensName').value.trim() || '-';
+          p.frameQty = clampQty1To10(document.getElementById('erFrameQty').value);
+          p.lensQty = clampQty1To10(document.getElementById('erLensQty').value);
           p.framePrice = Math.max(0, safeNum(document.getElementById('erFramePrice').value, 0));
           p.lensPrice = Math.max(0, safeNum(document.getElementById('erLensPrice').value, 0));
           p.price = Math.round((p.framePrice + p.lensPrice) * 100) / 100;
@@ -2668,6 +2702,31 @@
         const frameAvailable = hasFrame && isFrameInStock(items.frameCat, items.frameModel, items.frameGender, frameQty);
         const frameWholesaleInput = Math.max(0, safeNum(val('retailFrameWholesaleRate'), 0));
         const frameCostUnit = frameAvailable ? getFrameCostUnit(items.frameCat, items.frameModel) : frameWholesaleInput;
+        let frameDeductedFrom = [];
+        if (frameAvailable) {
+          const fRow = getFrameRow(items.frameCat, items.frameModel);
+          if (fRow) {
+            fRow.qty = fRow.qty || {};
+            let rem = frameQty;
+            const takeFromCol = (colKey) => {
+              if (rem <= 0) return;
+              const avail = safeNum(fRow.qty[colKey], 0);
+              if (avail <= 0) return;
+              const take = Math.min(avail, rem);
+              const next = Math.round((avail - take) * 1000) / 1000;
+              if (next <= 0) delete fRow.qty[colKey];
+              else fRow.qty[colKey] = next;
+              rem = Math.round((rem - take) * 1000) / 1000;
+              frameDeductedFrom.push({ rowId: fRow.id, col: colKey, qty: take });
+            };
+            if (items.frameGender && Object.prototype.hasOwnProperty.call(fRow.qty, items.frameGender)) {
+              takeFromCol(items.frameGender);
+            }
+            if (rem > 0) {
+              Object.keys(fRow.qty).forEach(colKey => takeFromCol(colKey));
+            }
+          }
+        }
 
         const hasLens = !!(items.lensText || items.lensPrice > 0);
         const lensMatch = findLensStockMatch(items.lensCat, items.lensVision, items.lensGroup, items.lensPower);
@@ -2717,6 +2776,7 @@
           frameQty,
           frameCostUnit,
           frameFromStock: frameAvailable,
+          frameDeductedFrom,
           lensName: items.lensText || '-',
           lensQty,
           lensCostUnit,
@@ -3781,7 +3841,14 @@
               box.classList.toggle('open', items.length > 0);
             }
           }
-          fillRetailSelectors();
+          const id = e.target.id || '';
+          if (id === 'retailFrameCat' || id === 'retailLensVision' || id === 'retailLensCat') {
+            fillRetailSelectors();
+          } else {
+            document.getElementById('retailTotal').textContent = `৳${(safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice'))).toLocaleString()}`;
+            updateRxFieldStates();
+            updateRetailStockRateInputs();
+          }
         }));
         document.getElementById('retailRxGrid').addEventListener('focusin', (e) => {
           if (!e.target.dataset || !e.target.dataset.rxType || e.target.disabled) return;
