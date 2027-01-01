@@ -680,7 +680,29 @@
                 <input class="ctrl" type="number" step="any" min="0" id="retailLensWholesaleRate" placeholder="0" />
               </div>
             </div>
-            <div style="font-size:17px;font-weight:900;text-align:right;margin-bottom:8px;">Total: <span id="retailTotal">৳0</span></div>
+            <div class="retail-block" style="margin-top:8px;">
+              <div class="field-group" style="margin-bottom:4px;">
+                <label for="retailOtherCost">Other Cost (৳) — ফ্রেম ও লেন্স ছাড়া এক্সট্রা খরচ (প্রফিট থেকে বাদ যাবে)</label>
+                <input class="ctrl" type="number" step="any" min="0" id="retailOtherCost" placeholder="0" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:900;cursor:pointer;color:#047857;user-select:none;">
+                <input type="checkbox" id="retailPaidToggle" checked style="width:18px;height:18px;accent-color:#059669;cursor:pointer;" />
+                <span>Paid</span>
+              </label>
+              <div style="font-size:17px;font-weight:900;text-align:right;">Total: <span id="retailTotal">৳0</span></div>
+            </div>
+            <div id="retailAdvanceDueWrap" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;background:#fef2f2;border:1px dashed #ef4444;border-radius:8px;padding:8px;">
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="retailAdvanceAmount" style="color:#991b1b;">Advance (৳)</label>
+                <input class="ctrl" type="number" step="any" min="0" id="retailAdvanceAmount" placeholder="0" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <label for="retailDueAmount" style="color:#b91c1c;">Due (৳)</label>
+                <input class="ctrl" type="number" step="any" min="0" id="retailDueAmount" placeholder="0" readonly style="background:#fee2e2;color:#991b1b;font-weight:900;" />
+              </div>
+            </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               <div class="field-group">
@@ -2475,8 +2497,28 @@
         const lensUnitCost = p.lensCostUnit !== undefined ? safeNum(p.lensCostUnit, 0) : getLensSellCostRate(p.lensCat, p.lensVision, p.lensGroup);
         const frameQty = (p.frameText || (p.frameName && p.frameName !== '-')) ? clampQty1To10(p.frameQty) : 0;
         const lensQty = (p.lensText || (p.lensName && p.lensName !== '-')) ? clampQty1To10(p.lensQty) : 0;
-        const totalCost = (frameUnitCost * frameQty) + (lensUnitCost * lensQty);
+        const otherCost = Math.max(0, safeNum(p.otherCost, 0));
+        const totalCost = (frameUnitCost * frameQty) + (lensUnitCost * lensQty) + otherCost;
         return Math.round((salePrice - totalCost) * 100) / 100;
+      }
+
+      function updateRetailPaymentUI() {
+        const total = Math.max(0, safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice')));
+        const totalEl = document.getElementById('retailTotal');
+        if (totalEl) totalEl.textContent = `৳${total.toLocaleString()}`;
+        const paidChk = document.getElementById('retailPaidToggle');
+        const advWrap = document.getElementById('retailAdvanceDueWrap');
+        const advEl = document.getElementById('retailAdvanceAmount');
+        const dueEl = document.getElementById('retailDueAmount');
+        if (!paidChk || !advWrap || !advEl || !dueEl) return;
+        const isPaid = paidChk.checked;
+        advWrap.classList.toggle('hidden', isPaid);
+        if (isPaid) {
+          dueEl.value = '0';
+        } else {
+          const adv = Math.max(0, Math.min(total, safeNum(advEl.value, 0)));
+          dueEl.value = String(Math.round((total - adv) * 100) / 100);
+        }
       }
 
       function getAllRetailPurchases() {
@@ -2538,6 +2580,12 @@
           const profit = purchase.profit !== undefined ? safeNum(purchase.profit, 0) : computeRetailPurchaseProfit(purchase);
           totalSale = Math.round((totalSale + sale) * 100) / 100;
           totalProfit = Math.round((totalProfit + profit) * 100) / 100;
+          const dueAmt = Math.max(0, safeNum(purchase.due, 0));
+          const isPaid = purchase.isPaid !== false && dueAmt <= 0;
+          const otherCostVal = Math.max(0, safeNum(purchase.otherCost, 0));
+          const payBadge = isPaid
+            ? `<span class="status-badge status-active">Paid</span>`
+            : `<span class="status-badge status-locked">Due ৳${dueAmt.toLocaleString()}</span>`;
           return `
             <tr class="sale-row-own">
               <td>${dt.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}</td>
@@ -2545,10 +2593,12 @@
               <td style="font-weight:900;">${escapeHtml(customer.name)}</td>
               <td>${escapeHtml(purchase.frameName || '-')} ${purchase.frameName && purchase.frameName !== '-' ? `(${clampQty1To10(purchase.frameQty)})` : ''}</td>
               <td>${escapeHtml(purchase.lensName || '-')} ${purchase.lensName && purchase.lensName !== '-' ? `(${clampQty1To10(purchase.lensQty)})` : ''}</td>
-              <td style="font-weight:900;">৳${sale.toLocaleString()}</td>
+              <td style="font-weight:900;">৳${sale.toLocaleString()}${otherCostVal > 0 ? `<div style="font-size:10.5px;color:#64748b;font-weight:700;">Other: ৳${otherCostVal.toLocaleString()}</div>` : ''}</td>
+              <td>${payBadge}</td>
               <td style="font-weight:900;color:${profit < 0 ? '#dc2626' : '#047857'};">৳${profit.toLocaleString()}</td>
               <td>
-                <div style="display:flex;gap:5px;">
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  ${isPaid ? '' : `<button type="button" class="btn btn-success btn-xs" data-paydue-retail-cust="${escapeHtml(customer.id)}" data-paydue-retail-id="${escapeHtml(purchase.id)}">Pay Due</button>`}
                   <button type="button" class="btn btn-primary btn-xs" data-memo-retail-cust="${escapeHtml(customer.id)}" data-memo-retail-id="${escapeHtml(purchase.id)}">Memo</button>
                   <button type="button" class="btn btn-outline btn-xs" data-edit-retail-cust="${escapeHtml(customer.id)}" data-edit-retail-id="${escapeHtml(purchase.id)}">Edit</button>
                   <button type="button" class="btn btn-danger btn-xs" data-cancel-retail-cust="${escapeHtml(customer.id)}" data-cancel-retail-id="${escapeHtml(purchase.id)}">Cancel</button>
@@ -2560,7 +2610,7 @@
           <div class="sales-history-scroll">
             <table class="sales-history-table">
               <thead>
-                <tr><th>Date</th><th>Time</th><th>Customer</th><th>Frame</th><th>Lens / Power</th><th>Sale</th><th>Profit</th><th>Action</th></tr>
+                <tr><th>Date</th><th>Time</th><th>Customer</th><th>Frame</th><th>Lens / Power</th><th>Sale</th><th>Payment</th><th>Profit</th><th>Action</th></tr>
               </thead>
               <tbody>${bodyHtml}</tbody>
             </table>
@@ -2575,6 +2625,9 @@
         }));
         container.querySelectorAll('[data-memo-retail-id]').forEach(btn => btn.addEventListener('click', () => {
           openRetailMemoModal(btn.getAttribute('data-memo-retail-cust'), btn.getAttribute('data-memo-retail-id'));
+        }));
+        container.querySelectorAll('[data-paydue-retail-id]').forEach(btn => btn.addEventListener('click', () => {
+          openPayDueModal(btn.getAttribute('data-paydue-retail-cust'), btn.getAttribute('data-paydue-retail-id'));
         }));
         container.querySelectorAll('[data-edit-retail-id]').forEach(btn => btn.addEventListener('click', () => {
           openEditRetailPurchaseModal(btn.getAttribute('data-edit-retail-cust'), btn.getAttribute('data-edit-retail-id'));
@@ -2624,6 +2677,51 @@
         showToast('Retail sale cancelled — স্টক ফেরত দেওয়া হয়েছে');
       }
 
+      function openPayDueModal(customerId, purchaseId) {
+        const ws = getActiveWorkspace();
+        const cust = (ws.customers || []).find(c => c.id === customerId);
+        const p = cust && (cust.purchases || []).find(x => x.id === purchaseId);
+        if (!cust || !p) return;
+        const total = safeNum(p.price, 0);
+        const curDue = Math.max(0, safeNum(p.due, 0));
+        const curAdv = Math.max(0, safeNum(p.advance, total - curDue));
+        const modal = document.getElementById('actionModal');
+        document.getElementById('actionModalTitle').textContent = `Pay Due (${cust.name})`;
+        document.getElementById('actionModalBody').innerHTML = `
+          <div class="stock-breakdown-box">
+            Total Bill: <strong>৳${total.toLocaleString()}</strong> &bull;
+            Paid/Advance: <strong>৳${curAdv.toLocaleString()}</strong> &bull;
+            Remaining Due: <strong style="color:#dc2626;">৳${curDue.toLocaleString()}</strong>
+          </div>
+          <div class="field-group">
+            <label for="payDueAmountInput">পরিশোধের পরিমাণ (৳)</label>
+            <input class="ctrl" type="number" step="any" min="0" max="${curDue}" id="payDueAmountInput" value="${curDue}" />
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+            <button type="button" class="btn btn-success" id="confirmPayDueBtn">পরিশোধ ও মেমো</button>
+          </div>`;
+        modal.classList.add('open');
+        document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('confirmPayDueBtn').onclick = () => {
+          const payAmt = Math.max(0, Math.min(curDue, safeNum(document.getElementById('payDueAmountInput').value, 0)));
+          if (payAmt <= 0) { showToast('সঠিক পরিমাণ লিখুন'); return; }
+          const nextAdv = Math.round((curAdv + payAmt) * 100) / 100;
+          const nextDue = Math.max(0, Math.round((total - nextAdv) * 100) / 100);
+          p.advance = nextAdv;
+          p.due = nextDue;
+          p.isPaid = nextDue <= 0;
+          p.lastPaidAt = Date.now();
+          saveState(appState);
+          modal.classList.remove('open');
+          renderRetailSummaryHeader();
+          renderRetailHistoryTable();
+          renderRetailCustomers();
+          showToast(p.isPaid ? 'Due সম্পূর্ণ পরিশোধ হয়েছে!' : `৳${payAmt.toLocaleString()} জমা হয়েছে`);
+          openRetailMemoModal(cust.id, p.id);
+        };
+      }
+
       function openEditRetailPurchaseModal(customerId, purchaseId) {
         const ws = getActiveWorkspace();
         const cust = (ws.customers || []).find(c => c.id === customerId);
@@ -2642,11 +2740,22 @@
             <div class="field-group"><label>Frame Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erFramePrice" value="${safeNum(p.framePrice, 0)}" /></div>
             <div class="field-group"><label>Lens Price (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erLensPrice" value="${safeNum(p.lensPrice, 0)}" /></div>
           </div>
+          <div class="field-group"><label>Other Cost (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erOtherCost" value="${safeNum(p.otherCost, 0)}" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field-group"><label>Advance (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erAdvance" value="${p.isPaid !== false && safeNum(p.due, 0) <= 0 ? safeNum(p.price, 0) : safeNum(p.advance, 0)}" /></div>
+            <div class="field-group"><label>Due (৳)</label><input class="ctrl" type="number" step="any" min="0" id="erDue" value="${safeNum(p.due, 0)}" readonly style="background:#f8fafc;font-weight:900;" /></div>
+          </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
             <button type="button" class="btn btn-outline" id="modalCancelBtn">Cancel</button>
             <button type="button" class="btn btn-success" id="saveEditedRetailBtn">Save Changes</button>
           </div>`;
         modal.classList.add('open');
+        const syncErDue = () => {
+          const tot = Math.max(0, safeNum(document.getElementById('erFramePrice').value, 0) + safeNum(document.getElementById('erLensPrice').value, 0));
+          const adv = Math.max(0, Math.min(tot, safeNum(document.getElementById('erAdvance').value, 0)));
+          document.getElementById('erDue').value = String(Math.round((tot - adv) * 100) / 100);
+        };
+        ['erFramePrice', 'erLensPrice', 'erAdvance'].forEach(id => document.getElementById(id).addEventListener('input', syncErDue));
         document.getElementById('modalCancelBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('saveEditedRetailBtn').onclick = () => {
           p.frameName = document.getElementById('erFrameName').value.trim() || '-';
@@ -2655,7 +2764,13 @@
           p.lensQty = clampQty1To10(document.getElementById('erLensQty').value);
           p.framePrice = Math.max(0, safeNum(document.getElementById('erFramePrice').value, 0));
           p.lensPrice = Math.max(0, safeNum(document.getElementById('erLensPrice').value, 0));
+          p.otherCost = Math.max(0, safeNum(document.getElementById('erOtherCost').value, 0));
           p.price = Math.round((p.framePrice + p.lensPrice) * 100) / 100;
+          const adv = Math.max(0, Math.min(p.price, safeNum(document.getElementById('erAdvance').value, 0)));
+          const due = Math.round((p.price - adv) * 100) / 100;
+          p.advance = adv;
+          p.due = due;
+          p.isPaid = due <= 0;
           p.profit = computeRetailPurchaseProfit(p);
           saveState(appState);
           modal.classList.remove('open');
@@ -2765,7 +2880,11 @@
           lensCostUnit = lensWholesaleInput;
         }
 
-        const totalCost = (hasFrame ? frameCostUnit * frameQty : 0) + (hasLens ? lensCostUnit * lensQty : 0);
+        const otherCost = Math.max(0, safeNum(val('retailOtherCost'), 0));
+        const isPaid = document.getElementById('retailPaidToggle') ? document.getElementById('retailPaidToggle').checked : true;
+        const advance = isPaid ? price : Math.max(0, Math.min(price, safeNum(val('retailAdvanceAmount'), 0)));
+        const due = isPaid ? 0 : Math.max(0, Math.round((price - advance) * 100) / 100);
+        const totalCost = (hasFrame ? frameCostUnit * frameQty : 0) + (hasLens ? lensCostUnit * lensQty : 0) + otherCost;
         const profit = Math.round((price - totalCost) * 100) / 100;
 
         const purchaseItem = {
@@ -2782,6 +2901,10 @@
           lensCostUnit,
           lensFromStock: lensAvailable,
           autoWholesaleId,
+          otherCost,
+          isPaid,
+          advance,
+          due,
           price,
           profit,
           byUser: actorId
@@ -2935,6 +3058,10 @@
           `Lens & Power: ${lensPart}`,
           `--------------------------`,
           `*Total Amount: ৳${safeNum(p.price, 0).toLocaleString()}*`,
+          (p.isPaid !== false && safeNum(p.due, 0) <= 0)
+            ? `Payment Status: PAID`
+            : `Advance: ৳${safeNum(p.advance, 0).toLocaleString()}
+*Due: ৳${safeNum(p.due, 0).toLocaleString()}*`,
           `ধন্যবাদ! আবার আসবেন।`
         ].filter(x => x !== null).join('\n');
       }
@@ -2981,6 +3108,11 @@
             <div style="border-top:2px solid #0f172a;padding-top:6px;display:flex;justify-content:space-between;font-size:16px;font-weight:900;">
               <span>Total</span><span>৳${safeNum(p.price, 0).toLocaleString()}</span>
             </div>
+            ${(p.isPaid !== false && safeNum(p.due, 0) <= 0)
+              ? `<div style="margin-top:4px;text-align:right;font-size:13.5px;font-weight:900;color:#047857;">Status: PAID ✓</div>`
+              : `<div style="margin-top:4px;display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#334155;"><span>Advance</span><span>৳${safeNum(p.advance, 0).toLocaleString()}</span></div>
+                 <div style="margin-top:2px;display:flex;justify-content:space-between;font-size:14.5px;font-weight:900;color:#dc2626;"><span>Due</span><span>৳${safeNum(p.due, 0).toLocaleString()}</span></div>`
+            }
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button type="button" class="btn btn-primary btn-sm" id="memoPrintBtn" style="flex:1;">🖨 Print</button>
@@ -3503,7 +3635,7 @@
         setOptions('retailLensCat', CATEGORIES.map(c => [c.id, c.label]), '— Select —');
         setOptions('retailLensVision', LENS_VISIONS, '— Select —');
         updateRxFieldStates();
-        document.getElementById('retailTotal').textContent = `৳${(safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice'))).toLocaleString()}`;
+        updateRetailPaymentUI();
         updateRetailStockRateInputs();
       }
 
@@ -3543,6 +3675,10 @@
         document.querySelectorAll('#retailSaleForm select').forEach(el => { el.value = ''; });
         document.querySelectorAll('#retailRxGrid .rx-cell-inp').forEach(el => { el.value = ''; });
         document.querySelectorAll('#retailFrameQtyPicker .qty-num-btn, #retailLensQtyPicker .qty-num-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-q') === '1'));
+        if (document.getElementById('retailPaidToggle')) document.getElementById('retailPaidToggle').checked = true;
+        if (document.getElementById('retailAdvanceAmount')) document.getElementById('retailAdvanceAmount').value = '';
+        if (document.getElementById('retailDueAmount')) document.getElementById('retailDueAmount').value = '0';
+        if (document.getElementById('retailOtherCost')) document.getElementById('retailOtherCost').value = '';
         fillRetailSelectors();
       }
 
@@ -3845,7 +3981,7 @@
           if (id === 'retailFrameCat' || id === 'retailLensVision' || id === 'retailLensCat') {
             fillRetailSelectors();
           } else {
-            document.getElementById('retailTotal').textContent = `৳${(safeNum(val('retailFramePrice')) + safeNum(val('retailLensPrice'))).toLocaleString()}`;
+            updateRetailPaymentUI();
             updateRxFieldStates();
             updateRetailStockRateInputs();
           }
