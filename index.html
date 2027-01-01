@@ -332,9 +332,9 @@
     .card-frame { background: #1e293b; color: #f8fafc; border-color: #334155; }
     .card-frame .cat-val { color: #38bdf8; }
     .retail-stat-sale { font-size: clamp(11px, 2.7vw, 13px); font-weight: 900; color: #0f172a; line-height: 1.2; }
-    .memo-split-row { display: flex; align-items: flex-end; gap: 10px; }
-    .memo-split-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #94a3b8; background: #f8fafc; color: #475569; font-size: 15px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease; }
-    .memo-split-btn.active { background: #059669; border-color: #047857; color: #ffffff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22); }
+    .memo-split-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .memo-split-btn { height: 40px; padding: 0 11px; border-radius: 8px; border: 1.5px solid #94a3b8; background: #f8fafc; color: #334155; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease; }
+    .memo-split-btn.active { background: #059669; border-color: #047857; color: #ffffff; box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.22); }
     .retail-stat-profit { font-size: clamp(10.5px, 2.5vw, 12px); font-weight: 800; color: #047857; line-height: 1.2; }
     .profit-neg { color: #dc2626 !important; }
     @media print {
@@ -684,20 +684,23 @@
               </div>
             </div>
             <div class="retail-block" style="margin-top:8px;">
-              <div class="field-group" style="margin-bottom:4px;">
-                <label for="retailOtherCost">Other Cost (৳) — ফ্রেম ও লেন্স ছাড়া এক্সট্রা খরচ (প্রফিট থেকে বাদ যাবে)</label>
-                <div class="memo-split-row">
-                  <input class="ctrl" type="number" step="any" min="0" id="retailOtherCost" placeholder="0" style="flex:1;min-width:0;" />
-                  <button type="button" class="memo-split-btn" id="retailMemoSplitBtn" aria-pressed="false" title="মেমোতে ফ্রেম ও লেন্সের মূল্য আলাদা দেখাতে ক্লিক করুন" aria-label="Show separate frame and lens price in memo">৳</button>
+              <div class="retail-grid-2" style="grid-template-columns:1fr 1fr;align-items:end;margin-bottom:6px;">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label for="retailOtherCost">Other Cost</label>
+                  <input class="ctrl" type="number" step="any" min="0" id="retailOtherCost" placeholder="0" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label>&nbsp;</label>
+                  <button type="button" class="memo-split-btn" id="retailMemoSplitBtn" aria-pressed="false" title="মেমোতে ফ্রেম ও লেন্সের মূল্য আলাদা দেখাতে ক্লিক করুন" aria-label="Show separate frame and lens price in memo" style="width:100%;">আলাদা বিল</button>
                 </div>
               </div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px;">
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:900;cursor:pointer;color:#047857;user-select:none;">
-                <input type="checkbox" id="retailPaidToggle" checked style="width:18px;height:18px;accent-color:#059669;cursor:pointer;" />
-                <span>Paid</span>
-              </label>
-              <div style="font-size:17px;font-weight:900;text-align:right;">Total: <span id="retailTotal">৳0</span></div>
+              <div style="display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:900;cursor:pointer;color:#047857;user-select:none;">
+                  <input type="checkbox" id="retailPaidToggle" checked style="width:18px;height:18px;accent-color:#059669;cursor:pointer;" />
+                  <span>Paid</span>
+                </label>
+                <div style="font-size:17px;font-weight:900;text-align:right;">Total: <span id="retailTotal">৳0</span></div>
+              </div>
             </div>
             <div id="retailAdvanceDueWrap" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;background:#fef2f2;border:1px dashed #ef4444;border-radius:8px;padding:8px;">
               <div class="field-group" style="margin-bottom:0;">
