@@ -332,6 +332,9 @@
     .card-frame { background: #1e293b; color: #f8fafc; border-color: #334155; }
     .card-frame .cat-val { color: #38bdf8; }
     .retail-stat-sale { font-size: clamp(11px, 2.7vw, 13px); font-weight: 900; color: #0f172a; line-height: 1.2; }
+    .memo-split-row { display: flex; align-items: flex-end; gap: 10px; }
+    .memo-split-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #94a3b8; background: #f8fafc; color: #475569; font-size: 15px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease; }
+    .memo-split-btn.active { background: #059669; border-color: #047857; color: #ffffff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22); }
     .retail-stat-profit { font-size: clamp(10.5px, 2.5vw, 12px); font-weight: 800; color: #047857; line-height: 1.2; }
     .profit-neg { color: #dc2626 !important; }
     @media print {
@@ -683,7 +686,10 @@
             <div class="retail-block" style="margin-top:8px;">
               <div class="field-group" style="margin-bottom:4px;">
                 <label for="retailOtherCost">Other Cost (৳) — ফ্রেম ও লেন্স ছাড়া এক্সট্রা খরচ (প্রফিট থেকে বাদ যাবে)</label>
-                <input class="ctrl" type="number" step="any" min="0" id="retailOtherCost" placeholder="0" />
+                <div class="memo-split-row">
+                  <input class="ctrl" type="number" step="any" min="0" id="retailOtherCost" placeholder="0" style="flex:1;min-width:0;" />
+                  <button type="button" class="memo-split-btn" id="retailMemoSplitBtn" aria-pressed="false" title="মেমোতে ফ্রেম ও লেন্সের মূল্য আলাদা দেখাতে ক্লিক করুন" aria-label="Show separate frame and lens price in memo">৳</button>
+                </div>
               </div>
             </div>
             <div style="display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px;">
@@ -2881,6 +2887,8 @@
         }
 
         const otherCost = Math.max(0, safeNum(val('retailOtherCost'), 0));
+        const memoSplitBtn = document.getElementById('retailMemoSplitBtn');
+        const showSeparateMemoPrices = !!(memoSplitBtn && memoSplitBtn.classList.contains('active'));
         const isPaid = document.getElementById('retailPaidToggle') ? document.getElementById('retailPaidToggle').checked : true;
         const advance = isPaid ? price : Math.max(0, Math.min(price, safeNum(val('retailAdvanceAmount'), 0)));
         const due = isPaid ? 0 : Math.max(0, Math.round((price - advance) * 100) / 100);
@@ -2902,6 +2910,7 @@
           lensFromStock: lensAvailable,
           autoWholesaleId,
           otherCost,
+          showSeparateMemoPrices,
           isPaid,
           advance,
           due,
@@ -3041,8 +3050,9 @@
         const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         const frameQty = clampQty1To10(p.frameQty);
         const lensQty = clampQty1To10(p.lensQty);
-        const framePart = (p.frameName && p.frameName !== '-') ? `${p.frameName} (x${frameQty}) — ৳${safeNum(p.framePrice, 0).toLocaleString()}` : '-';
-        const lensPart = (p.lensName && p.lensName !== '-') ? `${p.lensName} (x${lensQty}) — ৳${safeNum(p.lensPrice, 0).toLocaleString()}` : '-';
+        const showSplit = !!p.showSeparateMemoPrices;
+        const framePart = (p.frameName && p.frameName !== '-') ? (showSplit ? `${p.frameName} (x${frameQty}) — ৳${safeNum(p.framePrice, 0).toLocaleString()}` : `${p.frameName} (x${frameQty})`) : '-';
+        const lensPart = (p.lensName && p.lensName !== '-') ? (showSplit ? `${p.lensName} (x${lensQty}) — ৳${safeNum(p.lensPrice, 0).toLocaleString()}` : `${p.lensName} (x${lensQty})`) : '-';
         return [
           `*${shop.shopName}*`,
           shop.address ? shop.address : null,
@@ -3099,11 +3109,11 @@
             ${cust.address ? `<div class="memo-row"><span><strong>Address:</strong> ${escapeHtml(cust.address)}</span></div>` : ''}
             <div style="margin:8px 0 4px;border-top:1px solid #cbd5e1;padding-top:6px;">
               <div><strong>Frame:</strong> ${escapeHtml(p.frameName || '-')} ${p.frameName && p.frameName !== '-' ? `(x${frameQty})` : ''}</div>
-              <div style="text-align:right;font-weight:800;">৳${safeNum(p.framePrice, 0).toLocaleString()}</div>
+              ${p.showSeparateMemoPrices ? `<div style="text-align:right;font-weight:800;">৳${safeNum(p.framePrice, 0).toLocaleString()}</div>` : ''}
             </div>
             <div style="margin:4px 0 6px;border-top:1px dotted #cbd5e1;padding-top:6px;">
               <div><strong>Lens &amp; Power:</strong> ${escapeHtml(p.lensName || '-')} ${p.lensName && p.lensName !== '-' ? `(x${lensQty})` : ''}</div>
-              <div style="text-align:right;font-weight:800;">৳${safeNum(p.lensPrice, 0).toLocaleString()}</div>
+              ${p.showSeparateMemoPrices ? `<div style="text-align:right;font-weight:800;">৳${safeNum(p.lensPrice, 0).toLocaleString()}</div>` : ''}
             </div>
             <div style="border-top:2px solid #0f172a;padding-top:6px;display:flex;justify-content:space-between;font-size:16px;font-weight:900;">
               <span>Total</span><span>৳${safeNum(p.price, 0).toLocaleString()}</span>
@@ -3679,6 +3689,8 @@
         if (document.getElementById('retailAdvanceAmount')) document.getElementById('retailAdvanceAmount').value = '';
         if (document.getElementById('retailDueAmount')) document.getElementById('retailDueAmount').value = '0';
         if (document.getElementById('retailOtherCost')) document.getElementById('retailOtherCost').value = '';
+        const memoSplitBtn = document.getElementById('retailMemoSplitBtn');
+        if (memoSplitBtn) { memoSplitBtn.classList.remove('active'); memoSplitBtn.setAttribute('aria-pressed', 'false'); }
         fillRetailSelectors();
       }
 
@@ -3805,6 +3817,15 @@
         });
 
         document.getElementById('retailSaleForm').addEventListener('submit', (e) => { e.preventDefault(); recordRetailSaleToOwnerCustomer(); });
+        const retailMemoSplitBtnEl = document.getElementById('retailMemoSplitBtn');
+        if (retailMemoSplitBtnEl) {
+          retailMemoSplitBtnEl.addEventListener('click', () => {
+            const nextActive = !retailMemoSplitBtnEl.classList.contains('active');
+            retailMemoSplitBtnEl.classList.toggle('active', nextActive);
+            retailMemoSplitBtnEl.setAttribute('aria-pressed', nextActive ? 'true' : 'false');
+            showToast(nextActive ? 'মেমোতে ফ্রেম ও লেন্সের মূল্য আলাদা দেখাবে' : 'মেমোতে শুধু মোট মূল্য দেখাবে');
+          });
+        }
         document.getElementById('printRxBtn').addEventListener('click', printCurrentRx);
         document.getElementById('shareRxWaBtn').addEventListener('click', shareCurrentRxWhatsapp);
         document.getElementById('shareRxMsgBtn').addEventListener('click', shareCurrentRxMessenger);
