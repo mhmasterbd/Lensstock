@@ -3252,7 +3252,10 @@
               </div>
               <div style="text-align:right;flex-shrink:0;">
                 <div style="font-size:13.5px;font-weight:900;color:#047857;">৳${totalSpent.toLocaleString()}</div>
-                <button type="button" class="btn btn-whatsapp btn-xs" style="margin-top:4px;" data-wa-cust="${escapeHtml(c.id)}">WA</button>
+                <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;">
+                  <button type="button" class="btn btn-whatsapp btn-xs" data-wa-cust="${escapeHtml(c.id)}">WA</button>
+                  <button type="button" class="btn btn-danger btn-xs" data-del-cust="${escapeHtml(c.id)}">Delete</button>
+                </div>
               </div>
             </div>
           `;
@@ -3266,6 +3269,17 @@
         listEl.querySelectorAll('[data-wa-cust]').forEach(btn => btn.addEventListener('click', () => {
           const cust = (ws.customers || []).find(x => x.id === btn.getAttribute('data-wa-cust'));
           if (cust) openWhatsappComposerModal([cust]);
+        }));
+        listEl.querySelectorAll('[data-del-cust]').forEach(btn => btn.addEventListener('click', () => {
+          const cid = btn.getAttribute('data-del-cust');
+          const cust = (ws.customers || []).find(x => x.id === cid);
+          if (!cust) return;
+          if (!window.confirm(`"${cust.name}" প্রোফাইলটি ডিলিট/রিমুভ করবেন?`)) return;
+          ws.customers = (ws.customers || []).filter(x => x.id !== cid);
+          selectedCustomerIds.delete(cid);
+          saveState(appState);
+          refreshAllViews();
+          showToast(`"${cust.name}" প্রোফাইল ডিলিট হয়েছে`);
         }));
       }
 
@@ -3625,6 +3639,9 @@
           if (s.startsWith('-')) {
             const num = parseInt(s.slice(1), 10) || 0;
             return { groupId: num >= 625 ? 'high_power' : 'minus_sph', power: s };
+          }
+          if (s.toLowerCase() === 'plano') {
+            return { groupId: 'minus_sph', power: 'plano' };
           }
           return { groupId: 'plus_sph', power: s };
         }
